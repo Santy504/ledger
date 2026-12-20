@@ -52,9 +52,9 @@
 #rtAuth .go{min-height:50px;border:0;border-radius:12px;background:var(--accent,#1D4C8A);color:var(--accent-ink,#fff);font:600 16px var(--f-body,system-ui,sans-serif);cursor:pointer}
 #rtAuth .go:disabled{opacity:.6}
 #rtAuth .alt{background:none;border:0;color:var(--accent,#1D4C8A);font:500 15px var(--f-body,system-ui,sans-serif);padding:8px 0;cursor:pointer;text-align:left}
-#rtAuth .tabs{display:grid;grid-template-columns:1fr 1fr;background:var(--sunk,#E9EDF2);border-radius:12px;padding:4px}
-#rtAuth .tabs button{border:0;background:none;min-height:42px;border-radius:9px;font:600 15px var(--f-body,system-ui,sans-serif);color:var(--muted,#5A6576);cursor:pointer}
-#rtAuth .tabs button[aria-pressed=true]{background:var(--surface,#fff);color:var(--ink,#17202C);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+#rtAuth .rt-tabs{display:grid;grid-template-columns:1fr 1fr;background:var(--sunk,#E9EDF2);border-radius:12px;padding:4px}
+#rtAuth .rt-tabs button{border:0;background:none;min-height:42px;border-radius:9px;font:600 15px var(--f-body,system-ui,sans-serif);color:var(--muted,#5A6576);cursor:pointer}
+#rtAuth .rt-tabs button[aria-pressed=true]{background:var(--surface,#fff);color:var(--ink,#17202C);box-shadow:0 1px 3px rgba(0,0,0,.08)}
 #rtAuth .msg{font-size:14.5px;line-height:1.45;color:var(--bad,#B03329);min-height:1px}
 #rtAuth .msg.ok{color:var(--good,#1C774A)}
 #rtAuth .note{font-size:13.5px;line-height:1.5;color:var(--muted,#5A6576)}
@@ -91,7 +91,7 @@
     else if (mode === 'recover') A.innerHTML = authBox(`<div class="card"><b>Choose a new password</b><label>New password<input id="rtP" type="password" autocomplete="new-password" minlength="8"></label>${m}<button class="go" data-rt="recover">Save password</button></div>`);
     else {
       const up = mode === 'up';
-      A.innerHTML = authBox(`<div class="tabs" role="group" aria-label="Sign in or create account"><button data-rt="tab" data-k="in" aria-pressed="${!up}">Sign in</button><button data-rt="tab" data-k="up" aria-pressed="${up}">Create account</button></div>
+      A.innerHTML = authBox(`<div class="rt-tabs" role="group" aria-label="Sign in or create account"><button data-rt="tab" data-k="in" aria-pressed="${!up}">Sign in</button><button data-rt="tab" data-k="up" aria-pressed="${up}">Create account</button></div>
 <div class="card"><label>Email<input id="rtE" type="email" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false"></label>
 <label>Password<input id="rtP" type="password" autocomplete="${up ? 'new-password' : 'current-password'}"></label>${m}
 <button class="go" data-rt="${up ? 'up' : 'in'}">${up ? 'Create account' : 'Sign in'}</button>${up ? '<p class="note">Use at least 8 characters. We email you a link to confirm the address.</p>' : '<button class="alt" data-rt="tab" data-k="forgot">Forgot password?</button>'}</div>
