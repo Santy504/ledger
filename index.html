@@ -661,6 +661,8 @@ const sum=(arr,f)=>arr.reduce((a,x)=>a+num(typeof f==='function'?f(x):x[f]),0);
 const byDate=(a,b)=>(b.date||'').localeCompare(a.date||'');
 const sorted=c=>[...S[c]].sort((a,b)=>(a.name||'').localeCompare(b.name||''));
 const profile=()=>S.settings.find(s=>s.id==='profile')||{};
+// Supplier dues start here: stock received and payments made before this date settled each other.
+const duesFrom=()=>profile().duesFrom||'',liveDue=d=>!duesFrom()||(d||'')>=duesFrom();
 const unitName=id=>(byId('units',id)||{}).name||'';
 
 const IN_CATS=['Bill payment','Canteen sales','Advance from institution','Govt grant / subsidy','Other income'];
@@ -675,7 +677,7 @@ const MASTER={
   suppliers:{label:'Supplier',plural:'Suppliers',fields:[['name','Name','text',1],['type','Supplies','select',0,['Raw materials / grocery','Milk & curd','Chicken & meat','Vegetables','Gas','Other']],['phone','Phone','tel'],['gst','GSTIN'],['bank','Bank / UPI details']]},
   items:{label:'Raw material',plural:'Raw materials',fields:[['name','Item name','text',1],['unit','Unit','select',0,UOMS],['rate','Usual rate (₹ per unit)','number'],['minStock','Warn when store stock below','number']]},
   employees:{label:'Employee',plural:'Employees',fields:[['name','Name','text',1],['unitId','Works at unit','select',0,()=>[['','Head office / store'],...sorted('units').map(u=>[u.id,u.name])]],['role','Role','select',0,['Cook','Helper','Driver','Cleaner','Supervisor','Store keeper','Accountant','Other']],['payType','Paid by','select',0,[['monthly','Monthly salary'],['daily','Daily wage']]],['wage','Salary or daily wage (₹)','number',1],['phone','Phone','tel'],['joined','Joining date','date'],['active','Status','select',0,[['yes','Working'],['no','Left']]]]},
-  profile:{label:'Business details',fields:[['name','Business name','text',1],['address','Address'],['phone','Phone','tel'],['gst','GSTIN'],['pan','PAN'],['bank','Bank details for bills']]}
+  profile:{label:'Business details',fields:[['name','Business name','text',1],['address','Address'],['phone','Phone','tel'],['gst','GSTIN'],['pan','PAN'],['bank','Bank details for bills'],['duesFrom','Supplier dues count from (older stock and payments are settled)','date']]}
 };
 const NUMERIC=['rate','minStock','wage','amount','transportCost','gst'];
 
@@ -692,10 +694,10 @@ function billState(b){
 const orderRows=()=>S.orders.flatMap(o=>(o.rows||[]).map((r,i)=>({...r,amount:num(r.amount),date:o.date,unitId:o.unitId,unitName:o.unitName,orderId:o.id,idx:i})));
 const sumT=f=>sum(S.txns.filter(f),'amount');
 function supDue(s){
-  const bills=S.bills.filter(b=>b.kind==='purchase'&&b.partyId===s.id);
+  const bills=S.bills.filter(b=>b.kind==='purchase'&&b.partyId===s.id&&liveDue(b.date));
   const billDue=sum(bills,b=>Math.max(0,billBal(b)));
-  const ord=sum(orderRows().filter(r=>r.supplierId===s.id&&!r.paid),'amount');
-  const acct=sumT(t=>t.dir==='out'&&t.supplierId===s.id&&!t.billId);
+  const ord=sum(orderRows().filter(r=>r.supplierId===s.id&&!r.paid&&liveDue(r.date)),'amount');
+  const acct=sumT(t=>t.dir==='out'&&t.supplierId===s.id&&!t.billId&&liveDue(t.date));
   const ordDue=r2(ord-acct);
   return {billDue:r2(billDue),ord:r2(ord),acct:r2(acct),ordDue,total:r2(billDue+ordDue)};
 }
@@ -885,11 +887,11 @@ function vDues(){
     <tfoot><tr><td colspan="5">Total</td><td class="r num">${inr(sum(B,'total'))}</td><td class="r num">${inr(sum(B,b=>paidOn(b.id)))}</td><td class="r num">${inr(sum(B,billBal))}</td><td></td></tr></tfoot></table></div>`:emptyBox('Nothing pending','')}</div>`;
   }
   const SU=sorted('suppliers').map(s=>({s,...supDue(s)})).filter(x=>x.total!==0||x.ord>0||x.billDue>0);
-  const open=S.bills.filter(b=>b.kind==='purchase'&&billBal(b)>0).sort((a,b)=>(a.date||'').localeCompare(b.date||''));
+  const open=S.bills.filter(b=>b.kind==='purchase'&&billBal(b)>0&&liveDue(b.date)).sort((a,b)=>(a.date||'').localeCompare(b.date||''));
   const sal=activeEmps().map(e=>({e,...salaryRow(e,month)})).filter(x=>x.bal>0);
   return head('Dues','Every rupee still pending, both ways',csvBtn('dues'))+tabs+
   `<div class="tiles">${tile('Stock bills due',inr0(sum(open,billBal)),`${open.length} supplier bills`,'out')}${tile('Daily orders due',inr0(sum(SU,x=>Math.max(0,x.ordDue))),'Milk, curd, chicken… not yet paid','out')}${tile('Salary due',inr0(sum(sal,'bal')),mName(month,'short'),'out')}</div>
-  <div class="panel"><h3>Supplier-wise</h3>${SU.length?`<div class="tbl-wrap"><table><thead><tr><th>Supplier</th><th class="r">Stock bills due</th><th class="r">Daily orders</th><th class="r">Paid on account</th><th class="r">Daily orders due</th><th class="r">Total due</th><th></th></tr></thead><tbody>
+  ${duesFrom()?`<p class="hint" style="margin:0 0 12px">Counting supplier stock and payments from <b>${fmtD(duesFrom())}</b>. Everything before that is settled. Change it in Setup → Business.</p>`:''}<div class="panel"><h3>Supplier-wise</h3>${SU.length?`<div class="tbl-wrap"><table><thead><tr><th>Supplier</th><th class="r">Stock bills due</th><th class="r">Daily orders</th><th class="r">Paid on account</th><th class="r">Daily orders due</th><th class="r">Total due</th><th></th></tr></thead><tbody>
   ${SU.map(x=>`<tr><td>${esc(x.s.name)}<div class="muted" style="font-size:12px">${esc(x.s.type||'')}</div></td><td class="r num">${inr(x.billDue)}</td><td class="r num">${inr(x.ord)}</td><td class="r num">${inr(x.acct)}</td><td class="r num">${inr(x.ordDue)}</td><td class="r num ${x.total>0?'out-c':''}"><b>${inr(x.total)}</b></td><td>${x.ordDue>0?`<button class="btn sm" data-act="payVendor" data-id="${x.s.id}">Pay orders</button>`:''}</td></tr>`).join('')}</tbody>
   <tfoot><tr><td>Total</td><td class="r num">${inr(sum(SU,'billDue'))}</td><td class="r num">${inr(sum(SU,'ord'))}</td><td class="r num">${inr(sum(SU,'acct'))}</td><td class="r num">${inr(sum(SU,'ordDue'))}</td><td class="r num">${inr(sum(SU,'total'))}</td><td></td></tr></tfoot></table></div>`:emptyBox('Nothing due to suppliers','')}</div>
   <div class="panel"><h3>Stock bills pending <small>oldest first · tap to pay</small></h3>${open.length?`<div class="tbl-wrap"><table><thead><tr><th>Supplier</th><th>Bill no.</th><th>Date</th><th>Pay by</th><th class="r">Amount</th><th class="r">Paid</th><th class="r">Due</th><th class="r">Days</th></tr></thead><tbody>
@@ -1102,7 +1104,7 @@ function masterForm(k,x={},id=''){
   return `<form id="mf" data-k="${k}" data-id="${id}"><div class="fgrid">${MASTER[k].fields.map(f=>fieldHTML(f,x[f[0]])).join('')}</div>
   <div class="actions"><button class="btn primary" type="submit">Save</button>${id&&k!=='profile'?`<button class="btn danger" type="button" data-act="delMaster" data-k="${k}" data-id="${id}">Delete</button>`:''}</div></form>`;
 }
-function readForm(f){const o={};new FormData(f).forEach((v,k)=>{o[k]=NUMERIC.includes(k)?num(v):String(v).trim()});return o}
+function readForm(f){const o={},txt=f.dataset.k==='profile';new FormData(f).forEach((v,k)=>{o[k]=NUMERIC.includes(k)&&!txt?num(v):String(v).trim()});return o}
 function mountMaster(el){const f=el.querySelector('#mf');if(!f)return;f.onsubmit=e=>{e.preventDefault();const k=f.dataset.k,o=readForm(f);
   if(k==='profile')return guard(()=>db.collection('settings').doc('profile').set(o),'Business details saved');
   if(k==='employees'&&!o.active)o.active='yes';
@@ -1342,7 +1344,7 @@ function payForm(e,cat){
 }
 function vendorPayForm(s){
   const d=supDue(s);
-  return `<dl class="kv"><dt>Supplier</dt><dd>${esc(s.name)}</dd><dt>Daily orders (all time)</dt><dd class="mono">${inr(d.ord)}</dd><dt>Paid on account</dt><dd class="mono">${inr(d.acct)}</dd><dt>Daily orders due</dt><dd class="mono"><b>${inr(d.ordDue)}</b></dd>${s.bank?`<dt>Bank / UPI</dt><dd>${esc(s.bank)}</dd>`:''}</dl>
+  return `<dl class="kv"><dt>Supplier</dt><dd>${esc(s.name)}</dd><dt>Daily orders ${duesFrom()?'from '+fmtD(duesFrom()):'(all time)'}</dt><dd class="mono">${inr(d.ord)}</dd><dt>Paid on account</dt><dd class="mono">${inr(d.acct)}</dd><dt>Daily orders due</dt><dd class="mono"><b>${inr(d.ordDue)}</b></dd>${s.bank?`<dt>Bank / UPI</dt><dd>${esc(s.bank)}</dd>`:''}</dl>
   <form id="vpf" style="margin-top:14px"><div class="fgrid">
    <label class="field" for="vp_amt"><span>Amount paid (₹)</span><input id="vp_amt" name="amount" type="number" step="any" min="0" required value="${Math.max(0,d.ordDue)}"></label>
    <label class="field" for="vp_date"><span>Date</span><input id="vp_date" name="date" type="date" value="${todayISO()}"></label>
@@ -2503,10 +2505,10 @@ function bsData(r){
   if(recv)A.push(['Institutions still to pay us',recv,`${sales.filter(b=>num(b.total)-paidTill(b.id,d)>0.5).length} institution bills`]);
   const stock=r2(sum(S.items,i=>Math.max(0,storeStock(i.id).h)*lastRate(i)));
   if(stock)A.push(['Stock in the store',stock,'Quantity in store × last purchase rate (today)']);
-  const pay=r2(sum(S.suppliers,s=>{const bd=sum(S.bills.filter(b=>b.kind==='purchase'&&b.partyId===s.id&&(b.date||'')<=d),b=>Math.max(0,num(b.total)-paidTill(b.id,d)));
-    const ord=sum(orderRows().filter(o=>o.supplierId===s.id&&!o.paid&&o.date<=d),'amount'),acct=sum(S.txns.filter(t=>t.dir==='out'&&t.supplierId===s.id&&!t.billId&&(t.date||'')<=d),t=>num(t.amount));
+  const pay=r2(sum(S.suppliers,s=>{const bd=sum(S.bills.filter(b=>b.kind==='purchase'&&b.partyId===s.id&&(b.date||'')<=d&&liveDue(b.date)),b=>Math.max(0,num(b.total)-paidTill(b.id,d)));
+    const ord=sum(orderRows().filter(o=>o.supplierId===s.id&&!o.paid&&o.date<=d&&liveDue(o.date)),'amount'),acct=sum(S.txns.filter(t=>t.dir==='out'&&t.supplierId===s.id&&!t.billId&&(t.date||'')<=d&&liveDue(t.date)),t=>num(t.amount));
     return bd+Math.max(0,ord-acct)}));
-  const aheadBy=S.suppliers.map(s=>{const ord=sum(orderRows().filter(o=>o.supplierId===s.id&&!o.paid&&o.date<=d),'amount'),acct=sum(S.txns.filter(t=>t.dir==='out'&&t.supplierId===s.id&&!t.billId&&(t.date||'')<=d),t=>num(t.amount));return [s.name,r2(acct-ord)]}).filter(x=>x[1]>0.5).sort((x,y)=>y[1]-x[1]);
+  const aheadBy=S.suppliers.map(s=>{const ord=sum(orderRows().filter(o=>o.supplierId===s.id&&!o.paid&&o.date<=d&&liveDue(o.date)),'amount'),acct=sum(S.txns.filter(t=>t.dir==='out'&&t.supplierId===s.id&&!t.billId&&(t.date||'')<=d&&liveDue(t.date)),t=>num(t.amount));return [s.name,r2(acct-ord)]}).filter(x=>x[1]>0.5).sort((x,y)=>y[1]-x[1]);
   const ahead=r2(sum(aheadBy,1));
   if(ahead)A.push(['Paid to suppliers beyond the orders entered',ahead,aheadBy.slice(0,3).map(x=>x[0]).join(', ')+': paid on account more than the daily orders in the app']);
   if(pay)Li.push(['Suppliers still to be paid',pay,'Unpaid supplier bills and daily orders']);
@@ -2569,8 +2571,8 @@ function ageing(){
   const R={},P={},V=[];
   S.bills.filter(b=>b.kind==='sale').forEach(b=>{const v=billBal(b);if(v<=0)return;const k=b.partyName||'—';(R[k]=R[k]||[0,0,0,0])[ageIx(b.date)]+=v});
   for(const s of S.suppliers){
-    const items=[...S.bills.filter(b=>b.kind==='purchase'&&b.partyId===s.id&&billBal(b)>0).map(b=>({d:b.date,v:billBal(b),ord:false})),...orderRows().filter(o=>o.supplierId===s.id&&!o.paid&&o.amount>0).map(o=>({d:o.date,v:o.amount,ord:true}))].sort((a,b)=>a.d<b.d?-1:1);
-    let acct=sumT(t=>t.dir==='out'&&t.supplierId===s.id&&!t.billId);
+    const items=[...S.bills.filter(b=>b.kind==='purchase'&&b.partyId===s.id&&billBal(b)>0&&liveDue(b.date)).map(b=>({d:b.date,v:billBal(b),ord:false})),...orderRows().filter(o=>o.supplierId===s.id&&!o.paid&&o.amount>0&&liveDue(o.date)).map(o=>({d:o.date,v:o.amount,ord:true}))].sort((a,b)=>a.d<b.d?-1:1);
+    let acct=sumT(t=>t.dir==='out'&&t.supplierId===s.id&&!t.billId&&liveDue(t.date));
     for(const x of items){if(!x.ord||acct<=0)continue;const k=Math.min(acct,x.v);x.v-=k;acct-=k}
     for(const x of items)if(x.v>0.5)(P[s.name]=P[s.name]||[0,0,0,0])[ageIx(x.d)]+=x.v;
     if(acct>0.5)V.push([s.name,r2(acct)]);
