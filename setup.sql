@@ -122,6 +122,10 @@ revoke all on function public.ledger_patch(text, text, jsonb) from public, anon;
 grant execute on function public.ledger_role(), public.ledger_is_member(), public.ledger_members_list(),
   public.ledger_member_add(text), public.ledger_member_remove(text), public.ledger_patch(text, text, jsonb) to authenticated;
 
+-- 5b. Let signed-in team members use the books table (newer Supabase projects don't do this by themselves).
+grant usage on schema public to authenticated;
+grant select, insert, update, delete on public.ledger_docs to authenticated;
+
 -- 6. Make yourself the owner: change the email below to yours (lower case), then Run.
 insert into public.ledger_members(email, role) values (lower(trim('your-email@example.com')), 'owner')
   on conflict (email) do update set role = 'owner';

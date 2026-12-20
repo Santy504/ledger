@@ -278,7 +278,16 @@
       touched.forEach(markDirty); saveSoon();
     }
     let loading = null;
-    function reloadAll() { if (!loading) loading = fetchRows('').then(rows => { take(rows, true); const first = !loadedOnce; loadedOnce = true; if (first) for (const c of new Set([...data.keys(), ...subs.keys()])) markDirty(c); status(); }).catch(e => { if (!netErr(e)) console.error(e); }).finally(() => { loading = null; }); return loading; }
+    let loadErr = null, retryT = null;
+    function showLoadErr() {
+      const el = D.getElementById('sync'); if (!el || !loadErr) return;
+      const m = String(loadErr.message || loadErr.code || loadErr), c = String(loadErr.code || '');
+      el.textContent = /42501|permission denied/i.test(m + c) ? "Can't open the books: the database needs one more setting (README step 3b)."
+        : /PGRST205|42P01|does not exist|schema cache/i.test(m + c) ? "Can't open the books: run setup.sql in Supabase (README step 3)."
+        : /JWT|401|expired/i.test(m + c) ? "Can't open the books: please sign out and sign in again."
+        : "Can't open the books: " + m.slice(0, 120);
+    }
+    function reloadAll() { if (!loading) loading = fetchRows('').then(rows => { loadErr = null; take(rows, true); const first = !loadedOnce; loadedOnce = true; if (first) for (const c of new Set([...data.keys(), ...subs.keys()])) markDirty(c); status(); }).catch(e => { clearTimeout(retryT); retryT = setTimeout(reloadAll, netErr(e) ? 8000 : 20000); if (!netErr(e)) { console.warn('books could not load', e); loadErr = e; showLoadErr(); setTimeout(showLoadErr, 10500); } }).finally(() => { loading = null; }); return loading; }
     function catchUp() { if (!loadedOnce) return reloadAll(); return fetchRows(since ? new Date(new Date(since).getTime() - 5000).toISOString() : '').then(rows => take(rows, false)).catch(() => {}); }
     function live() {
       try {
