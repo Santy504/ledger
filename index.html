@@ -893,7 +893,7 @@ function vDues(){
   return head('Dues','Every rupee still pending, both ways',csvBtn('dues'))+tabs+
   `<div class="tiles">${tile('Stock bills due',inr0(sum(open,billBal)),`${open.length} supplier bills`,'out')}${tile('Daily orders due',inr0(sum(SU,x=>Math.max(0,x.ordDue))),'Milk, curd, chicken… not yet paid','out')}${tile('Salary due',inr0(sum(sal,'bal')),mName(month,'short'),'out')}</div>
   ${duesFrom()?`<p class="hint" style="margin:0 0 12px">Counting supplier stock and payments from <b>${fmtD(duesFrom())}</b>. Everything before that is settled${S.suppliers.some(s=>oldDue(s)>0)?`, except old balances still due: ${S.suppliers.filter(s=>oldDue(s)>0).map(s=>esc(s.name)+' '+inr(oldDue(s))).join(', ')} (included in Daily orders)`:''}. Change it in Setup → Business / Suppliers.</p>`:''}<div class="panel"><h3>Supplier-wise</h3>${SU.length?`<div class="tbl-wrap"><table><thead><tr><th>Supplier</th><th class="r">Stock bills due</th><th class="r">Daily orders</th><th class="r">Paid on account</th><th class="r">Daily orders due</th><th class="r">Total due</th><th></th></tr></thead><tbody>
-  ${SU.map(x=>`<tr><td>${esc(x.s.name)}<div class="muted" style="font-size:12px">${esc(x.s.type||'')}</div></td><td class="r num">${inr(x.billDue)}</td><td class="r num">${inr(x.ord)}</td><td class="r num">${inr(x.acct)}</td><td class="r num">${inr(x.ordDue)}</td><td class="r num ${x.total>0?'out-c':''}"><b>${inr(x.total)}</b></td><td>${x.ordDue>0?`<button class="btn sm" data-act="payVendor" data-id="${x.s.id}">Pay orders</button>`:''}</td></tr>`).join('')}</tbody>
+  ${SU.map(x=>`<tr class="click" data-act="supOpen" data-id="${x.s.id}"><td>${esc(x.s.name)}<div class="muted" style="font-size:12px">${esc(x.s.type||'')}</div></td><td class="r num">${inr(x.billDue)}</td><td class="r num">${inr(x.ord)}</td><td class="r num">${inr(x.acct)}</td><td class="r num">${inr(x.ordDue)}</td><td class="r num ${x.total>0?'out-c':''}"><b>${inr(x.total)}</b></td><td>${x.ordDue>0?`<button class="btn sm" data-act="payVendor" data-id="${x.s.id}">Pay orders</button>`:''}</td></tr>`).join('')}</tbody>
   <tfoot><tr><td>Total</td><td class="r num">${inr(sum(SU,'billDue'))}</td><td class="r num">${inr(sum(SU,'ord'))}</td><td class="r num">${inr(sum(SU,'acct'))}</td><td class="r num">${inr(sum(SU,'ordDue'))}</td><td class="r num">${inr(sum(SU,'total'))}</td><td></td></tr></tfoot></table></div>`:emptyBox('Nothing due to suppliers','')}</div>
   <div class="panel"><h3>Stock bills pending <small>oldest first · tap to pay</small></h3>${open.length?`<div class="tbl-wrap"><table><thead><tr><th>Supplier</th><th>Bill no.</th><th>Date</th><th>Pay by</th><th class="r">Amount</th><th class="r">Paid</th><th class="r">Due</th><th class="r">Days</th></tr></thead><tbody>
   ${open.map(b=>{const [s,c]=billState(b);return `<tr class="click" data-act="openBill" data-id="${b.id}"><td>${esc(b.partyName)}</td><td class="num">${esc(b.no||'')}</td><td>${fmtD(b.date)}</td><td>${b.dueDate?fmtD(b.dueDate):''} <span class="pill ${c}">${s}</span></td><td class="r num">${inr(b.total)}</td><td class="r num">${inr(paidOn(b.id))}</td><td class="r num out-c"><b>${inr(billBal(b))}</b></td><td class="r num">${daysSince(b.date)}</td></tr>`}).join('')}</tbody></table></div>`:emptyBox('All stock bills are paid','')}</div>
@@ -905,7 +905,7 @@ function vOrders(){
   const O=S.orders.filter(o=>inMonth(o.date)&&(!UI.unit||o.unitId===UI.unit)).sort(byDate);
   const R=O.flatMap(o=>(o.rows||[]).map(r=>({...r,amount:num(r.amount)})));
   const items={};R.forEach(r=>{const k=r.item+'|'+(r.uom||'');items[k]=items[k]||{item:r.item,uom:r.uom,q:0,a:0,d:0};items[k].q+=num(r.qty);items[k].a+=r.amount;if(!r.paid)items[k].d+=r.amount});
-  const vend={};R.forEach(r=>{const k=r.supplierName||'Bought locally';vend[k]=vend[k]||{a:0,d:0};vend[k].a+=r.amount;if(!r.paid)vend[k].d+=r.amount});
+  const vend={};R.forEach(r=>{const k=r.supplierName||'Bought locally';vend[k]=vend[k]||{a:0,d:0,sid:r.supplierId||''};vend[k].a+=r.amount;if(!r.paid)vend[k].d+=r.amount});
   return head('Daily orders',`Milk, curd, chicken and local purchases punched by each unit · ${mName(month)}`,csvBtn('orders')+`<button class="btn primary" data-act="punch">Punch today’s orders</button>`)+
   `<div class="filters"><select id="unitSel" aria-label="Unit">${unitOpts(UI.unit)}</select></div>
   <div class="tiles">${tile('Orders total',inr0(sum(R,'amount')),`${O.length} day-sheets`)}${tile('Paid on the spot',inr0(sum(R.filter(r=>r.paid),'amount')))}${tile('Due to vendors',inr0(sum(R.filter(r=>!r.paid),'amount')),'Pay from the Dues tab','out','dues')}</div>
@@ -914,7 +914,7 @@ function vOrders(){
   <div class="panel"><h3>Day-sheets <small>tap to view or correct</small></h3><div class="list">${O.length?O.map(o=>{const rows=o.rows||[],t=sum(rows,'amount'),d=sum(rows.filter(r=>!r.paid),'amount');
     return `<button class="row" data-act="openOrder" data-id="${o.id}"><div><div class="t">${fmtD(o.date)} · ${esc(o.unitName)}${zBadge('orders',o)}</div><div class="s">${rows.map(r=>`${esc(r.item)}${num(r.qty)?' '+num(r.qty)+' '+esc(r.uom||''):''}`).join(' · ')}</div></div><div class="amt">${inr(t)}${d?`<div class="s out-c">${inr(d)} due</div>`:''}</div></button>`}).join(''):emptyBox('No orders punched this month','Tap “Punch today’s orders”, pick the unit, and enter milk, curd, chicken and anything bought locally.')}</div></div>
   <div class="panel"><h3>Item-wise</h3>${Object.keys(items).length?`<div class="tbl-wrap"><table><thead><tr><th>Item</th><th class="r">Qty</th><th class="r">Amount</th><th class="r">Due</th></tr></thead><tbody>${Object.values(items).sort((a,b)=>b.a-a.a).map(x=>`<tr><td>${esc(x.item)}</td><td class="r num">${r2(x.q)} ${esc(x.uom||'')}</td><td class="r num">${inr(x.a)}</td><td class="r num">${inr(x.d)}</td></tr>`).join('')}</tbody></table></div>`:emptyBox('Nothing yet','')}
-  <h3 style="font-size:16px;padding:12px 14px;border-block:1px solid var(--line)">Vendor-wise</h3>${Object.keys(vend).length?`<div class="tbl-wrap"><table><thead><tr><th>Vendor</th><th class="r">Amount</th><th class="r">Unpaid</th></tr></thead><tbody>${Object.entries(vend).map(([k,x])=>`<tr><td>${esc(k)}</td><td class="r num">${inr(x.a)}</td><td class="r num">${inr(x.d)}</td></tr>`).join('')}</tbody></table></div>`:emptyBox('Nothing yet','')}</div>
+  <h3 style="font-size:16px;padding:12px 14px;border-block:1px solid var(--line)">Vendor-wise</h3>${Object.keys(vend).length?`<div class="tbl-wrap"><table><thead><tr><th>Vendor</th><th class="r">Amount</th><th class="r">Unpaid</th></tr></thead><tbody>${Object.entries(vend).map(([k,x])=>`<tr${x.sid?` class="click" data-act="supOpen" data-id="${x.sid}"`:''}><td>${esc(k)}${x.sid?' <small class="muted">›</small>':''}</td><td class="r num">${inr(x.a)}</td><td class="r num">${inr(x.d)}</td></tr>`).join('')}</tbody></table></div>`:emptyBox('Nothing yet','')}</div>
   </div>`;
 }
 function orderGrid(){
@@ -1103,7 +1103,7 @@ function fieldHTML([key,label,type='text',req,opts],val){
 }
 function masterForm(k,x={},id=''){
   return `<form id="mf" data-k="${k}" data-id="${id}"><div class="fgrid">${MASTER[k].fields.map(f=>fieldHTML(f,x[f[0]])).join('')}</div>
-  <div class="actions"><button class="btn primary" type="submit">Save</button>${id&&k!=='profile'?`<button class="btn danger" type="button" data-act="delMaster" data-k="${k}" data-id="${id}">Delete</button>`:''}</div></form>`;
+  <div class="actions"><button class="btn primary" type="submit">Save</button>${id&&k==='suppliers'?`<button class="btn" type="button" data-act="supOpen" data-id="${id}">Daily supply by unit</button>`:''}${id&&k!=='profile'?`<button class="btn danger" type="button" data-act="delMaster" data-k="${k}" data-id="${id}">Delete</button>`:''}</div></form>`;
 }
 function readForm(f){const o={},gstin=f.id==='mf';new FormData(f).forEach((v,k)=>{o[k]=NUMERIC.includes(k)&&!(gstin&&k==='gst')?num(v):String(v).trim()});return o}
 function mountMaster(el){const f=el.querySelector('#mf');if(!f)return;f.onsubmit=e=>{e.preventDefault();const k=f.dataset.k,o=readForm(f);
@@ -1343,6 +1343,41 @@ function payForm(e,cat){
    <label class="field" for="sp_note"><span>Note</span><input id="sp_note" name="note"></label></div>
    <div class="actions"><button class="btn primary" type="submit">${cat==='Salary'?'Record salary paid':'Record advance'}</button></div></form>`;
 }
+/* ---------- supply statement: what one supplier sent, date by date, unit by unit ---------- */
+function supMonths(sid){return [...new Set([...S.orders.filter(o=>(o.rows||[]).some(r=>r.supplierId===sid)).map(o=>(o.date||'').slice(0,7)),...S.bills.filter(b=>b.kind==='purchase'&&b.partyId===sid).map(b=>(b.date||'').slice(0,7))])].filter(Boolean).sort().reverse()}
+function supLines(sid,m){
+  const L=[],item=r=>{const [n,tag]=String(r.item||'').split(' · '),q=num(r.qty),lump=q===1&&num(r.rate)===num(r.amount);
+    return n+(q&&!lump?' '+r2(q)+' '+(r.uom||''):'')+(tag&&/inv/i.test(tag)?' ('+tag+')':'')};
+  for(const o of S.orders){if((o.date||'').slice(0,7)!==m)continue;const rs=(o.rows||[]).filter(r=>r.supplierId===sid);if(!rs.length)continue;
+    L.push({d:o.date,un:o.unitName||unitName(o.unitId)||'—',what:rs.map(item).join(', '),a:r2(sum(rs,r=>num(r.amount))),due:r2(sum(rs.filter(r=>!r.paid),r=>num(r.amount))),oid:o.id})}
+  for(const b of S.bills){if(b.kind!=='purchase'||b.partyId!==sid||(b.date||'').slice(0,7)!==m)continue;
+    L.push({d:b.date,un:b.unitName||unitName(b.unitId)||'Not given',what:`Bill ${b.no||''}: `+(b.lines||[]).map(l=>`${l.name||''} ${r2(num(l.qty))} ${l.unit||''}`.trim()).join(', '),a:num(b.total),due:Math.max(0,billBal(b)),bill:b.id})}
+  return L.sort((x,y)=>x.d<y.d?-1:x.d>y.d?1:x.un.localeCompare(y.un));
+}
+function supUnits(L){const U={};L.forEach(x=>{const u=U[x.un]=U[x.un]||{un:x.un,a:0,days:new Set()};u.a+=x.a;u.days.add(x.d)});return Object.values(U).sort((a,b)=>b.a-a.a)}
+function supPick(sid,m){const ms=supMonths(sid);return ms.includes(m)?m:ms.includes(month)?month:ms[0]||month}
+function supStatement(sid,m){
+  const s=byId('suppliers',sid);if(!s)return '';
+  const ms=supMonths(sid),L=supLines(sid,m),tot=sum(L,'a'),U=supUnits(L),days=new Set(L.map(x=>x.d)).size;
+  const paid=sumT(t=>t.dir==='out'&&t.supplierId===sid&&(t.date||'').slice(0,7)===m),d=supDue(s);
+  const byD={};L.forEach(x=>(byD[x.d]=byD[x.d]||[]).push(x));
+  let rows='';for(const [dt,xs] of Object.entries(byD)){
+    rows+=`<div class="row static" style="background:var(--surface-2,rgba(127,127,127,.08));min-height:0;padding-block:8px"><div class="t">${fmtD(dt)}${xs.length>1?` <span class="muted" style="font-weight:400">· ${xs.length} units · day total</span>`:''}</div><div class="amt"><b>${inr(sum(xs,'a'))}</b></div></div>`+
+      xs.map(x=>`<button class="row" data-act="${x.bill?'openBill':'openOrder'}" data-id="${x.bill||x.oid}"><div><div class="t">${esc(x.un)}</div><div class="s">${esc(x.what)}</div></div><div class="amt">${inr(x.a)}${x.due&&x.due<x.a?`<div class="s out-c">${inr(x.due)} due</div>`:''}</div></button>`).join('')}
+  return `<div class="filters" style="margin-bottom:10px"><label class="field" for="supM" style="flex:1 1 180px"><span>Month</span><select id="supM">${ms.length?ms.map(x=>opt(x,mName(x),x===m)).join(''):opt(m,mName(m),true)}</select></label></div>
+  <div class="tiles" style="margin-bottom:12px">${tile('Supplied',inr0(tot),`${mName(m,'short')} · ${days} day${days===1?'':'s'}`,'out')}${tile('Paid in '+mName(m,'short'),inr0(paid),'','in')}${tile('Due now',inr0(Math.max(0,d.total)),duesFrom()?'counted from '+fmtD(duesFrom()):'all months',d.total>0?'out':'')}</div>
+  <h3 style="font-size:15px;margin:4px 0 6px">Unit-wise · ${mName(m)}</h3>
+  ${U.length?`<div class="tbl-wrap"><table><thead><tr><th>Unit</th><th class="r">Days</th><th class="r">Amount</th></tr></thead><tbody>${U.map(u=>`<tr><td>${esc(u.un)}</td><td class="r num">${u.days.size}</td><td class="r num">${inr(u.a)}</td></tr>`).join('')}</tbody><tfoot><tr><td>Total</td><td class="r num">${days}</td><td class="r num">${inr(tot)}</td></tr></tfoot></table></div>`:emptyBox('Nothing supplied this month','Pick another month above.')}
+  <h3 style="font-size:15px;margin:16px 0 6px">Date-wise · tap a line to open it</h3>
+  ${L.length?`<div class="panel"><div class="list">${rows}<div class="row static"><div class="t">Total for ${mName(m)}</div><div class="amt"><b>${inr(tot)}</b></div></div></div></div>`:''}
+  <div class="actions" style="margin-top:12px">${dl&&L.length?`<button class="btn" type="button" data-act="supPDF" data-id="${sid}" data-m="${m}">PDF statement</button>`:''}${d.ordDue>0?`<button class="btn primary" type="button" data-act="payVendor" data-id="${sid}">Pay orders</button>`:''}<button class="btn" type="button" data-act="editMaster" data-k="suppliers" data-id="${sid}">Edit supplier</button></div>`;
+}
+function openSup(sid,m){const s=byId('suppliers',sid);if(!s)return;m=supPick(sid,m||UI.supM);UI.supM=m;
+  openModal(s.name+' · supplies',supStatement(sid,m),el=>{const x=el.querySelector('#supM');if(x)x.onchange=()=>openSup(sid,x.value)})}
+async function supPDF(sid,m){const s=byId('suppliers',sid);if(!s)return;const L=supLines(sid,m),U=supUnits(L),tot=sum(L,'a'),biz=profile().name||'SKYFLY Catering Service';
+  await makePDF(`${biz} - ${s.name} - supplies ${mName(m)}.pdf`.replace(/[\/\\:]/g,'-'),`${s.name}: supplies, ${mName(m)}`,`Date-wise and unit-wise supply as entered in the books. Prepared ${fmtD(todayISO())}.`,[
+    {h:'Unit-wise',head:['Unit','Days','Amount'],body:U.map(u=>[u.un,String(u.days.size),rs(u.a)]),foot:['Total',String(new Set(L.map(x=>x.d)).size),rs(tot)],cols:{1:{halign:'right'},2:{halign:'right'}}},
+    {h:'Date-wise',head:['Date','Unit','What came','Amount'],body:L.map(x=>[fmtD(x.d),x.un,x.what,rs(x.a)]),foot:['Total','','',rs(tot)],cols:{3:{halign:'right',cellWidth:80}}}])}
 function vendorPayForm(s){
   const d=supDue(s);
   return `<dl class="kv"><dt>Supplier</dt><dd>${esc(s.name)}</dd><dt>Daily orders ${duesFrom()?'from '+fmtD(duesFrom()):'(all time)'}</dt><dd class="mono">${inr(d.ord)}</dd>${d.open?`<dt>Old balance still due</dt><dd class="mono">${inr(d.open)} <small class="muted">included above</small></dd>`:''}<dt>Paid on account</dt><dd class="mono">${inr(d.acct)}</dd><dt>Daily orders due</dt><dd class="mono"><b>${inr(d.ordDue)}</b></dd>${s.bank?`<dt>Bank / UPI</dt><dd>${esc(s.bank)}</dd>`:''}</dl>
@@ -1435,6 +1470,8 @@ document.addEventListener('click',async e=>{
     case 'openPicked':{const d=$('#pickDate').value,u=$('#pickUnit').value;if(!d||!u){toast('Choose a date and a unit.',true);break}openOrderSheet(d,u);break}
     case 'allPresent':{const d=+todayISO().slice(8);activeEmps(UI.unit).forEach(e=>{if(dayStr(month,e.id)[d-1]==='-')setDay(month,e.id,d,'P')});render();toast('Marked present for today');break}
     case 'pay':{const em=byId('employees',a.dataset.e),cat=a.dataset.c;openModal(cat==='Salary'?'Pay salary':'Give advance',payForm(em,cat),el=>{const f=el.querySelector('#spf');f.onsubmit=ev=>{ev.preventDefault();const o=readForm(f);guard(async()=>{await put('txns',null,{dir:'out',category:cat,party:em.name,empId:em.id,unitId:em.unitId||'',salMonth:month,amount:num(o.amount),date:o.date,mode:o.mode,note:o.note});closeModal()},'Recorded')}});break}
+    case 'supOpen':openSup(id);break;
+    case 'supPDF':supPDF(id,a.dataset.m);break;
     case 'payVendor':{const s=byId('suppliers',id);openModal('Pay '+s.name,vendorPayForm(s),el=>{const f=el.querySelector('#vpf');f.onsubmit=ev=>{ev.preventDefault();const o=readForm(f);guard(async()=>{await put('txns',null,{dir:'out',category:'Supplier payment',supplierId:s.id,party:s.name,amount:num(o.amount),date:o.date,mode:o.mode,note:o.note||'Daily orders'});closeModal()},'Payment recorded')}});break}
     case 'csv':save(`${k}-${month}.csv`,toCSV(csvFor(k)));break;
     case 'backup':{const out={app:'catering-ledger',version:1,at:new Date().toISOString(),data:{}};let n=0;for(const c of COLS){out.data[c]=S[c].filter(x=>!x.example);n+=out.data[c].length}
@@ -2433,6 +2470,8 @@ function vPayees(){
     return `<button class="row" data-act="bkPayee" data-id="${esc(p.id)}"><div><div class="t">${esc(p.name)}${p.role==='person'?' <span class="pill warn">review</span>':''}</div><div class="s">${esc(bcl(p.cat))} · ${x.n} entr${x.n===1?'y':'ies'} · last ${fmtD(x.last)}${(p.idents||[]).length?' · '+esc(p.idents.slice(0,2).join(', ')):''}</div></div>
     <div class="amt">${x.out?`<span class="out-c">${inr(x.out)}</span>`:''}${x.in?`<div class="in-c">+${inr(x.in)}</div>`:''}</div></button>`}).join(''):emptyBox('No one here in this period','')}</div></div>`;
 }
+const nameKey=x=>String(x||'').toLowerCase().replace(/\(.*?\)/g,'').replace(/[^a-z0-9]/g,'');
+function supOfPayee(p){const k=nameKey(p.name);if(k.length<4)return null;return S.suppliers.find(s=>{const n=nameKey(s.name);return n.length>=4&&(n===k||k.includes(n)||n.includes(k))})||null}
 function openPayee(gid){
   const {G,lines}=bk(),p=G[gid];if(!p)return;
   const L=lines.filter(l=>l.g===gid).reverse(),out=sum(L,'out'),inn=sum(L,'in');
@@ -2444,7 +2483,7 @@ function openPayee(gid){
    <label class="field" for="py_role"><span>Who is this?</span><select id="py_role">${ROLES.map(([v,lab])=>opt(v,lab,p.role===v)).join('')}</select></label>
    <label class="field" for="py_cat"><span>Category for their payments</span>${catSelect('py_cat',p.cat,out>=inn?'out':'in')}</label></div>
    <p class="hint">Saving applies the category to every entry with ${esc(p.name)}, except ones you changed one by one in Bank.${(p.idents||[]).length?' Paid to: '+esc(p.idents.join(', ')):''}</p>
-   <div class="actions"><button class="btn primary" type="submit">Save</button>${dl?`<button class="btn" type="button" data-act="bkPayeePDF" data-id="${esc(gid)}">PDF statement</button><button class="btn" type="button" data-act="bkPayeeCSV" data-id="${esc(gid)}">CSV</button>`:''}</div></form>
+   <div class="actions"><button class="btn primary" type="submit">Save</button>${(sp=>sp?`<button class="btn" type="button" data-act="supOpen" data-id="${sp.id}">Daily supply by unit</button>`:'')(supOfPayee(p))}${dl?`<button class="btn" type="button" data-act="bkPayeePDF" data-id="${esc(gid)}">PDF statement</button><button class="btn" type="button" data-act="bkPayeeCSV" data-id="${esc(gid)}">CSV</button>`:''}</div></form>
   ${docsFor.length?`<h3 style="font-size:15px;margin:16px 0 6px">Filed documents</h3><div class="panel"><div class="list">${docsFor.map(docRow).join('')}</div></div>`:''}
   <h3 style="font-size:15px;margin:16px 0 6px">Month by month</h3>
   <div class="tbl-wrap"><table><thead><tr><th>Month</th><th class="r">Paid</th><th class="r">Received</th></tr></thead><tbody>${Object.entries(months).map(([m,v])=>`<tr><td>${mName(m,'short')}</td><td class="r num">${v.out?inr(v.out):''}</td><td class="r num">${v.in?inr(v.in):''}</td></tr>`).join('')}</tbody></table></div>
