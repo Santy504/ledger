@@ -629,9 +629,10 @@ main{padding-bottom:96px}
 </div>
 <div id="toast" class="toast" hidden></div>
 
+<link rel="stylesheet" href="nav-kit.css">
 <script src="config.js"></script>
 <script src="supabase.js"></script>
-<script src="runtime.js"></script>
+<script src="runtime.js"></script><script src="nav-kit.js"></script>
 <script>
 /* ---------- state ---------- */
 const COLS=['institutions','units','suppliers','items','employees','bills','moves','orders','txns','attendance','settings','zohotrash','bankm','payeesets','docs','gstpurch','filings'];
@@ -762,11 +763,17 @@ function renderTabs(){
 }
 function navMore(open){const b=document.body;open=open==null?!b.classList.contains('nav-open'):open;b.classList.toggle('nav-open',open);
   renderTabs();if(open){const c=$('#tabs [aria-current="page"]')||$('#tabs .navi');c&&c.focus()}}
-function go(v){if(!TABS.some(t=>t[0]===v))return;const was=view;view=v;document.body.classList.remove('nav-open');
-  if(was!==v){try{if(location.hash.slice(1)!==v)history.pushState(null,'','#'+v)}catch(_){}}
-  render();window.scrollTo(0,0);
+function go(v){if(!TABS.some(t=>t[0]===v))return;
+  if(NavKit.settle(()=>go(v)))return;                  // a sheet is closing: switch once its Back step lands
+  const was=view;NavKit.leave(was);                                   // remember where this section was scrolled to
+  view=v;document.body.classList.remove('nav-open');
+  if(was!==v){try{if(location.hash.slice(1)!==v){
+    // leaving from the More sheet: reuse its Back entry, so one Back press = one step
+    if(history.state&&history.state.nk)history.replaceState(null,'','#'+v);else history.pushState(null,'','#'+v)}}catch(_){}}
+  render();NavKit.enter(v);                            // was: window.scrollTo(0,0)
   const h=$('#main .vhead h2');if(h){h.tabIndex=-1;h.focus({preventScroll:true})}}
-window.addEventListener('popstate',()=>{const v=location.hash.slice(1)||'dash';if(v!==view&&TABS.some(t=>t[0]===v)){view=v;document.body.classList.remove('nav-open');render();window.scrollTo(0,0)}});
+window.addEventListener('popstate',()=>{const v=location.hash.slice(1)||'dash';
+  if(v!==view&&TABS.some(t=>t[0]===v)){NavKit.leave(view);view=v;document.body.classList.remove('nav-open');render();NavKit.enter(v)}});
 document.addEventListener('click',e=>{const a=e.target.closest('[data-act="navMore"],#navScrim');if(a)navMore(a.id==='navScrim'?false:null)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('nav-open')){navMore(false);const m=$('#bnav [data-act="navMore"]');m&&m.focus()}});
 
@@ -784,6 +791,14 @@ function render(){
   if(db&&view==='files')mountFiles();
   if(db&&view==='gst')mountGST();
   scanUI();
+  if(window.NavKit&&NavKit.TabBar.bar){NavKit.ActionMenu.refresh();   // shows the New button once the books are open
+// Orders: units that usually send a day-sheet (one in the last 7 days) but haven't today. Gone once punched.
+{const t=todayISO(),wk=new Date(Date.now()-7*864e5).toISOString().slice(0,10);
+ const active=new Set(S.orders.filter(o=>o.date>=wk).map(o=>o.unitId)),done=new Set(S.orders.filter(o=>o.date===t).map(o=>o.unitId));
+ const n=[...active].filter(u=>!done.has(u)).length;
+ NavKit.TabBar.setBadge('orders',n,n?`${n} unit${n>1?'s':''} still to punch today`:'');}
+// More: a dot only when Zoho Books sync has stopped and needs you. Gone once it runs again.
+NavKit.TabBar.setBadge('more',!!Z.halt,Z.halt?'Zoho Books needs attention':'');}
   // bring today's column into view on the day grids
   document.querySelectorAll('#main .og .today, #main .att thead .is-today').forEach(t=>{const w=t.closest('.tbl-wrap');const td=t.closest('td,th');if(w&&td)w.scrollLeft=Math.max(0,td.offsetLeft-w.clientWidth+td.offsetWidth+40)});
 }
@@ -3314,6 +3329,30 @@ window.addEventListener('online',()=>{if(Z.halt&&Z.halt===zHaltMsg({code:'offlin
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 /* ---------- boot ---------- */
 render();aiMount();
+const svg=IC; // the app's own icon set
+NavKit.init({
+  tabBar:{ onReselect:v=>{                              // second tap on the tab you're on, already at the top
+    if(v==='masters'&&UI.master!=='units'){UI.master='units';render()}
+    else if(v==='reports'&&B.rep!=='pl'){B.rep='pl';render()}
+  }},
+  menu:{ label:'New', show:()=>!!db,
+    items:[                                            // the list grows upward: last = nearest the thumb
+      {act:'aiOpen', label:'Ask AI', sub:'Type a question or an entry', icon:svg.spark, when:()=>!$('#aiFab').hidden},
+      {act:'newSale', label:'Institution bill', sub:'Bill for meals', icon:svg.bill},
+      {act:'newPurchase', label:'Stock received', sub:'Into the store', icon:svg.box},
+      {act:'newTx', label:'Cash entry', sub:'Money in or out', icon:svg.cash},
+      {act:'punch', label:'Daily order', sub:'Milk, curd, veg', icon:svg.order},
+      {act:'aiTalk', label:'Speak an entry', sub:'English, Tamil or Tanglish', icon:svg.mic, when:()=>!$('#aiMicFab').hidden},
+      {act:'scanOpen', label:'Scan bill', sub:'Photo or PDF', icon:svg.cam, when:()=>!$('#scanBtn').hidden},
+    ]},
+  focus:{ when:()=>!$('#modal').hidden||!$('#aiPanel').hidden||!!document.querySelector('#rtAuth:not([hidden])') },
+  sheets:[
+    {name:'modal', isOpen:()=>!$('#modal').hidden, close:()=>closeModal(), watch:[$('#modal'),['hidden']]},
+    {name:'more',  isOpen:()=>document.body.classList.contains('nav-open'), close:()=>navMore(false), watch:[document.body,['class']]},
+    {name:'ai',    isOpen:()=>!$('#aiPanel').hidden, close:()=>{const x=$('[data-act="aiClose"]');x&&x.click()}, watch:[$('#aiPanel'),['hidden']]},
+  ],
+});
+
 (async()=>{
   const c=window.claude;
   db=c&&c.use?await c.use('db'):null;
