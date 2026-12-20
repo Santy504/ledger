@@ -215,7 +215,8 @@
       for (const s of subs.get(c) || []) { try { s.next(snap); } catch (e) { console.error(e); } }
     }
     function saveSoon() { clearTimeout(saveT); saveT = setTimeout(() => { const rows = []; for (const [c, m] of data) for (const [id, d] of m) rows.push([c, id, d]); idb.set(cacheKey, { rows, since }); }, 400); }
-    function savePending() { idb.set(pendKey, [...pending.values()].map(p => ({ t: p.t, col: p.col, id: p.id, data: p.data }))); status(); }
+    let spT = null;
+    function savePending() { status(); clearTimeout(spT); spT = setTimeout(() => idb.set(pendKey, [...pending.values()].map(p => ({ t: p.t, col: p.col, id: p.id, data: p.data }))), 150); }
     function status() {
       const n = pending.size, el = D.getElementById('sync');
       if (!el || !loadedOnce) return;
@@ -245,7 +246,11 @@
       const handle = (list, e) => { if (!e) { list.forEach(o => done(o)); return; } if (netErr(e)) { netFail = true; list.forEach(keep); return; } console.error('save refused', e); list.forEach(o => done(o, err('permission_denied', 'The server refused the change: ' + (e.message || e.code)))); reloadAll(); };
       try {
         const sets = ops.filter(o => o.t === 'set');
-        for (let i = 0; i < sets.length; i += 200) { const part = sets.slice(i, i + 200); const { error } = await sb.from('ledger_docs').upsert(part.map(o => ({ col: o.col, id: o.id, data: o.data })), { onConflict: 'col,id' }); handle(part, error); }
+        // Send in parts of at most 100 records or about 250 KB, so big records (bank statements) don't make one slow request on mobile data.
+        const parts = []; let part = [], size = 0;
+        for (const o of sets) { const n = JSON.stringify(o.data).length; if (part.length && (part.length >= 100 || size + n > 250000)) { parts.push(part); part = []; size = 0; } part.push(o); size += n; }
+        if (part.length) parts.push(part);
+        for (const part of parts) { if (netFail) { part.forEach(keep); continue; } const { error } = await sb.from('ledger_docs').upsert(part.map(o => ({ col: o.col, id: o.id, data: o.data })), { onConflict: 'col,id' }); handle(part, error); status(); }
         const dels = ops.filter(o => o.t === 'del'), byCol = {};
         for (const o of dels) (byCol[o.col] = byCol[o.col] || []).push(o);
         for (const c of Object.keys(byCol)) for (let i = 0; i < byCol[c].length; i += 200) { const part = byCol[c].slice(i, i + 200); const { error } = await sb.from('ledger_docs').delete().eq('col', c).in('id', part.map(o => o.id)); handle(part, error); }
