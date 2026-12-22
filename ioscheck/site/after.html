@@ -719,6 +719,69 @@ body.sync-warn #sync::before,:root[data-look="kanakku"] body.sync-warn #sync::be
 .grid2{align-items:start;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}
 .panel>h3 .tot{font-size:16px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}
 
+/* Overview: money received and money sent */
+.ir{--ir:var(--money-in)}.ir.out{--ir:var(--money-out)}
+.ir-h{padding:14px 16px 4px;display:grid;gap:2px;justify-items:start}
+.ir-h h3{margin:0;font-size:16px;font-weight:700}
+.ir-t{margin:0;font-size:13.5px;color:var(--muted);min-height:32px;display:flex;align-items:center;gap:10px}
+.ir-x{border:0;background:none;font:inherit;font-weight:600;color:var(--accent);padding:0 6px;min-height:44px;margin:-6px 0;cursor:pointer;border-radius:8px}
+.ir-h .seg{margin-top:8px}
+.ir .mc-g em{color:color-mix(in srgb,var(--muted) 80%,var(--ink))}
+.ir-tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;width:100%;padding:4px;margin-top:8px;border-radius:14px;background:var(--sunk)}
+.ir-tabs button{font:inherit;color:var(--muted);background:none;border:0;border-radius:11px;padding:10px 12px;min-height:64px;text-align:left;cursor:pointer;min-width:0;transition:background-color .15s,color .15s}
+.ir-tabs button:active{filter:brightness(.96)}
+.ir-tabs span{display:flex;align-items:center;gap:6px;font-size:13.5px;font-weight:500}
+.ir-tabs svg{width:15px;height:15px;flex:none;stroke-width:2.4}
+.ir-tabs .in svg{color:var(--money-in)}.ir-tabs .out svg{color:var(--money-out)}
+.ir-tabs [aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgb(15 23 42 / .14),inset 0 0 0 1px var(--line)}
+.ir-v{display:block;margin-top:2px;font-size:clamp(14.5px,4.75vw,24px);line-height:1.3;font-weight:600;letter-spacing:-.025em;white-space:nowrap;font-variant-numeric:tabular-nums lining-nums}
+[aria-pressed="true"]>.ir-v{font-weight:700}
+.ir-c{padding:18px 16px 8px}
+.ir-b{position:relative;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr))}
+.ir-b button{border:0;background:none;padding:0;margin:0;font:inherit;font-size:12px;color:var(--muted);cursor:pointer;border-radius:8px;min-width:0}
+.ir-b button:disabled{cursor:default}
+.ir-b span{display:flex;align-items:flex-end;justify-content:center;height:124px}
+.ir-b i{width:min(24px,64%);border-radius:4px 4px 0 0;background:var(--ir);transition:opacity .15s}
+.ir-b em{display:block;font-style:normal;line-height:28px}
+.ir.one .ir-b i{opacity:.35}.ir.one .ir-b button[aria-pressed="true"] i,.ir-b button:not(:disabled):hover i{opacity:1}
+.ir-b button[aria-pressed="true"] em{color:var(--ink);font-weight:700}
+.ir-r{border-top:1px solid var(--line);min-width:0}
+.ir-w{padding:12px 16px 4px}
+.ir-w .seg{display:flex}.ir-w .seg button{flex:1 1 0;min-height:44px}
+.ir-ic{--av:#64748B}.ir-ic svg{width:20px;height:20px}.ir-ic.w{--av:#B45309}
+.ir-bk{display:inline-flex;align-items:center;gap:4px;padding-left:0;margin:-4px 0 6px}.ir-bk svg{width:16px;height:16px;transform:rotate(180deg)}
+.ir-m{display:flex;justify-content:flex-end;align-items:flex-end;gap:8px;margin-top:5px;color:var(--muted)}
+.ir-m small{font:500 12.5px/1 var(--f-body,inherit);min-width:32px;text-align:right}
+.ir-s{display:flex;align-items:flex-end;gap:2px;height:18px}
+.ir-s i{width:4px;border-radius:1px 1px 0 0;background:var(--ir);opacity:.75}
+.ir.one .ir-s i{opacity:.35}.ir.one .ir-s i.on{opacity:1}
+.ir-n{padding:10px 16px 14px}
+.ir-d{background:color-mix(in srgb,var(--muted) 8%,transparent);min-height:0!important;padding-block:8px!important}
+tr[aria-current="true"] td{background:color-mix(in srgb,var(--accent) 12%,transparent)}
+@media (max-width:359px){.ir-s{display:none}.ir-tabs button{padding:10px 8px}}
+@media (min-width:860px){.ir{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.ir-h,.ir-c{grid-column:1}.ir-c{align-self:end}.ir-r{grid-column:2;grid-row:1/3;border-top:0;border-left:1px solid var(--line)}.ir-n{grid-column:1/-1;border-top:1px solid var(--line)}.ir-b span{height:190px}}
+@media (prefers-reduced-motion:reduce){.ir-b i,.ir-tabs button{transition:none}}
+
+/* Received and sent: amount bubble on the chosen month, and what the motion code needs */
+.ir-c{padding-top:26px}
+.ir-b span{position:relative;transition:transform .16s ease-out}
+.ir-b button:active span{transform:scaleY(.97)}
+.ir-b i,.ir-s i{transform-origin:50% 100%}
+.ir-p{position:absolute;left:50%;translate:-50% 0;padding:2px 7px;border-radius:8px;background:var(--ink);color:var(--surface);font-size:12px;font-weight:700;line-height:18px;white-space:nowrap;font-variant-numeric:tabular-nums lining-nums;pointer-events:none;z-index:2;transform-origin:50% 100%}
+.ir .seg button,.ir-tabs button{transition:color .15s}
+.im-h{position:relative}
+.im-r{color:transparent!important}
+.im-o{position:absolute;display:flex;white-space:pre;pointer-events:none;overflow:hidden;-webkit-mask-image:linear-gradient(transparent,#000 18%,#000 82%,transparent);mask-image:linear-gradient(transparent,#000 18%,#000 82%,transparent)}
+.im-o bdi{display:block;flex:none}
+.im-u{position:relative;z-index:1;background:var(--surface)}
+.im-s{position:relative}
+.im-s>button{position:relative;z-index:1;background:none!important;box-shadow:none!important}
+.im-p{position:absolute;transform-origin:0 50%;pointer-events:none}
+.ir-l{overflow:hidden;overflow:clip}
+#mBody .bar>i{transform-origin:0 50%}
+.sheet{overflow-x:hidden}
+@media (prefers-reduced-motion:reduce){.ir-b span,.ir .seg button,.ir-tabs button{transition:none}.ir-b button:active span{transform:none}}
+
 /* money in and out by month */
 .mc{padding:4px 16px 14px}
 .mc-r{display:flex;flex-wrap:wrap;gap:2px 16px;align-items:baseline;font-size:13.5px;color:var(--muted);padding:10px 0 12px;min-height:44px}
@@ -937,16 +1000,15 @@ select:not([multiple]):not(#_){-webkit-appearance:none;appearance:none;box-sizin
 
 
 <script>// Made-up data only.
-window.__FIX=(()=>{const O=(a,p)=>Object.fromEntries(a.map((x,i)=>[p+i,x])),iso=new Date().toISOString().slice(0,10),mon=iso.slice(0,7);
-const units=O([{name:'Example Admin Staff College',instId:'i_0'},{name:'Sample University (Main Campus)',instId:'i_1'},{name:'North Unit'}],'u_');
-const suppliers=O([{name:'Example Dairy Products',type:'Milk & curd'},{name:'Sample Mutton and Chicken Traders',type:'Chicken & meat'},{name:'Test Rice Mill',type:'Raw materials / grocery'}],'s_');
-const institutions=O([{name:'Example Administrative Staff College',type:'College'},{name:'Sample University',type:'University'}],'i_');
-const employees=O([{name:'Test Cook One',unitId:'u_0',role:'Cook',payType:'monthly',salary:18000,active:'yes'},{name:'Test Helper Two',unitId:'u_0',role:'Helper',payType:'daily',salary:600,active:'yes'}],'e_');
-const items=O([{name:'Full Cream Milk',unit:'litre',rate:78,minStock:0},{name:'Rice',unit:'kg',rate:52,minStock:50}],'t_');
-const bills={b1:{kind:'purchase',supplierId:'s_0',date:iso,dueDate:iso,no:'T-1',lines:[{itemId:'t_0',name:'Full Cream Milk',unit:'litre',qty:24,rate:78,amt:1872}],total:1872,extra:0},b2:{kind:'sale',instId:'i_0',unitId:'u_0',date:iso,dueDate:iso,no:'S-1',lines:[{desc:'Meals supplied',qty:100,rate:60,amt:6000}],total:6000}};
-const orders={[iso+'_u_0']:{date:iso,unitId:'u_0',rows:[{item:'Milk',supplierId:'s_0',qty:20,uom:'litre',rate:50,amount:1000,paid:false},{item:'Chicken',supplierId:'s_1',qty:5,uom:'kg',rate:220,amount:1100,paid:true,mode:'Cash'}]}};
-const txns={x1:{dir:'out',category:'Supplier payment',supplierId:'s_0',party:'Example Dairy Products',amount:500,date:iso,mode:'Cash'},x2:{dir:'in',category:'Institution payment',party:'Example Administrative Staff College',amount:3000,date:iso,mode:'Bank transfer'}};
-return {settings:{profile:{name:'Example Catering'}},units,suppliers,institutions,employees,items,bills,orders,txns}})();
+window.__FIX=(()=>{const O=(a,p)=>Object.fromEntries(a.map((x,i)=>[p+i,x]));
+const units=O([{name:'Example Admin Staff College',instId:'i_0'},{name:'Sample University (Main Campus)',instId:'i_1'},{name:'North Unit',instId:'i_2'}],'u_');
+const suppliers=O([{name:'Example Dairy Products',type:'Milk & curd'},{name:'Sample Mutton and Chicken Traders',type:'Chicken & meat'},{name:'Test Rice Mill',type:'Raw materials / grocery'},{name:'Trial Gas Agency',type:'Gas'}],'s_');
+const institutions=O([{name:'Example Administrative Staff College',type:'College'},{name:'Sample University',type:'University'},{name:'Demo Research Institute',type:'Institute'}],'i_');
+const txns={};let n=0;const T=o=>{txns['x'+n++]={mode:'Bank transfer',...o}};
+['04','05','06','07','08','09','10','11'].forEach((m,k)=>{const d=x=>`2026-${m}-${x}`,w=[9,8,7,4,2,7,8,11][k];
+ T({dir:'in',category:'Institution payment',party:'Example Administrative Staff College',amount:310000*w,date:d('12')});T({dir:'in',category:'Institution payment',party:'Sample University',amount:90000*((k*5)%7+1),date:d('18')});if(k<5)T({dir:'in',category:'Institution payment',party:'Demo Research Institute',amount:41000*(5-k),date:d('20')});
+ T({dir:'out',category:'Supplier payment',supplierId:'s_0',party:'Example Dairy Products',amount:120000*((k*3)%5+1),date:d('06')});T({dir:'out',category:'Supplier payment',supplierId:'s_1',party:'Sample Mutton and Chicken Traders',amount:150000*((k*2)%4+1),date:d('09')});T({dir:'out',category:'Gas / fuel',supplierId:'s_3',party:'Trial Gas Agency',amount:70000*((k*4)%6+1),date:d('15')});T({dir:'out',category:'Salary',party:'Salary list',amount:400000+60000*k,date:d('07')});T({dir:'out',category:'Rent',party:'Test Landlord',amount:45000,date:d('05')})});
+return {settings:{profile:{name:'Example Catering'}},units,suppliers,institutions,txns}})();
 </script><script>// Stand-in for the artifact runtime: any collection, assets, Claude (sample) with a scripted reply.
 (() => {
   const FIX = window.__FIX || {};
@@ -1139,6 +1201,7 @@ function render(){
   if(db&&view==='files')mountFiles();
   if(db&&view==='gst')mountGST();
   scanUI();
+  if(view==='dash')imMount();else IM.seen.clear();
   if(window.NavKit&&NavKit.TabBar.bar){NavKit.ActionMenu.refresh();   // shows the New button once the books are open
 // Orders: units that usually send a day-sheet (one in the last 7 days) but haven't today. Gone once punched.
 {const t=todayISO(),wk=new Date(Date.now()-7*864e5).toISOString().slice(0,10);
@@ -1228,8 +1291,8 @@ function vDash(){
   const catRows=Object.entries(cats).sort((a,b)=>b[1]-a[1]);
   const modes=MODES.map(m=>[m,sum(cashEntries().filter(t=>t.mode===m),t=>t.dir==='in'?num(t.amount):-num(t.amount))]);
   const low=S.items.filter(i=>num(i.minStock)>0&&storeStock(i.id).h<num(i.minStock));
-  return head('Overview',mName(month),csvBtn('summary'))+heroCard(inT,outT)+quickRow()+
-  `<div class="grid2">${payCard()}<div class="panel"><h3>Money in and out</h3>${chart6()}</div></div>
+  return head('Overview',mName(month),csvBtn('summary'))+heroCard(inT,outT)+instPanel()+quickRow()+
+  `<div class="grid2">${payCard()}<div class="panel"><h3>All bank money in and out <small>with transfers</small></h3>${chart6()}</div></div>
   <div class="tiles">
     ${tile('Billed to institutions',inr0(sum(sales,'total')),`${sales.length} bill${sales.length===1?'':'s'} this month`,'','bills')}
     ${tile('Money received',inr0(inT),'This month','in','txns')}
@@ -1873,6 +1936,15 @@ document.addEventListener('click',async e=>{
     case 'allPresent':{const d=+todayISO().slice(8);activeEmps(UI.unit).forEach(e=>{if(dayStr(month,e.id)[d-1]==='-')setDay(month,e.id,d,'P')});render();toast('Marked present for today');break}
     case 'pay':{const em=byId('employees',a.dataset.e),cat=a.dataset.c;openModal(cat==='Salary'?'Pay salary':'Give advance',payForm(em,cat),el=>{const f=el.querySelector('#spf');f.onsubmit=ev=>{ev.preventDefault();const o=readForm(f);guard(async()=>{await put('txns',null,{dir:'out',category:cat,party:em.name,empId:em.id,unitId:em.unitId||'',salMonth:month,amount:num(o.amount),date:o.date,mode:o.mode,note:o.note});closeModal()},'Recorded')}});break}
     case 'supOpen':openSup(id);break;
+    case 'irP':UI.irP=v;UI.irM='';irShow(`[data-act="irP"][data-v="${v}"]`);break;
+    case 'irM':UI.irM=UI.irM===v?'':v;irShow(`.ir-b [data-v="${v}"]`);break;
+    case 'irS':UI.irS=v;irShow(`.ir-tabs [data-v="${v}"]`);break;
+    case 'irW':UI.irW=v;irShow(`.ir-w [data-v="${v}"]`);break;
+    case 'instOpen':openInst(id,a.dataset.m);break;
+    case 'sentOpen':if(!a.closest('#modal'))UI.irG='';openMoney('out',id,a.dataset.m);break;
+    case 'sentGroup':openGroup(id,a.dataset.m);break;
+    case 'instPDF':moneyPDF('in',id,a.dataset.m);break;
+    case 'sentPDF':moneyPDF('out',id,a.dataset.m);break;
     case 'supPDF':supPDF(id,a.dataset.m);break;
     case 'payVendor':{const s=byId('suppliers',id);openModal('Pay '+s.name,vendorPayForm(s),el=>{const f=el.querySelector('#vpf');f.onsubmit=ev=>{ev.preventDefault();const o=readForm(f);guard(async()=>{await put('txns',null,{dir:'out',category:'Supplier payment',supplierId:s.id,party:s.name,amount:num(o.amount),date:o.date,mode:o.mode,note:o.note||'Daily orders'});closeModal()},'Payment recorded')}});break}
     case 'csv':save(`${k}-${month}.csv`,toCSV(csvFor(k)));break;
@@ -2251,6 +2323,7 @@ function aiContext(){
   L.push('\nDAILY_ORDERS_THIS_MONTH date|unit|item|vendor|qty|uom|rate|amount|paid');
   orderRows().filter(r=>inMonth(r.date)).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,120).forEach(r=>L.push(line(r.date,r.unitName,r.item,r.supplierName||'local',r.qty,r.uom,r.rate,r.amount,r.paid?'yes':liveDue(r.date)?'no':'settled')));
   L.push(...supplyAI(line));
+  L.push(...instAI(line));
   L.push('\nCASH_BOOK_THIS_MONTH date|in/out|category|party|unit|mode|amount|tds|note');
   ce.sort(byDate).slice(0,120).forEach(t=>L.push(line(t.date,t.dir,t.category,t.party,unitName(t.unitId),t.mode,t.amount,t.tds||'',t.note)));
   L.push('\nINSTITUTION_BILLS_THIS_MONTH bill_no|date|institution|unit|period|total|pending');
@@ -2267,6 +2340,8 @@ How to answer:
 - Keep replies short and practical: a direct answer first, then at most a few lines or a small list. Use ₹ with Indian digit grouping (₹1,50,000).
 - What we owe a supplier is "total" in SUPPLIER_DUES = stock bills due + daily orders unpaid + old balance - paid on account.${duesFrom()?` Supplier dues count stock and payments from ${duesFrom()} only: anything before that is settled, except an amount shown under old_balance. When you state a due that has an old balance, say how much of it is old.`:''}
 - "How much did a vendor supply", for a unit, a month or a day: use DAILY_ORDERS_THIS_MONTH, SUPPLY_BY_MONTH and EARLIER_SUPPLY_BY_DAY, and give each unit separately. To see it in the app: Dues › To pay, tap the vendor.
+- "How much did we get" from an institution, for a month or the year: use RECEIVED_FROM_INSTITUTIONS (bank statements plus receipts typed in the app). Money from PhonePe Limited (PHONEPE LIMITED, PhonePe settlements) is the daily collection of the unit it is tagged to: MVC, the Veterinary College canteen. For one day use DAILY_COLLECTION_BY_DAY; dates are the day the money reached the bank. To see it in the app: Overview, "Received and sent", tap the institution.
+- "How much did we pay" or "where did the money go", for a month or the year: use PAYMENTS_SENT (payments to others, less refunds). It leaves out money moved to the owner's account, deposits and cash drawn, because that is spent again from there; "People not sorted yet" are bank payments whose purpose is still unknown, so say that. For one person or vendor use PAYEES_ALL_TIME or PAYEES_YOU_MENTIONED. In the app: Overview, "Received and sent", Sent.
 - Entries marked "(example)" are sample data the owner hasn't removed yet; mention that if it matters.
 
 Recording entries:
@@ -2767,7 +2842,7 @@ async function aiBoot(c){
    docs/<id>: {name,type,gid,month,note,assetId,ct,size,at} — filed documents (bills, statements, papers)
    settings/bank: statement period, opening and closing balance */
 const BC={
- inc_catering:['Catering income from institutions','inc'],inc_canteen:['Canteen sales (PhonePe / counter)','inc'],purchase_adv:['Purchases via Santhosh (accounts & purchase)','exp'],inc_other:['Other income','inc'],
+ inc_catering:['Catering income from institutions','inc'],inc_canteen:['Daily collection (PhonePe / counter)','inc'],purchase_adv:['Purchases via Santhosh (accounts & purchase)','exp'],inc_other:['Other income','inc'],
  milk:['Milk & Dairy','exp'],meat:['Chicken, Meat & Eggs','exp'],bakery:['Bread, Bakery & Biscuits','exp'],provisions:['Provisions & Groceries','exp'],
  veg:['Vegetables, Fruits & Mushrooms','exp'],gas:['Gas & Fuel','exp'],salary:['Salaries & Wages','exp'],rent:['Rent & Licence Fees','exp'],
  prof:['Audit, GST & Professional Fees','exp'],transport:['Transport','exp'],tender:['Tender, GeM & Bank Guarantee Charges','exp'],insurance:['Insurance','exp'],
@@ -3262,6 +3337,243 @@ function heroCard(inT,outT){const st=bset(),k=(cls,l,v,go,p)=>`<button class="${
    <div class="hero-f"><p class="hero-c">${fyL(y)}, before the people still to sort</p><div class="hero-k">${k('up','Income',inr0(d.ti),'reports',UP)}${k('dn','Expenses',inr0(d.te),'reports',DN)}${k('eq',d.net>=0?'Profit':'Loss',inr0(d.net),'reports',EQ)}</div></div>
    ${n?`<button class="hero-n" data-act="bkGoReview"><span>${n} ${n===1?'person':'people'} still to sort</span><b>${inr0(sum(rev,'out'))}</b>${CHEV}</button>`:''}</section>`}
 
+/* ---------- Money received and money sent (front page) ----------
+   Received: bank lines filed as income, plus receipts typed in the app that no statement covers yet. PhonePe settlements have no institution
+   of their own: they count under the institution of the unit they belong to (MVC).
+   Sent: every payment to someone else, less refunds. Money moved to the owner's own account, put in a deposit or drawn as cash is left out,
+   because it is spent again from there. Expense groups add up to the Expenses figure in Reports. */
+const instShort=n=>String(n||'').replace(/\s*\(.*?\)/g,'').split(' / ')[0].replace(/^The /,'').trim();
+const SG=[
+ ['food','Food & groceries',['milk','meat','bakery','provisions','veg','shops'],'<path d="M4.5 9h15l-1.6 10.2a1 1 0 0 1-1 .8H7.1a1 1 0 0 1-1-.8z"/><path d="m9 9 3-5 3 5"/>'],
+ ['staff','Salaries & staff',['salary'],'<circle cx="9" cy="8" r="3.2"/><path d="M3 20a6 6 0 0 1 12 0"/><path d="M16 4.8a3.2 3.2 0 0 1 0 6.4M21 20a6 6 0 0 0-3.6-5.5"/>'],
+ ['buy','Purchases via Santhosh',['purchase_adv'],'<path d="M5.5 8h13l1 12h-15z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/>'],
+ ['gas','Gas & fuel',['gas'],'<path d="M12 3c.8 3.6 5.5 5.4 5.5 10.6a5.5 5.5 0 0 1-11 0c0-2.4 1.3-3.8 2-5.6 1.3.7 2.1 1.7 2.4 2.9C12 9 12.6 6 12 3z"/>'],
+ ['run','Rent, audit & running costs',['rent','prof','transport','tender','insurance','bank','utilities','repairs','compliance','other_exp'],'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>'],
+ ['loan','Loans & deposits',['loan_out','deposit_out'],'<path d="M3.5 9.5 12 4l8.5 5.5zM5.5 10v7.5M10 10v7.5M14 10v7.5M18.5 10v7.5M3.5 20h17"/>'],
+ ['rev','People not sorted yet',['person','in_person'],'<circle cx="9.5" cy="8" r="3.2"/><path d="M3.5 20a6 6 0 0 1 9.5-4.9"/><path d="M16.7 13.8a2.1 2.1 0 1 1 2.9 2c-.6.3-.9.7-.9 1.4M18.7 20.3v.01"/>']];
+const SGI=Object.fromEntries(SG.map(g=>[g[0],g])),SGC=Object.fromEntries(SG.flatMap(g=>g[2].map(c=>[c,g[0]])));
+const CATS_S={milk:'Milk',meat:'Chicken & meat',bakery:'Bread & bakery',provisions:'Provisions',veg:'Vegetables',shops:'Small shops',salary:'Salary',purchase_adv:'Purchases',gas:'Gas',rent:'Rent',prof:'Audit & GST',transport:'Transport',tender:'Tender',insurance:'Insurance',bank:'Bank charges',utilities:'Phone & bills',repairs:'Repairs & utensils',compliance:'Licences & medical',other_exp:'Other',loan_out:'Loan repayment',deposit_out:'Deposit or DD',person:'Not sorted yet',in_person:'Not sorted yet'};
+const MOVED=['own_out','fd_out','cash_out'],OTHER_IN=['in_person','own_in','fd_in','loan_in','returns','cash_in','cash_out'];
+const byDay=(x,y)=>x.d<y.d?-1:x.d>y.d?1:0,bankN=l=>l.acct==='sbi'?'SBI':'Yes Bank';
+function instRows(){
+  const R=[],moved=[],ofUnit=id=>{const u=id&&byId('units',id);return u&&u.instId?byId('institutions',u.instId):null};
+  for(const l of bk().lines){
+    if(OTHER_IN.includes(l.cat)&&l.in)moved.push({d:l.d,a:l.in,c:l.cat+':in'});
+    if(l.kind!=='inc')continue;const a=r2(l.in-l.out);if(!a)continue;
+    const i=(l.p.iid&&byId('institutions',l.p.iid))||ofUnit(l.unit);if(!i&&l.cat==='inc_other')continue;
+    R.push({k:i?i.id:'p:'+l.p.id,n:instShort(i?i.name:l.p.name),d:l.d,a,daily:l.cat==='inc_canteen',c:l.cat==='inc_canteen'?'Daily collection':'Bill payment',act:'bkLine',id:l.k,ref:l.r||'',src:bankN(l)});
+  }
+  for(const t of appEntries(['0000','9999'])){
+    if(t.dir!=='in'||t.category==='Other income')continue;
+    const b=t.billId&&byId('bills',t.billId),i=(b&&byId('institutions',b.partyId))||S.institutions.find(x=>x.name===t.party)||ofUnit(t.unitId),daily=t.category==='Canteen sales';
+    R.push({k:i?i.id:'x:'+(t.party||t.category),n:instShort(i?i.name:t.party||t.category),d:t.date,a:num(t.amount),daily,c:daily?'Daily collection':'Bill payment',act:'editTx',id:t.id,ref:t.note||'',src:t.mode||'Cash'});
+  }
+  const Q=R.filter(x=>x.d).sort(byDay);Q.moved=moved;return Q;
+}
+function sentRows(){
+  const R=[],moved=[];
+  for(const l of bk().lines){
+    if(MOVED.includes(l.cat)){if(l.out)moved.push({d:l.d,a:l.out,c:l.cat});continue}
+    const a=l.kind==='exp'?r2(l.out-l.in):l.kind==='rev'||l.cat==='loan_out'||l.cat==='deposit_out'?l.out:0;if(!a)continue;
+    const s=l.p.sid&&byId('suppliers',l.p.sid),g=SGC[l.cat]||(l.kind==='exp'?'run':'rev');
+    R.push({k:s?'s:'+s.id:l.p.id,n:s?s.name:l.p.name,sid:s?s.id:'',gid:l.p.id,d:l.d,a,g,c:CATS_S[l.cat]||bcl(l.cat),act:'bkLine',id:l.k,ref:l.r||'',src:bankN(l)});
+  }
+  for(const t of appEntries(['0000','9999'])){
+    if(t.dir!=='out')continue;const s=(t.supplierId&&byId('suppliers',t.supplierId))||S.suppliers.find(x=>x.name===t.party),c=t.category||'Other expense';
+    const g=/^Salary|^Staff advance/.test(c)?'staff':c==='Gas / fuel'||(s&&s.type==='Gas')?'gas':/^(Supplier payment|Local purchase|Vegetables|Daily order)/.test(c)?'food':'run';
+    R.push({k:s?'s:'+s.id:'x:'+(t.party||c),n:s?s.name:t.party||c,sid:s?s.id:'',gid:'',d:t.date,a:num(t.amount),g,c:c.replace('Daily order · ',''),act:t.orderId?'openOrder':'editTx',id:t.orderId||t.id,ref:t.note||'',src:t.mode||'Cash'});
+  }
+  R.moved=moved;return R;
+}
+const dayM=d=>(+d.slice(8))+'\u00a0'+new Date(d+'T00:00').toLocaleString('en-IN',{month:'short'}),dayY=d=>dayM(d)+'\u00a0'+d.slice(0,4);
+const ymAdd=(ym,k)=>{const d=new Date(+ym.slice(0,4),+ym.slice(5,7)-1+k,1);return d.getFullYear()+'-'+pad(d.getMonth()+1)};
+/* totals per key: what came in or went out, how often, last date, by month and by kind */
+function mGroups(R,key){const G=new Map();for(const x of R){const k=x[key];let g=G.get(k);if(!g)G.set(k,g={k,n:x.n,a:0,day:0,c:0,last:x,m:{},by:{},who:new Set()});g.a+=x.a;if(x.daily)g.day+=x.a;g.c++;g.last=x;const m=x.d.slice(0,7);g.m[m]=(g.m[m]||0)+x.a;g.by[x.c]=(g.by[x.c]||0)+x.a;g.who.add(x.k)}
+  return [...G.values()].filter(g=>Math.abs(g.a)>=.5).sort((a,b)=>b.a-a.a)}
+/* the period on screen: a financial year or everything, and one month of it when a column is tapped. Both sides share it. */
+function moneyView(){
+  const I=instRows(),O=sentRows(),A=[...I,...O].sort(byDay);if(!A.length)return null;
+  const ys=[...new Set(A.map(x=>fyOf(x.d)))].sort(),all=UI.irP==='all',y=ys.includes(+UI.irP)?+UI.irP:ys.includes(bFY())?bFY():ys[ys.length-1];
+  const cut=X=>all?X:X.filter(x=>fyOf(x.d)===y),P={in:cut(I),out:cut(O)},Q=cut(A),T={in:{},out:{}},ms=[];
+  for(let m=Q[0].d.slice(0,7),z=Q[Q.length-1].d.slice(0,7);m<=z;m=ymAdd(m,1))ms.push(m);
+  for(const s of ['in','out'])P[s].forEach(x=>{const m=x.d.slice(0,7);T[s][m]=(T[s][m]||0)+x.a});
+  const m=T.in[UI.irM]||T.out[UI.irM]?UI.irM:'',inM=X=>m?X.filter(x=>x.d.startsWith(m)):X;
+  return {P,ys,all,y,ms,T,m,side:UI.irS==='out'?'out':'in',name:all?'All dates':fyL(y),R:{in:inM(P.in),out:inM(P.out)},moved:[...inM(cut(I.moved)),...inM(cut(O.moved))]};
+}
+const sInM=(P,m)=>m?P.filter(x=>x.d.startsWith(m)):P;
+const shareT=(a,t)=>{const x=t?a/t*100:0;return x<1?'&lt;1%':Math.round(x)+'%'};
+const plur=(n,w,ws)=>n.toLocaleString('en-IN')+' '+(n===1?w:ws||w+'s');
+const UPI_='<path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"/>',DNI_='<path d="M12 5v14M5.5 12.5 12 19l6.5-6.5"/>';
+function instPanel(){
+  const v=moneyView();if(!v)return '';
+  const s=v.side,out=s==='out',who=out&&UI.irW==='who',R=v.R[s],key=out&&!who?'g':'k',tot={in:sum(v.R.in,'a'),out:sum(v.R.out,'a')},T=v.T[s],n=new Set(R.map(x=>x.k)).size;
+  const G=mGroups(R,key),whole=new Map(mGroups(v.P[s],key).map(g=>[g.k,g])),cm=v.ms.slice(-12),top=Math.max(...cm.flatMap(m=>[v.T.in[m]||0,v.T.out[m]||0]),1),p=10**Math.floor(Math.log10(top)),max=[1,2,3,4,5,6,8,10].map(x=>x*p).find(x=>x>=top);
+  const ax=a=>'₹'+short(a).replace('.0',''),st=accts().map(a=>a.to).filter(Boolean).sort();
+  const spark=g=>{const hi=Math.max(...cm.map(m=>g.m[m]||0),1);return `<span class="ir-s" aria-hidden="true">${cm.map(m=>`<i class="${m===v.m?'on':''}" style="height:${g.m[m]>0?Math.max(12,g.m[m]/hi*100).toFixed(0):0}%"></i>`).join('')}</span>`};
+  const right=g=>`<div class="amt">${inr0(g.a)}<div class="ir-m">${spark(whole.get(g.k)||g)}<small>${shareT(g.a,tot[s])}</small></div></div>`;
+  const tab=(k,ic,l)=>`<button type="button" class="${k}" data-act="irS" data-v="${k}" aria-pressed="${s===k}"><span>${svgI(ic)}${l}</span><b class="ir-v">${inr0(tot[k])}</b></button>`;
+  const cats=g=>Object.entries(g.by).sort((a,b)=>b[1]-a[1]);
+  const row=g=>{
+    if(!out)return `<button class="row has-av" data-act="instOpen" data-id="${esc(g.k)}" data-m="${v.m}">${avatar(g.n)}<div><div class="t">${esc(g.n)}</div><div class="s">${g.day?`Daily collection ${inr0(g.day)}${g.a-g.day>0.5?`, bills\u00a0${inr0(g.a-g.day)}`:''}`:`${plur(g.c,'payment')}, last\u00a0${dayM(g.last.d)}`}</div></div>${right(g)}</button>`;
+    if(who)return `<button class="row has-av" data-act="sentOpen" data-id="${esc(g.k)}" data-m="${v.m}">${avatar(g.n)}<div><div class="t">${esc(g.n)}</div><div class="s">${esc(cats(g)[0][0])}, ${plur(g.c,'payment')}</div></div>${right(g)}</button>`;
+    const c=cats(g),d=SGI[g.k];return `<button class="row has-av" data-act="sentGroup" data-id="${g.k}" data-m="${v.m}"><span class="av ir-ic${g.k==='rev'?' w':''}" aria-hidden="true">${svgI(d[3])}</span><div><div class="t">${d[1]}</div><div class="s">${c.length>1?c.slice(0,2).map(([l,a])=>`${esc(l)}\u00a0₹${short(a)}`).join(', '):g.k==='rev'?`${plur(g.who.size,'person','people')}, tap to see them`:`${plur(g.c,'payment')}, last\u00a0${dayM(g.last.d)}`}</div></div>${right(g)}</button>`};
+  const quiet=!out&&v.m?[...whole.values()].filter(g=>!g.m[v.m]):[],mv=c=>sum(v.moved.filter(x=>c.includes(x.c)),'a'),own=mv(['own_out','fd_out']),cash=mv(['cash_out']);
+  const say=(c,t)=>{const a=mv(c);return a?`${inr0(a)} ${t}`:''},left=(out?[own?`${inr0(own)} moved to the owner’s account or deposits`:'',cash?`${inr0(cash)} drawn as cash`:'']:[say(['in_person:in'],'from people not sorted yet'),say(['own_in:in','fd_in:in'],'from the owner, family or deposits'),say(['returns:in'],'in returned payments'),say(['loan_in:in'],'in loans'),say(['cash_in:in','cash_out:in'],'of cash paid in')]).filter(Boolean).join('; ');
+  const cap=who?8:99,word=out?'sent':'received';
+  return `<section class="panel ir ${s}${v.m?' one':''}" id="irP" aria-label="Money received and sent"><div class="ir-h"><h3>Received and sent</h3>
+    ${v.ys.length>1?seg('irP',v.all?'all':String(v.y),[...v.ys.slice(-2).map(y=>[String(y),fyL(y)]),['all','All']]):''}
+    <div class="ir-tabs" role="group" aria-label="Show money received or sent">${tab('in',DNI_,'Received')}${tab('out',UPI_,'Sent')}</div>
+    <p class="ir-t" aria-live="polite">${v.m?`<b>${mName(v.m)}</b> <button type="button" class="ir-x" data-act="irM" data-v="${v.m}">Show ${v.all?'all dates':'the year'}</button>`:`${v.name}, ${out?`to ${plur(n,'person or shop','people and shops')}`:`from ${plur(n,'institution')}`}`}</p></div>
+   <div class="ir-c"><div class="mc-p">${[1,.5,0].map(f=>`<i class="mc-g" style="bottom:calc(28px + (100% - 28px)*${f})"><em>${f?ax(max*f):'0'}</em></i>`).join('')}
+    <div class="ir-b" role="group" aria-label="Money ${word} by month. Tap a month to see it alone" style="--n:${cm.length}">${cm.map(m=>`<button type="button" data-act="irM" data-v="${m}" aria-pressed="${m===v.m}"${v.T.in[m]||v.T.out[m]?'':' disabled'} title="${mName(m)}: ${inr0(T[m]||0)}" aria-label="${mName(m)}: ${inr0(T[m]||0)} ${word}"><span><i style="height:${T[m]>0?Math.max(1.5,T[m]/max*100).toFixed(1):0}%"></i>${m===v.m?`<b class="ir-p" aria-hidden="true" style="bottom:calc(${((T[m]||0)>0?T[m]/max*100:0).toFixed(1)}% + 6px)">₹${short(T[m]||0)}</b>`:''}</span><em>${mName(m,'short').replace(/ \d+$/,'')}</em></button>`).join('')}</div></div></div>
+   <div class="ir-r">${out?`<div class="ir-w">${seg('irW',who?'who':'for',[['for','What for'],['who','Who got it']])}</div>`:''}
+   <div class="list ir-l">${G.length?G.slice(0,cap).map(row).join(''):emptyBox(`Nothing ${word} in ${v.m?mName(v.m):v.name}`,'Pick another month or year above.')}</div>
+   ${G.length>cap?`<button class="more" data-act="sentGroup" data-id="all" data-m="${v.m}">All ${G.length.toLocaleString('en-IN')} people and shops${CHEV}</button>`:''}</div>
+   <p class="hint ir-n">${quiet.length?`Nothing in ${mName(v.m,'short')} from ${esc(quiet.map(g=>g.n).join(', '))}. `:''}${left?out?`Not counted here, so nothing is counted twice: ${left}. `:`Other money that came in, not counted here: ${left}. `:''}${st.length?`From bank statements up to ${dayY(st[st.length-1])}. Newer money shows once the next statement is loaded.`:'From your Cash book.'}${v.ms.length>12?' The chart shows the last 12 months.':''}</p></section>`;
+}
+function irShow(sel){const o=$('#irP');if(!o){render();return}const w=imWas(o);o.outerHTML=instPanel();const b=sel&&document.querySelector('#irP '+sel);if(b)b.focus({preventScroll:true});imPlay(w,b&&b.dataset.act==='irM'?b.dataset.v:'')}
+
+/* one institution, or one person or vendor we paid: month by month, then every payment by date (each day's collection for MVC) */
+const H3=(t,top)=>`<h3 style="font-size:15px;margin:${top?16:4}px 0 6px">${t}</h3>`;
+const periodSel=(v,ms,m)=>`<div class="filters" style="margin-bottom:10px"><label class="field" for="irSel" style="flex:1 1 180px"><span>Period</span><select id="irSel">${opt('',v.name,!m)}${ms.map(x=>opt(x,mName(x),x===m)).join('')}</select></label></div>`;
+function moneySheet(v,s,k,m){
+  const out=s==='out',P=v.P[s].filter(x=>x.k===k),L=sInM(P,m),tot=sum(L,'a'),day=L.filter(x=>x.daily),dl1=P.some(x=>x.daily),both=dl1&&P.some(x=>!x.daily),got=out?'Paid':'Received',x0=P[P.length-1],sup=x0.sid&&byId('suppliers',x0.sid);
+  const M={};P.forEach(x=>{const y=x.d.slice(0,7),t=M[y]=M[y]||{m:y,d:0,b:0,c:0};t[x.daily?'d':'b']+=x.a;t.c++});const ms=Object.values(M).sort((a,b)=>b.m.localeCompare(a.m));
+  const D={};day.forEach(x=>D[x.d]=(D[x.d]||0)+x.a);const dn=Object.keys(D).length,best=Object.entries(D).sort((a,b)=>b[1]-a[1])[0];
+  const due=sup?Math.max(0,supDue(sup).total):0,rec=out?0:sum(S.bills.filter(b=>b.kind==='sale'&&b.partyId===k),b=>Math.max(0,billBal(b)));
+  const cap=m||L.length<=60?L.length:31,byD={};[...L].reverse().slice(0,cap).forEach(x=>(byD[x.d]=byD[x.d]||[]).push(x));
+  const wd=d=>new Date(d+'T00:00').toLocaleDateString('en-IN',{weekday:'short'}),act=out?'sentOpen':'instOpen';
+  const row=x=>`<button class="row" data-act="${x.act}" data-id="${esc(x.id)}"><div><div class="t">${dayY(x.d)} <span class="muted" style="font-weight:400">${wd(x.d)}</span></div><div class="s">${x.a<0?'Money back':esc(x.c)}, ${esc(x.src)}</div></div><div class="amt">${inr(x.a)}</div></button>`;
+  const months=H3('Month by month',m)+`<div class="tbl-wrap"><table><thead><tr><th>Month</th>${both?'<th class="r">Daily collection</th><th class="r">Bills</th>':'<th class="r">Payments</th>'}<th class="r">${got}</th></tr></thead><tbody>${ms.map(x=>`<tr class="click" data-act="${act}" data-id="${esc(k)}" data-m="${x.m}"${x.m===m?' aria-current="true"':''}><td>${mName(x.m,'short')}</td>${both?`<td class="r num">${x.d?inr0(x.d):''}</td><td class="r num">${x.b?inr0(x.b):''}</td>`:`<td class="r num">${x.c}</td>`}<td class="r num"><b>${inr0(x.d+x.b)}</b></td></tr>`).join('')}</tbody><tfoot><tr><td>Total</td>${both?`<td class="r num">${inr0(sum(ms,'d'))}</td><td class="r num">${inr0(sum(ms,'b'))}</td>`:`<td class="r num">${sum(ms,'c')}</td>`}<td class="r num">${inr0(sum(P,'a'))}</td></tr></tfoot></table></div>`;
+  const days=H3(m?`Date by date, ${mName(m)}`:cap<L.length?`Latest ${cap} entries`:'Every payment',!m)+(cap<L.length?'<p class="hint" style="margin-bottom:6px">Tap a month above to see every day of it.</p>':'')+
+   `<div class="panel"><div class="list">${Object.entries(byD).map(([d,xs])=>(xs.length>1?`<div class="row static ir-d"><div class="t">${dayY(d)}, day total</div><div class="amt"><b>${inr(sum(xs,'a'))}</b></div></div>`:'')+xs.map(row).join('')).join('')}</div></div>`;
+  const back=out&&UI.irG&&UI.irG!=='all'&&SGI[UI.irG]?`<button class="ir-x ir-bk" type="button" data-act="sentGroup" data-id="${UI.irG}" data-m="${m}">${CHEV}${SGI[UI.irG][1]}</button>`:out&&UI.irG==='all'?`<button class="ir-x ir-bk" type="button" data-act="sentGroup" data-id="all" data-m="${m}">${CHEV}Everyone paid</button>`:'';
+  return `${back}${periodSel(v,ms.map(x=>x.m),m)}
+  <div class="tiles" style="margin-bottom:12px">${tile(got,inr0(tot),m?mName(m,'short'):v.name,out?'out':'in')}${dl1?tile('Average a day',inr0(dn?sum(day,'a')/dn:0),plur(dn,'collection day'))+(best?tile('Best day',inr0(best[1]),dayY(best[0])):''):tile('Payments',L.length,L.length?`last on ${dayY(L[L.length-1].d)}`:'')}${rec?tile('Still to collect',inr0(rec),'bills in the app','out'):''}${due?tile('Still to pay',inr0(due),'today, all bills and orders','out'):''}</div>
+  ${m?days+months:months+days}
+  <div class="actions" style="margin-top:12px">${dl&&L.length?`<button class="btn" type="button" data-act="${out?'sentPDF':'instPDF'}" data-id="${esc(k)}" data-m="${m}">PDF statement</button>`:''}${sup?`<button class="btn" type="button" data-act="supOpen" data-id="${sup.id}">Daily supply by unit</button>`:''}${out&&x0.gid?`<button class="btn" type="button" data-act="bkPayee" data-id="${esc(x0.gid)}">Change name or category</button>`:''}</div>`;
+}
+const sheetTop=()=>{const b=$('#mBody');for(let e=b;e&&e!==document.body;e=e.parentElement)e.scrollTop=0};
+function openMoney(s,k,m){const v=moneyView(),x=v&&v.P[s].find(r=>r.k===k);if(!x)return;m=m&&v.P[s].some(r=>r.k===k&&r.d.startsWith(m))?m:'';
+  const w=imSheetWas();openModal(x.n,moneySheet(v,s,k,m),el=>{const e=el.querySelector('#irSel');if(e)e.onchange=()=>openMoney(s,k,e.value)});sheetTop();imSheet(w,'p'+s+k)}
+const openInst=(k,m)=>openMoney('in',k,m);
+/* one kind of spending: its categories, then who got the money */
+function openGroup(g,m){const v=moneyView();if(!v)return;const P=g==='all'?v.P.out:v.P.out.filter(x=>x.g===g);if(!P.length)return;UI.irG=g;
+  const ms=[...new Set(P.map(x=>x.d.slice(0,7)))].sort().reverse();m=ms.includes(m)?m:'';
+  const L=sInM(P,m),tot=sum(L,'a'),C=mGroups(L,'c'),W=mGroups(L,'k'),q=UI.irQ&&UI.irQg===g?UI.irQ:'';
+  const list=q=>{const X=q?W.filter(w=>w.n.toLowerCase().includes(q.toLowerCase())):W,c=X.slice(0,40);return (c.length?c.map(w=>`<button class="row has-av" data-act="sentOpen" data-id="${esc(w.k)}" data-m="${m}">${avatar(w.n)}<div><div class="t">${esc(w.n)}</div><div class="s">${plur(w.c,'payment')}, last\u00a0${dayM(w.last.d)}</div></div><div class="amt">${inr0(w.a)}<div class="s" style="font-weight:400">${shareT(w.a,tot)}</div></div></button>`).join(''):emptyBox('No one by that name','Check the spelling, or clear the search.'))+(X.length>40?`<p class="hint" style="padding:12px 16px">The 40 biggest of ${X.length.toLocaleString('en-IN')}. Search a name to find anyone else.</p>`:'')};
+  const w=imSheetWas();openModal(g==='all'?'Everyone paid':SGI[g][1],`${periodSel(v,ms,m)}
+   <div class="tiles" style="margin-bottom:12px">${tile('Paid',inr0(tot),m?mName(m,'short'):v.name,'out')}${tile('Paid to',W.length.toLocaleString('en-IN'),W.length===1?'person or shop':'people and shops')}</div>
+   ${g==='rev'?`<p class="hint" style="margin-bottom:10px">These people were paid from the bank, but the books don’t say yet what for. Once sorted, the money moves to the right place here and in Reports.</p><div class="actions" style="margin:0 0 12px"><button class="btn primary" type="button" data-act="bkGoReview">Sort these people</button></div>`:''}
+   ${C.length>1&&g!=='all'?H3('What it was for')+`<div class="panel"><div class="list">${C.map(c=>`<div class="row static"><div><div class="t">${esc(c.n=c.k)}</div><div class="bar"><i style="width:${Math.max(1,c.a/C[0].a*100).toFixed(1)}%;background:var(--money-out)"></i></div></div><div class="amt">${inr0(c.a)}<div class="s" style="font-weight:400">${shareT(c.a,tot)}</div></div></div>`).join('')}</div></div>`:''}
+   ${H3('Who got it',C.length>1&&g!=='all')}${W.length>12?`<label class="field" for="irQ" style="margin-bottom:8px"><span>Find a name</span><input id="irQ" type="search" autocomplete="off" value="${esc(q)}"></label>`:''}<div class="panel"><div class="list" id="irWho">${list(q)}</div></div>`,
+   el=>{const e=el.querySelector('#irSel'),i=el.querySelector('#irQ');if(e)e.onchange=()=>openGroup(g,e.value);if(i)i.oninput=()=>{UI.irQ=i.value.trim();UI.irQg=g;el.querySelector('#irWho').innerHTML=list(UI.irQ)}});sheetTop();imSheet(w,'g'+g)}
+async function moneyPDF(s,k,m){const v=moneyView(),L=v?sInM(v.P[s].filter(x=>x.k===k),m):[];if(!L.length)return;
+  const n=L[0].n,out=s==='out',w=out?'Paid to':'Received from',per=m?mName(m):v.name,M={};L.forEach(x=>{const y=x.d.slice(0,7);M[y]=(M[y]||0)+x.a});
+  await makePDF(`${profile().name||'SKYFLY Catering Service'} - ${w.toLowerCase()} ${n} - ${per}.pdf`.replace(/[\/\\:]/g,'-'),`${w} ${n}`,`${per}. As ${out?'debited':'credited'} in the bank statements and entered in the books. Prepared ${fmtD(todayISO())}.`,[
+    {h:'Month by month',head:['Month',out?'Paid':'Received'],body:Object.entries(M).map(([y,a])=>[mName(y),rs(a)]),foot:['Total',rs(sum(L,'a'))],cols:{1:{halign:'right'}}},
+    {h:'Date by date',head:['Date','For','Reference',out?'Paid from':'Received in','Amount'],body:L.map(x=>[fmtD(x.d),x.a<0?'Money back':x.c,x.ref,x.src,rs(x.a)]),foot:['Total','','','',rs(sum(L,'a'))],cols:{4:{halign:'right',cellWidth:80}}}])}
+/* the same figures for the assistant */
+function instAI(line){const A=instRows(),O=sentRows(),L=[],z=[...A,...O].reduce((m,x)=>x.d>m?x.d:m,'');if(!z)return L;const M={},D={},N={},from=ymAdd(z.slice(0,7),-12);
+  A.forEach(x=>{const m=x.d.slice(0,7);if(m>=from){const t=M[m+'|'+x.k]=M[m+'|'+x.k]||{m,n:x.n,d:0,b:0};t[x.daily?'d':'b']+=x.a}if(x.daily)(D[x.d+'|'+x.k]=D[x.d+'|'+x.k]||{d:x.d,n:x.n,a:0}).a+=x.a});
+  L.push('\nRECEIVED_FROM_INSTITUTIONS month|institution|daily_collection|bill_payments|total');
+  Object.values(M).sort((a,b)=>b.m.localeCompare(a.m)||b.d+b.b-a.d-a.b).forEach(t=>L.push(line(t.m,t.n,r2(t.d),r2(t.b),r2(t.d+t.b))));
+  const T=Object.values(D).sort((a,b)=>b.d.localeCompare(a.d)).slice(0,62);
+  if(T.length){L.push('\nDAILY_COLLECTION_BY_DAY date|institution|amount (latest days)');T.forEach(t=>L.push(line(t.d,t.n,r2(t.a))))}
+  O.forEach(x=>{const m=x.d.slice(0,7);if(m>=from){const t=N[m+'|'+x.g]=N[m+'|'+x.g]||{m,g:x.g,a:0,by:{}};t.a+=x.a;t.by[x.c]=(t.by[x.c]||0)+x.a}});
+  L.push('\nPAYMENTS_SENT month|for|total|split');
+  Object.values(N).sort((a,b)=>b.m.localeCompare(a.m)||b.a-a.a).forEach(t=>L.push(line(t.m,SGI[t.g][1],r2(t.a),Object.entries(t.by).sort((a,b)=>b[1]-a[1]).slice(0,6).map(([c,a])=>c+' '+Math.round(a)).join('; '))));
+  return L}
+
+/* ---------- Motion for the Received and sent dashboard ----------
+   Only transform, opacity and colour move, so nothing reflows. The real figures stay in the page the whole time: rolling digits are a copy
+   laid on top. Everything starts from where it is on screen, so a quick second tap never jumps. Off when the phone asks for less motion. */
+const IM={seen:new Map(),io:null,dir:0,at:''};
+const imOff=()=>!Element.prototype.animate||!window.IntersectionObserver||matchMedia('(prefers-reduced-motion: reduce)').matches;
+const [SPRING,GLIDE]=(()=>{const ok=window.CSS&&CSS.supports&&CSS.supports('animation-timing-function','linear(0, 1)');
+  const f=z=>{const w=6.5/z,d=w*Math.sqrt(1-z*z),P=[];for(let i=0;i<30;i++){const t=i/30;P.push((1-Math.exp(-z*w*t)*(Math.cos(d*t)+z*w/d*Math.sin(d*t))).toFixed(4))}return `linear(${P.join(',')},1)`};
+  return ok?[f(.66),f(.92)]:['cubic-bezier(.3,1.4,.5,1)','cubic-bezier(.2,.8,.2,1)']})();
+const im=(el,kf,duration,delay=0,easing=GLIDE)=>el.animate(kf,{duration,delay,easing,fill:'backwards'});
+/* a figure rolls like a meter: each digit turns to its new value, the last digits a moment later */
+function imRoll(el,from,delay=0){
+  const to=el.textContent,host=el.parentElement,A=[];if(!/\d/.test(to)||to===from)return A;el.classList.remove('im-r');
+  const up=num(to.replace(/[^\d.]/g,''))>=num(String(from).replace(/[^\d.]/g,'')),cs=getComputedStyle(el),bdi=()=>document.createElement('bdi'),o=bdi(),H=el.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);
+  if(!H||H>parseFloat(cs.fontSize)*2)return A;                           // hidden, or wrapped onto two lines
+  host.classList.add('im-h');host.querySelectorAll('.im-o').forEach(x=>x.remove());
+  o.className='im-o';o.setAttribute('aria-hidden','true');for(const k of ['fontFamily','fontSize','fontWeight','letterSpacing','fontVariantNumeric','color'])o.style[k]=cs[k];
+  o.style.lineHeight=o.style.height=H+'px';o.style.left=el.offsetLeft+parseFloat(cs.paddingLeft)+'px';o.style.top=el.offsetTop+parseFloat(cs.paddingTop)+'px';
+  const n=to.length;[...to].forEach((ch,i)=>{const c=bdi();o.append(c);
+    if(!/\d/.test(ch)){c.textContent=ch;return}
+    const old=String(from)[String(from).length-(n-i)],f=/\d/.test(old||'')?+old:0,d=+ch,L=[];for(let x=f;;x=(x+(up?1:9))%10){L.push(x);if(x===d)break}
+    if(L.length<2){c.textContent=ch;return}
+    if(!up)L.reverse();const s=bdi();L.forEach(x=>{const b=bdi();b.textContent=x;s.append(b)});c.append(s);
+    const end=`translateY(${-(L.length-1)/L.length*100}%)`,K=up?['none',end]:[end,'none'];
+    A.push(s.animate(K.map(transform=>({transform})),{duration:760+i*34,delay:delay+i*22,easing:GLIDE,fill:'both'}))});
+  if(!A.length)return A;
+  el.classList.add('im-r');host.append(o);A[A.length-1].onfinish=()=>{o.remove();el.classList.remove('im-r')};return A}
+/* the white pill slides from the old choice to the new one */
+function imPill(box,was){const b=box&&box.querySelector('[aria-pressed="true"]');if(!b||!was)return;
+  const R=box.getBoundingClientRect(),r=b.getBoundingClientRect(),dx=was.x-(r.left-R.left);if(Math.abs(dx)<2)return;
+  const cs=getComputedStyle(b),t=document.createElement('i'),css=`background:${cs.backgroundImage} ${cs.backgroundColor};box-shadow:${cs.boxShadow};border-radius:${cs.borderTopLeftRadius}`;
+  box.classList.add('im-s');t.className='im-p';t.setAttribute('aria-hidden','true');t.style.cssText=`${css};left:${b.offsetLeft}px;top:${b.offsetTop}px;width:${b.offsetWidth}px;height:${b.offsetHeight}px`;box.prepend(t);
+  im(t,[{transform:`translateX(${dx}px) scaleX(${was.w/r.width})`},{transform:'none'}],520,0,SPRING).onfinish=()=>{t.remove();box.classList.remove('im-s')}}
+const imPillAt=box=>{const b=box&&(box.querySelector('.im-p')||box.querySelector('[aria-pressed="true"]'));if(!b)return null;const R=box.getBoundingClientRect(),r=b.getBoundingClientRect();return {x:r.left-R.left,w:r.width}};
+/* first look: each part waits at its first frame and plays when it comes on screen */
+const imHead=p=>[...p.querySelectorAll('.ir-v')].flatMap((e,i)=>imRoll(e,'',i*90));
+const imChart=p=>[...p.querySelectorAll('.mc-g')].map((g,i)=>im(g,[{clipPath:'inset(-12px 100% -12px -60px)'},{clipPath:'inset(-12px 0 -12px -60px)'}],700,i*60)).concat([...p.querySelectorAll('.ir-b i')].map((b,i)=>im(b,[{transform:'scaleY(0)'},{transform:'none'}],900,90+i*48,SPRING)));
+const imRow=(r,dir)=>{const A=[im(r,[{opacity:0,transform:dir?`translateX(${dir*36}px)`:'translateY(18px)'},{opacity:1,transform:'none'}],560)],av=r.querySelector('.av');
+  if(av)A.push(im(av,[{transform:'scale(.5)'},{transform:'none'}],620,60,SPRING));
+  r.querySelectorAll('.ir-s i').forEach((s,j)=>A.push(im(s,[{transform:'scaleY(0)'},{transform:'none'}],640,140+j*26,SPRING)));return A};
+function imMount(){
+  const p=$('#irP');if(IM.io)IM.io.disconnect();if(!p||imOff())return;
+  const side=p.classList.contains('out')?'out':'in',who=UI.irW||'',now=performance.now(),wait=new Map(),dir=IM.dir;
+  const part=(key,el,make)=>{if(!el)return;const t0=IM.seen.get(key);if(t0!=null&&now-t0>1400)return;const A=make();if(!A.length)return;
+    if(t0!=null)A.forEach(a=>{a.currentTime=Math.max(0,now-t0)});       // the page was redrawn while this was playing: carry on from there
+    else{A.forEach(a=>a.pause());wait.set(el,[key,A])}};
+  part('head',p.querySelector('.ir-tabs'),()=>imHead(p));part('chart',p.querySelector('.ir-b'),()=>imChart(p));
+  p.querySelectorAll('.ir-l>.row').forEach(r=>part([side,who,r.dataset.id].join('|'),r,()=>imRow(r,dir)));
+  if(!wait.size)return;
+  IM.io=new IntersectionObserver(E=>{let i=0;E.filter(e=>e.isIntersecting).forEach(e=>{const w=wait.get(e.target);if(!w)return;wait.delete(e.target);IM.io.unobserve(e.target);
+    const lag=e.target.classList.contains('row')?i++*55:0;IM.seen.set(w[0],performance.now()+lag);
+    w[1].forEach(a=>{if(lag)a.effect.updateTiming({delay:a.effect.getTiming().delay+lag});a.play()})})},{threshold:.01});
+  wait.forEach((_,el)=>IM.io.observe(el))}
+/* a tap: remember how everything looks, redraw, then move from the old picture to the new one */
+function imWas(p){if(imOff())return null;const top=p.getBoundingClientRect().top,B={},R={};
+  p.querySelectorAll('.ir-b button').forEach(b=>{const i=b.querySelector('i'),c=getComputedStyle(i);B[b.dataset.v]={h:i.getBoundingClientRect().height,o:c.opacity,c:c.backgroundColor}});
+  p.querySelectorAll('.ir-l>.row').forEach(r=>{R[r.dataset.id]=r.getBoundingClientRect().top-top});const tip=p.querySelector('.ir-p');
+  return {B,R,out:p.classList.contains('out'),who:UI_who(p),v:[...p.querySelectorAll('.ir-v')].map(e=>e.textContent),ax:[...p.querySelectorAll('.mc-g em')].map(e=>e.textContent),tip:tip&&tip.getBoundingClientRect(),
+    pills:['.ir-tabs','.ir-h .seg','.ir-w .seg'].map(s=>imPillAt(p.querySelector(s)))}}
+const UI_who=p=>{const b=p.querySelector('.ir-w [aria-pressed="true"]');return b?b.dataset.v:''};
+function imPlay(w,tapped){
+  const p=$('#irP');if(!p||!w)return;const out=p.classList.contains('out'),side=out!==w.out,who=UI_who(p)!==w.who&&!side,top=p.getBoundingClientRect().top,vh=innerHeight,now=performance.now();
+  ['.ir-tabs','.ir-h .seg','.ir-w .seg'].forEach((s,i)=>imPill(p.querySelector(s),w.pills[i]));
+  p.querySelectorAll('.ir-v').forEach((e,i)=>imRoll(e,w.v[i]||''));
+  if(side){const s=p.querySelector('.ir-tabs [aria-pressed="true"] svg'),y=out?-1:1;im(s,[{transform:`translateY(${-y*16}px)`,opacity:0},{transform:'none',opacity:1}],620,60,SPRING)}
+  p.querySelectorAll('.mc-g em').forEach((e,i)=>{if(e.textContent!==w.ax[i])im(e,[{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'none'}],320)});
+  const C=[...p.querySelectorAll('.ir-b button')],n=C.length,hit=C.findIndex(b=>b.dataset.v===tapped);
+  C.forEach((b,x)=>{const i=b.querySelector('i'),h=i.offsetHeight,o=w.B[b.dataset.v],c=getComputedStyle(i),far=hit>=0?Math.abs(x-hit)*22:side&&out?(n-1-x)*30:x*30;if(!h)return;
+    const s0=o?o.h/h:0;if(Math.abs(s0-1)>.01)im(i,[{transform:`scaleY(${s0.toFixed(4)})`},{transform:'none'}],820,far,SPRING);
+    else if(x===hit)im(i,[{transform:'scaleY(.9)'},{transform:'none'}],560,0,SPRING);
+    if(o&&(o.c!==c.backgroundColor||o.o!==c.opacity))im(i,[{backgroundColor:o.c,opacity:o.o},{backgroundColor:c.backgroundColor,opacity:c.opacity}],300,far,'ease-out')});
+  const tip=p.querySelector('.ir-p');if(tip){const r=tip.getBoundingClientRect();
+    if(w.tip)im(tip,[{transform:`translate(${w.tip.left+w.tip.width/2-r.left-r.width/2}px,${w.tip.top-r.top}px)`},{transform:'none'}],560,0,SPRING);
+    else im(tip,[{opacity:0,transform:'translateY(10px) scale(.4)'},{opacity:1,transform:'none'}],520,60,SPRING)}
+  for(const k of ['head','chart',...IM.seen.keys()])IM.seen.set(k,now-5000);        // the opening is over once you tap
+  if(side||who){for(const k of [...IM.seen.keys()])if(k.includes('|'))IM.seen.delete(k);IM.dir=side?(out?1:-1):UI_who(p)==='who'?1:-1}
+  else{IM.dir=0;p.querySelectorAll('.ir-l>.row').forEach(r=>{const o=w.R[r.dataset.id],y=r.getBoundingClientRect().top;if(o==null||y>vh)return;const dy=o-(y-top);
+    const up=dy>1;
+    if(Math.abs(dy)>1){if(up)r.classList.add('im-u');im(r,[{transform:`translateY(${dy}px)`,opacity:up?1:.15},{transform:'none',opacity:1}],600).onfinish=()=>r.classList.remove('im-u')}
+    im(r.querySelector('.amt'),[{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],380,60)})}
+  imMount();IM.dir=0}
+/* sheets: rise when opened, slide deeper into a name, slide back out; figures roll and bars fill */
+const imSheetWas=()=>{const m=$('#modal');return m.hidden?null:{at:IM.at,v:[...m.querySelectorAll('.tile .val')].map(e=>e.textContent)}};
+function imSheet(w,at){const same=w&&w.at===at,back=w&&!same&&w.at[0]==='p'&&at[0]==='g';IM.at=at;if(imOff())return;const m=$('#modal'),b=$('#mBody'),fresh=!same;
+  if(!w){im(m,[{backgroundColor:'rgb(10 15 22 / 0)'},{}],260,0,'ease-out');im(m.querySelector('.sheet'),[{transform:'translateY(100%)'},{transform:'none'}],560)}
+  else if(fresh)im(b,[{opacity:0,transform:`translateX(${back?-32:32}px)`},{opacity:1,transform:'none'}],380);
+  b.querySelectorAll('.tile .val').forEach((e,i)=>imRoll(e,same&&w.v[i]||'',w?(fresh?60+i*70:0):180+i*80));
+  b.querySelectorAll('.bar>i').forEach((e,i)=>im(e,[{transform:'scaleX(0)'},{transform:'none'}],760,(w?fresh?120:0:260)+i*55));
+  if(fresh)[...b.querySelectorAll('.list>.row,tbody>tr')].filter(r=>r.getBoundingClientRect().top<innerHeight).slice(0,14).forEach((r,i)=>im(r,[{opacity:0,transform:'translateY(14px)'},{opacity:1,transform:'none'}],420,(w?70:170)+i*32))}
+
 /* ---------- AI assistant context ---------- */
 function bankAI(){const st=bset();if(!st||!S.bankm.length)return [];const L=[];const y=bFY(),r=[`${y}-04-01`,`${y+1}-03-31`],d=plData(r),all=['0000','9999'];
   L.push(`\nBANK ${st.bank} ${st.type} a/c ${st.account} · statement ${st.from} to ${st.to} · opening ${st.opening} · closing ${st.closing}`);
@@ -3288,7 +3600,7 @@ document.addEventListener('click',async e=>{const a=e.target.closest('[data-act]
     case 'bkLine':openLine(id);break;
     case 'bkPayee':openPayee(id);break;
     case 'bkRole':B.role=v;B.pq='';render();break;
-    case 'bkGoReview':closeModal();view='payees';B.role='person';B.pq='';render();window.scrollTo(0,0);break;
+    case 'bkGoReview':closeModal();B.role='person';B.pq='';go('payees');break;
     case 'bkPayeePDF':payeePDF(id);break;
     case 'bkPayeeCSV':{const p=bk().G[id];if(p)save(`${p.name.replace(/[^\w &().-]+/g,'')} - entries.csv`,bankCSV(['0000','9999'],id));break}
     case 'bkRepPDF':reportPDF(k);break;
@@ -3839,37 +4151,20 @@ NavKit.init({
 </script>
 
 
-<script>// Opens every page and form, then reports any box that overlaps another, leaves its field, leaves the screen, or differs in height from its neighbour.
-(()=>{const wait=ms=>new Promise(r=>setTimeout(r,ms)),q=new URLSearchParams(location.search),tag=q.get('tag')||'x';
-const vis=e=>{const r=e.getBoundingClientRect(),c=getComputedStyle(e);return r.width>1&&r.height>1&&c.visibility!=='hidden'&&c.display!=='none'&&e.getClientRects().length>0};
-const nm=e=>(e.id||e.name||e.dataset.o||e.dataset.l||e.dataset.act||e.textContent||'').trim().slice(0,24)+'<'+e.tagName.toLowerCase()+(e.type?':'+e.type:'')+'>';
-const scrolls=(e,root)=>{for(let p=e.parentElement;p&&p!==root;p=p.parentElement){const c=getComputedStyle(p);if(/auto|scroll/.test(c.overflowX)&&p.scrollWidth>p.clientWidth+1)return true}return false};
-function measure(root){const out=[],W=document.documentElement.clientWidth,E=[...root.querySelectorAll('input:not([type=hidden]):not([type=file]),select,textarea,button,.field>span')].filter(vis).filter(e=>!scrolls(e,root));
-  const clip=e=>{const r=e.getBoundingClientRect();let t=r.top,b=r.bottom;for(let p=e.parentElement;p&&p!==document.body;p=p.parentElement){if(/auto|scroll|hidden/.test(getComputedStyle(p).overflowY)){const q=p.getBoundingClientRect();t=Math.max(t,q.top);b=Math.min(b,q.bottom)}}return {left:r.left,right:r.right,top:t,bottom:b,width:r.width,height:r.height}};
-  const R=E.map(clip);
-  E.forEach((e,i)=>{if(/checkbox|radio/.test(e.type)&&(R[i].width>30||R[i].height>30))out.push('tick box is '+Math.round(R[i].width)+'x'+Math.round(R[i].height)+': '+nm(e))});
-  for(let i=0;i<E.length;i++){const r=R[i];if(r.left<-1||r.right>W+1)out.push('off screen: '+nm(E[i])+' '+Math.round(r.left)+'-'+Math.round(r.right)+' of '+W);
-    const f=E[i].closest('.field');if(f){const b=f.getBoundingClientRect();if(r.right>b.right+1||r.left<b.left-1)out.push('leaves its field by '+Math.round(Math.max(r.right-b.right,b.left-r.left))+': '+nm(E[i]))}
-    for(let j=i+1;j<E.length;j++){if(E[i].contains(E[j])||E[j].contains(E[i]))continue;const s=R[j],x=Math.min(r.right,s.right)-Math.max(r.left,s.left),y=Math.min(r.bottom,s.bottom)-Math.max(r.top,s.top);if(x>1&&y>1)out.push('overlap '+Math.round(x)+'x'+Math.round(y)+': '+nm(E[i])+' / '+nm(E[j]))}}
-  root.querySelectorAll('.fgrid,.orow,.line').forEach(g=>{const C=[...g.querySelectorAll('input:not([type=checkbox]):not([type=hidden]):not([type=file]),select')].filter(vis);for(let i=1;i<C.length;i++){const a=C[i-1].getBoundingClientRect(),b=C[i].getBoundingClientRect();if(Math.abs(a.bottom-b.bottom)<12&&a.right<=b.left+30&&Math.abs(a.height-b.height)>1.5)out.push('heights '+a.height.toFixed(1)+' and '+b.height.toFixed(1)+': '+nm(C[i-1])+' / '+nm(C[i]))}});
-  root.querySelectorAll('select').forEach(s=>{if(!vis(s)||!s.selectedOptions[0])return;const c=getComputedStyle(s),x=document.createElement('canvas').getContext('2d');x.font=c.fontWeight+' '+c.fontSize+' '+c.fontFamily;const need=x.measureText(s.selectedOptions[0].text).width,has=s.clientWidth-parseFloat(c.paddingLeft)-parseFloat(c.paddingRight);if(need>has+1&&c.textOverflow!=='ellipsis')out.push('text cut by '+Math.round(need-has)+': '+nm(s))});
-  return out}
-async function page(){const out=[],d=document.documentElement;const w=Math.max(d.scrollWidth,document.body.scrollWidth);if(w>d.clientWidth+1)out.push('page is '+(w-d.clientWidth)+' wider than the screen');
-  scrollTo(40,scrollY);await wait(450);const sl=Math.round(Math.max(scrollX,(window.visualViewport||{}).offsetLeft||0,-document.querySelector('#main').getBoundingClientRect().left));if(sl>0)out.push('page slides sideways by '+sl);scrollTo(0,scrollY);await wait(60);
-  const t=document.querySelector('.top .month input'),r=t&&t.getBoundingClientRect(),m=t&&t.closest('.month').getBoundingClientRect();if(t&&vis(t)&&r.right>m.right+1)out.push('month picker leaves its button by '+Math.round(r.right-m.right));return out}
-const click=(act,d)=>{const b=document.createElement('button');b.dataset.act=act;Object.assign(b.dataset,d||{});b.hidden=true;document.body.append(b);b.click();b.remove()};
-async function run(send){const all=[],views=TABS.map(t=>t[0]);
-  const rec=async(name,L,shot)=>{all.push({name,problems:L});if(send)await send({tag,name,problems:L,shot})};
-  for(const v of (window.__VIEWS||views)){try{go(v);await wait(450);scrollTo(0,0);await rec('page '+v,(await page()).concat(measure(document.querySelector('#main'))),!!q.get('allshots'));
-    const n=document.querySelectorAll('#main .seg button').length;for(let k=0;k<n;k++){const b=document.querySelectorAll('#main .seg button')[k];if(!b)break;const t=b.textContent.trim();b.click();await wait(220);await rec('page '+v+' > '+t,(await page()).concat(measure(document.querySelector('#main'))))}}catch(e){await rec('page '+v,['error '+e.message])}}
-  UI.unit='u_0';const iso=new Date().toISOString().slice(0,10);
-  const forms=[['Add employee','newMaster',{k:'employees'}],['Add unit','newMaster',{k:'units'}],['Add supplier','newMaster',{k:'suppliers'}],['Add institution','newMaster',{k:'institutions'}],['Add item','newMaster',{k:'items'}],['Cash entry','newTx'],['Edit cash entry','editTx',{id:'x1'}],['Daily order','openDay',{date:iso,u:'u_0'}],['Stock received','newPurchase'],['Edit supplier bill','editPurchase',{id:'b1'}],['Send stock','newMove'],['Institution bill','newSale'],['Edit institution bill','editSale',{id:'b2'}],['Open supplier bill','openBill',{id:'b1'}],['Open institution bill','openBill',{id:'b2'}],['Day attendance','attDay',{d:String(+iso.slice(8))}],['Pay salary','pay',{e:'e_0',c:'Salary'}],['Staff advance','pay',{e:'e_0',c:'Staff advance'}],['Supplier supplies','supOpen',{id:'s_0'}],['Pay supplier','payVendor',{id:'s_0'}]];
-  go('dash');await wait(300);
-  for(const [name,act,d] of forms){try{click(act,d);await wait(350);const m=document.querySelector('#modal');if(m.hidden){await rec(name,['did not open']);continue}
-    if(name==='Cash entry'){for(const s of m.querySelectorAll('select')){if([...s.options].some(o=>o.text==='Salary')){s.value='Salary';s.dispatchEvent(new Event('change',{bubbles:true}))}}await wait(100)}
-    const sh=m.querySelector('.sheet'),L=measure(sh);if(sh.scrollWidth>sh.clientWidth+1)L.push('form slides sideways by '+(sh.scrollWidth-sh.clientWidth));await rec(name,L,true);closeModal();await wait(150)}catch(e){await rec(name,['error '+e.message]);try{closeModal()}catch(_){}}}
-  return all}
-window.__overlapCheck=run;
-if(q.get('post'))addEventListener('load',async()=>{await wait(1800);await run(o=>fetch('/result',{method:'POST',body:JSON.stringify(o)}).then(r=>r.text()));await fetch('/done?tag='+tag,{method:'POST',body:'{}'})});
-})();
+<script>// Plays every movement on the Received and sent dashboard in iPhone Safari, photographs each half way, and checks nothing is left behind.
+(()=>{const wait=ms=>new Promise(r=>setTimeout(r,ms)),q=new URLSearchParams(location.search),tag=q.get('tag')||'x',errs=[];addEventListener('error',e=>errs.push(e.message));addEventListener('unhandledrejection',e=>errs.push(String(e.reason)));
+const send=async(name,problems,x={})=>{const o={tag,name,problems,shot:true,...x};(window.__R=window.__R||[]).push(o);if(q.get('post'))await fetch('/r',{method:'POST',body:JSON.stringify(o)})};
+const left=()=>{const L=[],m=document.querySelector('#modal');document.querySelectorAll('.im-o,.im-p').forEach(e=>L.push('left over '+e.className));document.querySelectorAll('.im-r,.im-s,.im-u').forEach(e=>L.push('class left '+e.className));
+ for(const r of [document.querySelector('#irP'),m.hidden?null:document.querySelector('#mBody')])if(r)r.querySelectorAll('*').forEach(e=>{const c=getComputedStyle(e),b=e.getBoundingClientRect();if(b.bottom<0||b.top>innerHeight)return;if(!e.closest('svg')&&c.transform!=='none')L.push('still moved '+e.className);if(+c.opacity<.3)L.push('faint '+e.className);if(c.color==='rgba(0, 0, 0, 0)')L.push('clear '+e.className)});
+ if(document.documentElement.scrollWidth>innerWidth)L.push('page too wide');return [...new Set(L)].slice(0,8)};
+const film=async(name,fn,at)=>{fn();await wait(90);const A=document.getAnimations();A.forEach(a=>{a.pause();a.currentTime=at});await wait(120);const roll=document.querySelectorAll('.im-o').length;await send(name+' half way',A.length?[]:['nothing moved'],{moving:A.length,roll});A.forEach(a=>a.play());await wait(1900);await send(name+' after',left())};
+(async()=>{for(let i=0;i<100&&!document.querySelector('#irP');i++)await wait(100);await wait(1500);
+ const top=()=>scrollTo(0,document.querySelector('#irP').getBoundingClientRect().top+scrollY-70),tap=s=>()=>document.querySelector('#irP '+s).click();
+ const P={ua:navigator.userAgent,spring:SPRING.slice(0,8),motion:!imOff()};await send('start',P.motion?[]:['movement is off'],P);
+ IM.seen.clear();top();await wait(60);
+ await film('opening',()=>render(),300);await film('sent',tap('.ir-tabs .out'),200);await film('July',tap('.ir-b [data-v="2026-07"]'),160);await film('October',tap('.ir-b [data-v="2026-10"]'),140);await film('who got it',tap('.ir-w [data-v="who"]'),200);tap('.ir-w [data-v="for"]')();await wait(900);
+ await film('sheet',tap('.ir-l [data-id="food"]'),330);await film('into a name',()=>document.querySelector('#irWho .row').click(),160);closeModal();await wait(500);
+ const S=['.ir-tabs .out','.ir-tabs .in','.ir-b button:nth-child(3)','.ir-b button:nth-child(7)'];for(let i=0;i<40;i++){tap(S[(i*7+(i>>2))%4])();await wait(30+(i*37)%120)}await wait(2000);await send('40 quick taps',left());
+ const F=[];tap('.ir-tabs .out')();let l=await new Promise(r=>requestAnimationFrame(r));for(let i=0;i<50;i++){const t=await new Promise(r=>requestAnimationFrame(r));F.push(t-l);l=t}F.sort((a,b)=>a-b);await send('pace',[], {mid:F[25],p90:F[45]});
+ await send('errors',errs);if(q.get('post'))await fetch('/done?tag='+tag,{method:'POST',body:'{}'});window.__done=1})()})();
 </script></body></html>
