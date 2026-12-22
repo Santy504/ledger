@@ -897,6 +897,42 @@ body.sync-warn #sync::before,:root[data-look="kanakku"] body.sync-warn #sync::be
 .panel>.tbl-wrap:last-child>table:not(.att) tfoot :is(td,tr){border-bottom:0!important}
 .panel>.tbl-wrap:last-child>table:not(.att):not(.tc) tfoot td{border-top:3px double var(--ink)}
 @media (max-width:700px){.panel>.tbl-wrap:last-child>table.tc tfoot tr{border-top:3px double var(--ink)}}
+/* ---- Form fields that keep to their own box ----
+   iPhone Safari draws native date and month boxes wider than the space they are given and dropdowns shorter than the
+   text boxes beside them. Both are drawn by the page here; tapping still opens the phone's own picker. */
+:root{--chev:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23475569' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  --cal:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23475569' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='5' width='18' height='16' rx='2'/%3E%3Cpath d='M3 10h18M8 3v4M16 3v4'/%3E%3C/svg%3E")}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --chev:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23C5CFDF' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  --cal:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23C5CFDF' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='5' width='18' height='16' rx='2'/%3E%3Cpath d='M3 10h18M8 3v4M16 3v4'/%3E%3C/svg%3E")}}
+:root[data-theme="dark"]{
+  --chev:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23C5CFDF' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  --cal:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23C5CFDF' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='5' width='18' height='16' rx='2'/%3E%3Cpath d='M3 10h18M8 3v4M16 3v4'/%3E%3C/svg%3E")}
+/* nothing can push the page sideways */
+html,body{overflow-x:clip}
+/* :not(#_) only lifts these above the per-page field rules */
+input:is([type=date],[type=month],[type=time]):not(#_){-webkit-appearance:none;appearance:none;box-sizing:border-box;min-width:0;max-width:100%;text-align:left}
+input::-webkit-date-and-time-value{text-align:left;margin:0;min-height:1.3em}
+select:not([multiple]):not(#_){-webkit-appearance:none;appearance:none;box-sizing:border-box;min-width:0;max-width:100%;padding-right:30px;text-overflow:ellipsis;
+  background-image:var(--chev);background-repeat:no-repeat;background-position:right 9px center;background-size:16px}
+@supports (-webkit-touch-callout:none){
+  :is(.field,.daypick) input:is([type=date],[type=month]):not(#_){padding-right:32px;background-image:var(--cal);background-repeat:no-repeat;background-position:right 10px center;background-size:17px}
+}
+/* every box in a form is the same height as the one beside it */
+:is(.field,.lines,.paidbox) :is(input:not([type=checkbox],[type=radio],[type=file]),select){min-height:44px}
+.fgrid>.wide{grid-column:span 2}
+/* a two-line label pushes up, so the boxes in a row still line up */
+.fgrid>.field{justify-content:flex-end}
+/* tick boxes keep their own size instead of stretching like a text box */
+:is(.field,.lines,.paidbox) input:is([type=checkbox],[type=radio]):not(#_){width:22px;height:22px;min-height:0;min-width:22px;padding:0;margin:0;flex:none;accent-color:var(--accent)}
+.paidbox label{display:flex;align-items:center;gap:8px;min-height:24px;white-space:nowrap}
+/* phones: a field left alone in its row fills it; a dropdown with long names gets the whole row */
+@media (max-width:700px){
+  .fgrid{display:flex;flex-wrap:wrap}
+  .fgrid>*{flex:1 1 170px;min-width:0}
+  .fgrid>.wide,.fgrid>.dnav{flex-basis:100%}
+  .orow .paidbox{grid-column:span 2;min-width:0}
+}
 </style>
 <script src="config.js"></script>
 <script src="supabase.js"></script>
@@ -1089,7 +1125,14 @@ const CHEV='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-wi
 /* Phones: wide tables keep the name and the amount on screen; every other filled column moves under the name.
    Built from the table itself, so each screen and report gets it without its own markup. */
 const isNil=t=>!t||/^[−-]?₹?0(\.0+)?$/.test(t)||t==='—';
-function polish(root){if(!root)return;
+// A dropdown whose names don't fit its column gets the whole row on phones, two columns on wider screens.
+const wideCtx=document.createElement('canvas').getContext('2d');
+function wideFields(root){if(!root)return;
+  root.querySelectorAll('.fgrid>.field>select').forEach(s=>{const c=getComputedStyle(s),g=s.closest('.fgrid'),W=g.clientWidth;if(!W)return;
+    const col=innerWidth>700?parseFloat(getComputedStyle(g).gridTemplateColumns)||W:(W-12)/2;
+    wideCtx.font=c.fontWeight+' '+c.fontSize+' '+c.fontFamily;let w=0;for(const o of s.options)w=Math.max(w,wideCtx.measureText(o.text).width);
+    s.parentElement.classList.toggle('wide',W>352&&w+44>col||innerWidth<=700&&w+44>col)})}
+function polish(root){if(!root)return;wideFields(root);
   root.querySelectorAll('.tbl-wrap>table:not(.att):not(.tc):not(.tf)').forEach(t=>{
     const H=[...t.querySelectorAll('thead th')].map(h=>h.textContent.trim());
     if(H.length<5&&t.querySelectorAll('thead th.r').length<3){t.classList.add('tf');const w=t.parentElement;if(H.length<3||innerWidth>700||w.scrollWidth<=w.clientWidth+1)return;t.classList.remove('tf')}
@@ -2131,6 +2174,18 @@ const AI={sample:null,turns:[],busy:false,ctl:null,open:false,imgs:[],canImg:fal
 try{const h=JSON.parse(localStorage.getItem('cl-ai')||'{}');if(Array.isArray(h.turns))AI.turns=h.turns.slice(-20);if(h.cards&&typeof h.cards==='object')AI.cards=h.cards}catch(_){}
 const aiSave=()=>{try{const turns=AI.turns.slice(-20),keep={};turns.forEach(t=>(t.cards||[]).forEach(id=>{if(AI.cards[id])keep[id]=AI.cards[id]}));localStorage.setItem('cl-ai',JSON.stringify({turns,cards:keep}))}catch(_){}};
 const ymd=d=>isoOf(d);
+// What each vendor supplied: totals by unit and month for the last year, and day by day for about four months outside the month on screen.
+function supplyAI(line){
+  const T=todayISO(),y=addDays(T,-370),near=addDays(T,-125),M={},D={};
+  orderRows().forEach(r=>{if(r.date<y)return;const v=r.supplierName||'local',u=r.unitName||'',a=r.amount,due=!r.paid&&liveDue(r.date)?a:0;
+    const m=M[r.date.slice(0,7)+'|'+v+'|'+u]||(M[r.date.slice(0,7)+'|'+v+'|'+u]={v,u,m:r.date.slice(0,7),d:new Set(),a:0,due:0});m.d.add(r.date);m.a+=a;m.due+=due;
+    if(r.date>=near&&!inMonth(r.date)){const k=r.date+'|'+v+'|'+u,d=D[k]||(D[k]={d:r.date,v,u,a:0});d.a+=a}});
+  const L=['\nSUPPLY_BY_MONTH month|vendor|unit|days|amount|unpaid'];
+  Object.values(M).sort((a,b)=>b.m.localeCompare(a.m)||b.a-a.a).slice(0,150).forEach(m=>L.push(line(m.m,m.v,m.u,m.d.size,r2(m.a),r2(m.due))));
+  L.push('\nEARLIER_SUPPLY_BY_DAY date|vendor|unit|amount');
+  Object.values(D).sort((a,b)=>b.d.localeCompare(a.d)).slice(0,300).forEach(d=>L.push(line(d.d,d.v,d.u,r2(d.a))));
+  return L;
+}
 function aiContext(){
   const L=[],T=todayISO(),line=(...a)=>a.map(x=>String(x??'').replace(/\|/g,'/')).join('|');
   const p=profile();
@@ -2145,7 +2200,7 @@ function aiContext(){
   S.bills.filter(b=>b.kind==='sale'&&billBal(b)>0).forEach(b=>L.push(line(b.id,b.no,b.date,b.partyName,b.unitName,b.total,paidOn(b.id),billBal(b),daysSince(b.date))));
   L.push('\nOPEN_SUPPLIER_STOCK_BILLS id|supplier|bill_no|date|total|paid|due');
   S.bills.filter(b=>b.kind==='purchase'&&billBal(b)>0).forEach(b=>L.push(line(b.id,b.partyName,b.no,b.date,b.total,paidOn(b.id),billBal(b))));
-  L.push('\nSUPPLIER_DUES name|stock_bills_due|daily_orders_due|total');S.suppliers.forEach(s=>{const d=supDue(s);if(d.total)L.push(line(s.name,d.billDue,d.ordDue,d.total))});
+  L.push(`\nSUPPLIER_DUES ${duesFrom()?`(counting from ${duesFrom()}) `:''}name|stock_bills_due|daily_orders_unpaid|old_balance|paid_on_account|total`);S.suppliers.forEach(s=>{const d=supDue(s);if(d.total||d.open)L.push(line(s.name,d.billDue,r2(d.ord-d.open),d.open,d.acct,d.total))});
   const ce=cashEntries().filter(t=>inMonth(t.date));
   L.push(`\nMONTH ${month} TOTALS billed=${sum(S.bills.filter(b=>b.kind==='sale'&&inMonth(b.date)),'total')} received=${sum(ce.filter(t=>t.dir==='in'),'amount')} paid_out=${sum(ce.filter(t=>t.dir==='out'),'amount')}`);
   L.push('UNIT_COST unit|daily_orders|orders_unpaid|stock_sent_value|salary_earned');
@@ -2154,7 +2209,8 @@ function aiContext(){
   activeEmps().forEach(e=>{const r=salaryRow(e,month);L.push(line(e.name,r.units,r.P,r.A,r.H,r.earned,r.adv,r.paid,r.bal))});
   const td=+T.slice(8);if(T.startsWith(month)){L.push('ATTENDANCE_TODAY name|code(-=not marked)');activeEmps().forEach(e=>L.push(line(e.name,dayStr(month,e.id)[td-1])))}
   L.push('\nDAILY_ORDERS_THIS_MONTH date|unit|item|vendor|qty|uom|rate|amount|paid');
-  orderRows().filter(r=>inMonth(r.date)).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,120).forEach(r=>L.push(line(r.date,r.unitName,r.item,r.supplierName||'local',r.qty,r.uom,r.rate,r.amount,r.paid?'yes':'no')));
+  orderRows().filter(r=>inMonth(r.date)).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,120).forEach(r=>L.push(line(r.date,r.unitName,r.item,r.supplierName||'local',r.qty,r.uom,r.rate,r.amount,r.paid?'yes':liveDue(r.date)?'no':'settled')));
+  L.push(...supplyAI(line));
   L.push('\nCASH_BOOK_THIS_MONTH date|in/out|category|party|unit|mode|amount|tds|note');
   ce.sort(byDate).slice(0,120).forEach(t=>L.push(line(t.date,t.dir,t.category,t.party,unitName(t.unitId),t.mode,t.amount,t.tds||'',t.note)));
   L.push('\nINSTITUTION_BILLS_THIS_MONTH bill_no|date|institution|unit|period|total|pending');
@@ -2169,6 +2225,8 @@ const AI_RULES=()=>`You are the accounts assistant inside "Catering Ledger", the
 How to answer:
 - Answer only from DATA below. Do the arithmetic carefully. If something is not in DATA, say so plainly; never invent figures.
 - Keep replies short and practical: a direct answer first, then at most a few lines or a small list. Use ₹ with Indian digit grouping (₹1,50,000).
+- What we owe a supplier is "total" in SUPPLIER_DUES = stock bills due + daily orders unpaid + old balance - paid on account.${duesFrom()?` Supplier dues count stock and payments from ${duesFrom()} only: anything before that is settled, except an amount shown under old_balance. When you state a due that has an old balance, say how much of it is old.`:''}
+- "How much did a vendor supply", for a unit, a month or a day: use DAILY_ORDERS_THIS_MONTH, SUPPLY_BY_MONTH and EARLIER_SUPPLY_BY_DAY, and give each unit separately. To see it in the app: Dues › To pay, tap the vendor.
 - Entries marked "(example)" are sample data the owner hasn't removed yet; mention that if it matters.
 
 Recording entries:
@@ -2198,7 +2256,7 @@ Where things go in this app (use these tab names when you tell the person where 
 - Daily orders (tab "orders"): what each unit buys day to day (milk, curd, chicken, eggs, vegetables, small local buys), paid now or owed to the vendor.
 - Store & stock (tab "stock"): raw materials received into the main store on a supplier bill, and stock sent from the store to units.
 - Institution bills (tab "bills"): bills we raise to institutions, and the money they pay against them (with TDS).
-- Dues (tab "dues"): what institutions owe us and what we owe suppliers and staff. Payments to suppliers are recorded here (or with pay_supplier).
+- Dues (tab "dues"): "To collect" is what institutions owe us, "To pay" is what we owe suppliers and staff; tapping a vendor shows its supply by unit and date. Payments to suppliers are recorded here (or with pay_supplier).
 - Attendance & pay (tab "staff"): attendance, salary paid, staff advances.
 - GST & filing (tab "gst"): GST on purchase bills and on our bills, TDS. Files (tab "files"): scanned papers. Reports (tab "reports"): profit & loss, balance sheet, party ledgers, day book, ageing. Setup (tab "masters"): units, institutions, suppliers, raw materials, employees.
 
