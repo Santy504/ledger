@@ -11,7 +11,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-15-intel]
+        os: [macos-15-intel, macos-15, macos-26]
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v5
@@ -39,6 +39,7 @@ jobs:
         if: always()
         working-directory: ioscheck/out
         run: |
+          echo "${{ github.sha }}" > sha.txt
           sips -Z 1300 *.png >/dev/null 2>&1 || true
           git init -q -b "check-ios-out-${{ matrix.os }}" && git add -A
           git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -q -m "Form check results (made-up data)"
