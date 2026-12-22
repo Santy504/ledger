@@ -1,0 +1,97 @@
+{"tag": "still", "name": "ready", "problems": [], "at": 7, "ua": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.2 Mobile/15E148 Safari/604.1", "spring": "cubic-be", "motion": false, "shot": true}
+{"tag": "still", "name": "opening", "problems": [], "at": 8, "ms": 264, "frames": 4, "moving": 0, "mid": 18, "p90": 31, "worst": 31, "shot": true}
+{"tag": "still", "name": "sent", "problems": [], "at": 10, "ms": 199, "frames": 4, "moving": 0, "mid": 18, "p90": 33, "worst": 33, "shot": true}
+{"tag": "still", "name": "July", "problems": [], "at": 10, "ms": 214, "frames": 4, "moving": 0, "mid": 18, "p90": 18, "worst": 18, "shot": false}
+{"tag": "still", "name": "October", "problems": [], "at": 11, "ms": 160, "frames": 4, "moving": 0, "mid": 17, "p90": 18, "worst": 18, "shot": true}
+{"tag": "still", "name": "year", "problems": [], "at": 11, "ms": 155, "frames": 4, "moving": 0, "mid": 17, "p90": 17, "worst": 17, "shot": false}
+{"tag": "still", "name": "who got it", "problems": [], "at": 11, "ms": 179, "frames": 4, "moving": 0, "mid": 17, "p90": 33, "worst": 33, "shot": true}
+{"tag": "still", "name": "sort by name", "problems": [], "at": 12, "ms": 200, "frames": 4, "moving": 0, "mid": 17, "p90": 17, "worst": 17, "shot": true}
+{"tag": "still", "name": "sort by date", "problems": [], "at": 12, "ms": 172, "frames": 4, "moving": 0, "mid": 17, "p90": 17, "worst": 17, "shot": true}
+{"tag": "still", "name": "purpose", "problems": [], "at": 13, "ms": 146, "frames": 4, "moving": 0, "mid": 17, "p90": 19, "worst": 19, "shot": true}
+{"tag": "still", "name": "one purpose", "problems": [], "at": 14, "ms": 794, "frames": 13, "moving": 4, "mid": 17, "p90": 150, "worst": 253, "shot": true}
+{"tag": "still", "name": "its payment", "problems": [], "at": 15, "ms": 348, "frames": 4, "moving": 0, "mid": 18, "p90": 30, "worst": 30, "shot": true}
+{"tag": "still", "name": "payment form", "problems": [], "at": 15, "ms": 6}
+{"tag": "still", "name": "back to purpose", "problems": [], "at": 16, "ms": 110, "frames": 4, "moving": 0, "mid": 17, "p90": 32, "worst": 32, "shot": false}
+{"tag": "still", "name": "food sheet", "problems": [], "at": 18, "ms": 385, "frames": 5, "moving": 2, "mid": 17, "p90": 35, "worst": 35, "shot": true}
+{"tag": "still", "name": "into a name", "problems": [], "at": 18, "ms": 141, "frames": 4, "moving": 0, "mid": 17, "p90": 33, "worst": 33, "shot": false}
+{"tag": "still", "name": "40 quick taps", "problems": [], "at": 19, "ms": 43, "frames": 4, "moving": 0, "mid": 16, "p90": 18, "worst": 18, "shot": false}
+{"tag": "still", "name": "after 40 quick taps", "problems": [], "at": 24, "ms": 57, "frames": 4, "moving": 0, "mid": 17, "p90": 18, "worst": 18, "shot": true}
+{"tag": "still", "name": "errors", "problems": [], "at": 24}
+{"tag": "heavy", "name": "ready", "problems": [], "at": 4, "ua": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.2 Mobile/15E148 Safari/604.1", "spring": "linear(0", "motion": true, "shot": true}
+{"tag": "heavy", "name": "opening", "problems": [], "at": 5, "ms": 1466, "frames": 17, "moving": 51, "mid": 67, "p90": 132, "worst": 285, "shot": true}
+{"tag": "heavy", "name": "sent", "problems": [], "at": 7, "ms": 1196, "frames": 18, "moving": 48, "mid": 73, "p90": 121, "worst": 128, "shot": true}
+{"tag": "heavy", "name": "July", "problems": [], "at": 8, "ms": 1267, "frames": 50, "moving": 22, "mid": 17, "p90": 37, "worst": 152, "shot": false}
+{"tag": "heavy", "name": "October", "problems": [], "at": 9, "ms": 1115, "frames": 36, "moving": 16, "mid": 17, "p90": 74, "worst": 140, "shot": true}
+{"tag": "heavy", "name": "year", "problems": [], "at": 11, "ms": 1395, "frames": 42, "moving": 27, "mid": 17, "p90": 76, "worst": 151, "shot": false}
+{"tag": "heavy", "name": "who got it", "problems": [], "at": 12, "ms": 1190, "frames": 27, "moving": 32, "mid": 17, "p90": 91, "worst": 123, "shot": true}
+{"tag": "heavy", "name": "sort by name", "problems": [], "at": 14, "ms": 1291, "frames": 30, "moving": 33, "mid": 17, "p90": 101, "worst": 120, "shot": true}
+{"tag": "heavy", "name": "sort by date", "problems": [], "at": 15, "ms": 1169, "frames": 34, "moving": 21, "mid": 18, "p90": 80, "worst": 103, "shot": true}
+{"tag": "heavy", "name": "purpose", "problems": [], "at": 16, "ms": 1169, "frames": 34, "moving": 22, "mid": 17, "p90": 76, "worst": 95, "shot": true}
+{"tag": "heavy", "name": "one purpose", "problems": [], "at": 17, "ms": 510, "frames": 18, "moving": 4, "mid": 16, "p90": 28, "worst": 54, "shot": true}
+{"tag": "heavy", "name": "its payment", "problems": [], "at": 17, "ms": 175, "frames": 4, "moving": 0, "mid": 31, "p90": 46, "worst": 46, "shot": true}
+{"tag": "heavy", "name": "payment form", "problems": [], "at": 18, "ms": 6}
+{"tag": "heavy", "name": "back to purpose", "problems": [], "at": 18, "ms": 162, "frames": 4, "moving": 0, "mid": 16, "p90": 18, "worst": 18, "shot": false}
+{"tag": "heavy", "name": "food sheet", "problems": [], "at": 21, "ms": 1221, "frames": 28, "moving": 8, "mid": 17, "p90": 34, "worst": 281, "shot": true}
+{"tag": "heavy", "name": "into a name", "problems": [], "at": 23, "ms": 1659, "frames": 8, "moving": 11, "mid": 134, "p90": 565, "worst": 565, "shot": false}
+{"tag": "heavy", "name": "40 quick taps", "problems": [], "at": 23, "ms": 167, "frames": 8, "moving": 4, "mid": 16, "p90": 63, "worst": 63, "shot": false}
+{"tag": "heavy", "name": "after 40 quick taps", "problems": [], "at": 30, "ms": 1323, "frames": 7, "moving": 16, "mid": 223, "p90": 398, "worst": 398, "shot": true}
+{"tag": "heavy", "name": "errors", "problems": [], "at": 30}
+{"tag": "light", "name": "ready", "problems": [], "at": 4, "ua": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.2 Mobile/15E148 Safari/604.1", "spring": "cubic-be", "motion": true, "shot": true}
+{"tag": "light", "name": "opening", "problems": [], "at": 5, "ms": 1465, "frames": 12, "moving": 30, "mid": 106, "p90": 191, "worst": 317, "shot": true}
+{"tag": "light", "name": "sent", "problems": [], "at": 7, "ms": 1325, "frames": 10, "moving": 27, "mid": 151, "p90": 271, "worst": 271, "shot": true}
+{"tag": "light", "name": "July", "problems": [], "at": 8, "ms": 1318, "frames": 31, "moving": 22, "mid": 17, "p90": 135, "worst": 208, "shot": false}
+{"tag": "light", "name": "October", "problems": [], "at": 10, "ms": 1249, "frames": 14, "moving": 15, "mid": 39, "p90": 196, "worst": 208, "shot": true}
+{"tag": "light", "name": "year", "problems": [], "at": 11, "ms": 1394, "frames": 31, "moving": 26, "mid": 17, "p90": 156, "worst": 222, "shot": false}
+{"tag": "light", "name": "who got it", "problems": [], "at": 13, "ms": 1131, "frames": 26, "moving": 11, "mid": 17, "p90": 150, "worst": 159, "shot": true}
+{"tag": "light", "name": "sort by name", "problems": [], "at": 14, "ms": 1194, "frames": 24, "moving": 12, "mid": 17, "p90": 149, "worst": 204, "shot": true}
+{"tag": "light", "name": "sort by date", "problems": [], "at": 15, "ms": 1109, "frames": 25, "moving": 7, "mid": 18, "p90": 133, "worst": 187, "shot": true}
+{"tag": "light", "name": "purpose", "problems": [], "at": 16, "ms": 1073, "frames": 24, "moving": 8, "mid": 17, "p90": 129, "worst": 158, "shot": true}
+{"tag": "light", "name": "one purpose", "problems": [], "at": 17, "ms": 578, "frames": 10, "moving": 4, "mid": 17, "p90": 120, "worst": 120, "shot": true}
+{"tag": "light", "name": "its payment", "problems": [], "at": 17, "ms": 144, "frames": 4, "moving": 0, "mid": 14, "p90": 33, "worst": 33, "shot": true}
+{"tag": "light", "name": "payment form", "problems": [], "at": 17, "ms": 6}
+{"tag": "light", "name": "back to purpose", "problems": [], "at": 18, "ms": 137, "frames": 4, "moving": 0, "mid": 17, "p90": 17, "worst": 17, "shot": false}
+{"tag": "light", "name": "food sheet", "problems": [], "at": 21, "ms": 1217, "frames": 24, "moving": 8, "mid": 17, "p90": 28, "worst": 230, "shot": true}
+{"tag": "light", "name": "into a name", "problems": [], "at": 22, "ms": 1189, "frames": 8, "moving": 11, "mid": 192, "p90": 231, "worst": 231, "shot": false}
+{"tag": "light", "name": "40 quick taps", "problems": [], "at": 23, "ms": 182, "frames": 9, "moving": 4, "mid": 16, "p90": 66, "worst": 66, "shot": false}
+{"tag": "light", "name": "after 40 quick taps", "problems": [], "at": 30, "ms": 1021, "frames": 11, "moving": 11, "mid": 31, "p90": 223, "worst": 223, "shot": true}
+{"tag": "light", "name": "errors", "problems": [], "at": 30}
+{"tag": "light2", "name": "ready", "problems": [], "at": 3, "ua": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.2 Mobile/15E148 Safari/604.1", "spring": "cubic-be", "motion": true, "shot": true}
+{"tag": "light2", "name": "opening", "problems": [], "at": 6, "ms": 1602, "frames": 14, "moving": 20, "mid": 33, "p90": 188, "worst": 318, "shot": true}
+{"tag": "light2", "name": "sent", "problems": [], "at": 8, "ms": 1350, "frames": 11, "moving": 27, "mid": 106, "p90": 273, "worst": 273, "shot": true}
+{"tag": "light2", "name": "July", "problems": [], "at": 9, "ms": 1310, "frames": 16, "moving": 22, "mid": 34, "p90": 191, "worst": 229, "shot": false}
+{"tag": "light2", "name": "October", "problems": [], "at": 11, "ms": 1535, "frames": 8, "moving": 15, "mid": 127, "p90": 554, "worst": 554, "shot": true}
+{"tag": "light2", "name": "year", "problems": [], "at": 12, "ms": 1400, "frames": 33, "moving": 26, "mid": 18, "p90": 98, "worst": 238, "shot": false}
+{"tag": "light2", "name": "who got it", "problems": [], "at": 14, "ms": 1225, "frames": 24, "moving": 11, "mid": 17, "p90": 138, "worst": 146, "shot": true}
+{"tag": "light2", "name": "sort by name", "problems": [], "at": 15, "ms": 1229, "frames": 17, "moving": 11, "mid": 18, "p90": 217, "worst": 217, "shot": true}
+{"tag": "light2", "name": "sort by date", "problems": [], "at": 16, "ms": 1055, "frames": 23, "moving": 7, "mid": 18, "p90": 133, "worst": 195, "shot": true}
+{"tag": "light2", "name": "purpose", "problems": [], "at": 18, "ms": 1156, "frames": 25, "moving": 8, "mid": 18, "p90": 126, "worst": 253, "shot": true}
+{"tag": "light2", "name": "one purpose", "problems": [], "at": 18, "ms": 599, "frames": 13, "moving": 4, "mid": 18, "p90": 31, "worst": 104, "shot": true}
+{"tag": "light2", "name": "its payment", "problems": [], "at": 19, "ms": 210, "frames": 4, "moving": 0, "mid": 18, "p90": 32, "worst": 32, "shot": true}
+{"tag": "light2", "name": "payment form", "problems": [], "at": 19, "ms": 6}
+{"tag": "light2", "name": "back to purpose", "problems": [], "at": 19, "ms": 127, "frames": 4, "moving": 0, "mid": 17, "p90": 18, "worst": 18, "shot": false}
+{"tag": "light2", "name": "food sheet", "problems": [], "at": 22, "ms": 1298, "frames": 7, "moving": 8, "mid": 162, "p90": 384, "worst": 384, "shot": true}
+{"tag": "light2", "name": "into a name", "problems": [], "at": 23, "ms": 1341, "frames": 6, "moving": 11, "mid": 147, "p90": 556, "worst": 556, "shot": false}
+{"tag": "light2", "name": "40 quick taps", "problems": [], "at": 25, "ms": 289, "frames": 8, "moving": 4, "mid": 17, "p90": 82, "worst": 82, "shot": false}
+{"tag": "light2", "name": "after 40 quick taps", "problems": [], "at": 32, "ms": 879, "frames": 12, "moving": 12, "mid": 18, "p90": 120, "worst": 206, "shot": true}
+{"tag": "light2", "name": "errors", "problems": [], "at": 32}
+{"tag": "pics", "name": "ready", "problems": [], "at": 7, "ua": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.2 Mobile/15E148 Safari/604.1", "spring": "cubic-be", "motion": true, "shot": true}
+{"tag": "pics", "name": "opening", "problems": [], "at": 25, "ms": 1765, "frames": 5, "moving": 29, "mid": 206, "p90": 1154, "worst": 1154, "shot": true}
+{"tag": "pics", "name": "sent", "problems": [], "at": 44, "ms": 1588, "frames": 7, "moving": 27, "mid": 304, "p90": 344, "worst": 344, "shot": true}
+{"tag": "pics", "name": "(picture took over 20 s)", "problems": []}
+{"tag": "pics", "name": "July", "problems": [], "at": 67, "ms": 1313, "frames": 10, "moving": 12, "mid": 33, "p90": 411, "worst": 411, "shot": false}
+{"tag": "pics", "name": "October", "problems": [], "at": 68, "ms": 1317, "frames": 9, "moving": 15, "mid": 153, "p90": 458, "worst": 458, "shot": true}
+{"tag": "pics", "name": "(picture took over 20 s)", "problems": []}
+{"tag": "pics", "name": "year", "problems": [], "at": 91, "ms": 1419, "frames": 17, "moving": 21, "mid": 42, "p90": 175, "worst": 281, "shot": false}
+{"tag": "pics", "name": "who got it", "problems": [], "at": 92, "ms": 1325, "frames": 25, "moving": 11, "mid": 17, "p90": 189, "worst": 249, "shot": true}
+{"tag": "pics", "name": "sort by name", "problems": [], "at": 112, "ms": 1182, "frames": 15, "moving": 11, "mid": 29, "p90": 191, "worst": 229, "shot": true}
+{"tag": "pics", "name": "sort by date", "problems": [], "at": 117, "ms": 1274, "frames": 7, "moving": 7, "mid": 190, "p90": 373, "worst": 373, "shot": true}
+{"tag": "pics", "name": "purpose", "problems": [], "at": 122, "ms": 1375, "frames": 18, "moving": 8, "mid": 28, "p90": 172, "worst": 364, "shot": true}
+{"tag": "pics", "name": "one purpose", "problems": [], "at": 126, "ms": 818, "frames": 5, "moving": 4, "mid": 11, "p90": 109, "worst": 109, "shot": true}
+{"tag": "pics", "name": "its payment", "problems": [], "at": 130, "ms": 231, "frames": 4, "moving": 0, "mid": 17, "p90": 34, "worst": 34, "shot": true}
+{"tag": "pics", "name": "payment form", "problems": [], "at": 133, "ms": 6}
+{"tag": "pics", "name": "back to purpose", "problems": [], "at": 134, "ms": 124, "frames": 4, "moving": 0, "mid": 18, "p90": 19, "worst": 19, "shot": false}
+{"tag": "pics", "name": "food sheet", "problems": [], "at": 137, "ms": 1487, "frames": 6, "moving": 8, "mid": 72, "p90": 531, "worst": 531, "shot": true}
+{"tag": "pics", "name": "into a name", "problems": [], "at": 143, "ms": 2283, "frames": 8, "moving": 11, "mid": 199, "p90": 1284, "worst": 1284, "shot": false}
+{"tag": "pics", "name": "40 quick taps", "problems": [], "at": 144, "ms": 473, "frames": 9, "moving": 4, "mid": 22, "p90": 284, "worst": 284, "shot": false}
+{"tag": "pics", "name": "after 40 quick taps", "problems": [], "at": 152, "ms": 1024, "frames": 23, "moving": 23, "mid": 21, "p90": 111, "worst": 170, "shot": true}
+{"tag": "pics", "name": "errors", "problems": [], "at": 155}

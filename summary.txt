@@ -1,0 +1,102 @@
+== still 19 screens, 0 with problems
+   ready | at 7 s | ms  | moving  | frame mid  p90  worst  Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.2 Mobile/15E148 Safari/604.1
+   opening | at 8 s | ms 264 | moving 0 | frame mid 18 p90 31 worst 31 
+   sent | at 10 s | ms 199 | moving 0 | frame mid 18 p90 33 worst 33 
+   July | at 10 s | ms 214 | moving 0 | frame mid 18 p90 18 worst 18 
+   October | at 11 s | ms 160 | moving 0 | frame mid 17 p90 18 worst 18 
+   year | at 11 s | ms 155 | moving 0 | frame mid 17 p90 17 worst 17 
+   who got it | at 11 s | ms 179 | moving 0 | frame mid 17 p90 33 worst 33 
+   sort by name | at 12 s | ms 200 | moving 0 | frame mid 17 p90 17 worst 17 
+   sort by date | at 12 s | ms 172 | moving 0 | frame mid 17 p90 17 worst 17 
+   purpose | at 13 s | ms 146 | moving 0 | frame mid 17 p90 19 worst 19 
+   one purpose | at 14 s | ms 794 | moving 4 | frame mid 17 p90 150 worst 253 
+   its payment | at 15 s | ms 348 | moving 0 | frame mid 18 p90 30 worst 30 
+   payment form | at 15 s | ms 6 | moving  | frame mid  p90  worst  
+   back to purpose | at 16 s | ms 110 | moving 0 | frame mid 17 p90 32 worst 32 
+   food sheet | at 18 s | ms 385 | moving 2 | frame mid 17 p90 35 worst 35 
+   into a name | at 18 s | ms 141 | moving 0 | frame mid 17 p90 33 worst 33 
+   40 quick taps | at 19 s | ms 43 | moving 0 | frame mid 16 p90 18 worst 18 
+   after 40 quick taps | at 24 s | ms 57 | moving 0 | frame mid 17 p90 18 worst 18 
+   errors | at 24 s | ms  | moving  | frame mid  p90  worst  
+== heavy 19 screens, 0 with problems
+   ready | at 4 s | ms  | moving  | frame mid  p90  worst  Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.2 Mobile/15E148 Safari/604.1
+   opening | at 5 s | ms 1466 | moving 51 | frame mid 67 p90 132 worst 285 
+   sent | at 7 s | ms 1196 | moving 48 | frame mid 73 p90 121 worst 128 
+   July | at 8 s | ms 1267 | moving 22 | frame mid 17 p90 37 worst 152 
+   October | at 9 s | ms 1115 | moving 16 | frame mid 17 p90 74 worst 140 
+   year | at 11 s | ms 1395 | moving 27 | frame mid 17 p90 76 worst 151 
+   who got it | at 12 s | ms 1190 | moving 32 | frame mid 17 p90 91 worst 123 
+   sort by name | at 14 s | ms 1291 | moving 33 | frame mid 17 p90 101 worst 120 
+   sort by date | at 15 s | ms 1169 | moving 21 | frame mid 18 p90 80 worst 103 
+   purpose | at 16 s | ms 1169 | moving 22 | frame mid 17 p90 76 worst 95 
+   one purpose | at 17 s | ms 510 | moving 4 | frame mid 16 p90 28 worst 54 
+   its payment | at 17 s | ms 175 | moving 0 | frame mid 31 p90 46 worst 46 
+   payment form | at 18 s | ms 6 | moving  | frame mid  p90  worst  
+   back to purpose | at 18 s | ms 162 | moving 0 | frame mid 16 p90 18 worst 18 
+   food sheet | at 21 s | ms 1221 | moving 8 | frame mid 17 p90 34 worst 281 
+   into a name | at 23 s | ms 1659 | moving 11 | frame mid 134 p90 565 worst 565 
+   40 quick taps | at 23 s | ms 167 | moving 4 | frame mid 16 p90 63 worst 63 
+   after 40 quick taps | at 30 s | ms 1323 | moving 16 | frame mid 223 p90 398 worst 398 
+   errors | at 30 s | ms  | moving  | frame mid  p90  worst  
+== light 19 screens, 0 with problems
+   ready | at 4 s | ms  | moving  | frame mid  p90  worst  Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.2 Mobile/15E148 Safari/604.1
+   opening | at 5 s | ms 1465 | moving 30 | frame mid 106 p90 191 worst 317 
+   sent | at 7 s | ms 1325 | moving 27 | frame mid 151 p90 271 worst 271 
+   July | at 8 s | ms 1318 | moving 22 | frame mid 17 p90 135 worst 208 
+   October | at 10 s | ms 1249 | moving 15 | frame mid 39 p90 196 worst 208 
+   year | at 11 s | ms 1394 | moving 26 | frame mid 17 p90 156 worst 222 
+   who got it | at 13 s | ms 1131 | moving 11 | frame mid 17 p90 150 worst 159 
+   sort by name | at 14 s | ms 1194 | moving 12 | frame mid 17 p90 149 worst 204 
+   sort by date | at 15 s | ms 1109 | moving 7 | frame mid 18 p90 133 worst 187 
+   purpose | at 16 s | ms 1073 | moving 8 | frame mid 17 p90 129 worst 158 
+   one purpose | at 17 s | ms 578 | moving 4 | frame mid 17 p90 120 worst 120 
+   its payment | at 17 s | ms 144 | moving 0 | frame mid 14 p90 33 worst 33 
+   payment form | at 17 s | ms 6 | moving  | frame mid  p90  worst  
+   back to purpose | at 18 s | ms 137 | moving 0 | frame mid 17 p90 17 worst 17 
+   food sheet | at 21 s | ms 1217 | moving 8 | frame mid 17 p90 28 worst 230 
+   into a name | at 22 s | ms 1189 | moving 11 | frame mid 192 p90 231 worst 231 
+   40 quick taps | at 23 s | ms 182 | moving 4 | frame mid 16 p90 66 worst 66 
+   after 40 quick taps | at 30 s | ms 1021 | moving 11 | frame mid 31 p90 223 worst 223 
+   errors | at 30 s | ms  | moving  | frame mid  p90  worst  
+== light2 19 screens, 0 with problems
+   ready | at 3 s | ms  | moving  | frame mid  p90  worst  Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.2 Mobile/15E148 Safari/604.1
+   opening | at 6 s | ms 1602 | moving 20 | frame mid 33 p90 188 worst 318 
+   sent | at 8 s | ms 1350 | moving 27 | frame mid 106 p90 273 worst 273 
+   July | at 9 s | ms 1310 | moving 22 | frame mid 34 p90 191 worst 229 
+   October | at 11 s | ms 1535 | moving 15 | frame mid 127 p90 554 worst 554 
+   year | at 12 s | ms 1400 | moving 26 | frame mid 18 p90 98 worst 238 
+   who got it | at 14 s | ms 1225 | moving 11 | frame mid 17 p90 138 worst 146 
+   sort by name | at 15 s | ms 1229 | moving 11 | frame mid 18 p90 217 worst 217 
+   sort by date | at 16 s | ms 1055 | moving 7 | frame mid 18 p90 133 worst 195 
+   purpose | at 18 s | ms 1156 | moving 8 | frame mid 18 p90 126 worst 253 
+   one purpose | at 18 s | ms 599 | moving 4 | frame mid 18 p90 31 worst 104 
+   its payment | at 19 s | ms 210 | moving 0 | frame mid 18 p90 32 worst 32 
+   payment form | at 19 s | ms 6 | moving  | frame mid  p90  worst  
+   back to purpose | at 19 s | ms 127 | moving 0 | frame mid 17 p90 18 worst 18 
+   food sheet | at 22 s | ms 1298 | moving 8 | frame mid 162 p90 384 worst 384 
+   into a name | at 23 s | ms 1341 | moving 11 | frame mid 147 p90 556 worst 556 
+   40 quick taps | at 25 s | ms 289 | moving 4 | frame mid 17 p90 82 worst 82 
+   after 40 quick taps | at 32 s | ms 879 | moving 12 | frame mid 18 p90 120 worst 206 
+   errors | at 32 s | ms  | moving  | frame mid  p90  worst  
+== pics 21 screens, 0 with problems
+   ready | at 7 s | ms  | moving  | frame mid  p90  worst  Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.2 Mobile/15E148 Safari/604.1
+   opening | at 25 s | ms 1765 | moving 29 | frame mid 206 p90 1154 worst 1154 
+   sent | at 44 s | ms 1588 | moving 27 | frame mid 304 p90 344 worst 344 
+   (picture took over 20 s) | at None s | ms  | moving  | frame mid  p90  worst  
+   July | at 67 s | ms 1313 | moving 12 | frame mid 33 p90 411 worst 411 
+   October | at 68 s | ms 1317 | moving 15 | frame mid 153 p90 458 worst 458 
+   (picture took over 20 s) | at None s | ms  | moving  | frame mid  p90  worst  
+   year | at 91 s | ms 1419 | moving 21 | frame mid 42 p90 175 worst 281 
+   who got it | at 92 s | ms 1325 | moving 11 | frame mid 17 p90 189 worst 249 
+   sort by name | at 112 s | ms 1182 | moving 11 | frame mid 29 p90 191 worst 229 
+   sort by date | at 117 s | ms 1274 | moving 7 | frame mid 190 p90 373 worst 373 
+   purpose | at 122 s | ms 1375 | moving 8 | frame mid 28 p90 172 worst 364 
+   one purpose | at 126 s | ms 818 | moving 4 | frame mid 11 p90 109 worst 109 
+   its payment | at 130 s | ms 231 | moving 0 | frame mid 17 p90 34 worst 34 
+   payment form | at 133 s | ms 6 | moving  | frame mid  p90  worst  
+   back to purpose | at 134 s | ms 124 | moving 0 | frame mid 18 p90 19 worst 19 
+   food sheet | at 137 s | ms 1487 | moving 8 | frame mid 72 p90 531 worst 531 
+   into a name | at 143 s | ms 2283 | moving 11 | frame mid 199 p90 1284 worst 1284 
+   40 quick taps | at 144 s | ms 473 | moving 4 | frame mid 22 p90 284 worst 284 
+   after 40 quick taps | at 152 s | ms 1024 | moving 23 | frame mid 21 p90 111 worst 170 
+   errors | at 155 s | ms  | moving  | frame mid  p90  worst  
