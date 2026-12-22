@@ -9,7 +9,7 @@ class H(http.server.SimpleHTTPRequestHandler):
         if s.path.startswith('/done'): open('out/done-'+s.path.split('tag=')[1],'w').write('1')
         else:
             n+=1; open('out/results.jsonl','a').write(json.dumps(o)+'\n')
-            if o.get('shot') or o['problems']:
+            if o['tag']=='pics' and (o.get('shot') or o['problems']):
                 f='out/%s-%03d-%s.png'%(o['tag'],n,re.sub(r'\W+','_',o['name']))
                 try: subprocess.run(['xcrun','simctl','io',UDID,'screenshot',f],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,timeout=20)
                 except subprocess.TimeoutExpired: open('out/results.jsonl','a').write(json.dumps({'tag':o['tag'],'name':'(picture took over 20 s)','problems':[]})+'\n')

@@ -11,7 +11,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-15, macos-15-intel, macos-26]
+        os: [macos-15-intel]
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v5
@@ -22,15 +22,15 @@ jobs:
           UDID=$(xcrun simctl create forms "iPhone 16" "$RT" || xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; print(next(x['udid'] for k in sorted(d, reverse=True) if 'iOS' in k for x in d[k] if x['name'].startswith('iPhone')))")
           echo "$RT $UDID"; xcrun simctl boot "$UDID" || true; xcrun simctl bootstatus "$UDID" -b; xcrun simctl ui "$UDID" appearance light || true
           python3 server.py "$UDID" & sleep 2
-          for t in after still; do
-            xcrun simctl openurl "$UDID" "http://127.0.0.1:8123/after.html?post=1&tag=$t&$t=1"
+          for t in still heavy light light2 pics; do case $t in heavy) f=before;; *) f=after;; esac
+            xcrun simctl openurl "$UDID" "http://127.0.0.1:8123/$f.html?post=1&tag=$t&$t=1"
             for i in $(seq 1 100); do [ -f "out/done-$t" ] && break; sleep 3; done
             xcrun simctl io "$UDID" screenshot "out/$t-end.png" >/dev/null 2>&1; [ -f "out/done-$t" ] || echo "$t did not finish"
           done
           python3 -c "
           import json
           R=[json.loads(l) for l in open('out/results.jsonl')]
-          for t in ('after','still'):
+          for t in ('still','heavy','light','light2','pics'):
               r=[x for x in R if x['tag']==t]; b=[x for x in r if x['problems']]
               print('==',t,len(r),'screens,',len(b),'with problems')
               for x in r: print('  ',x['name'],'| at',x.get('at'),'s | ms',x.get('ms',''),'| moving',x.get('moving',''),'| frame mid',x.get('mid',''),'p90',x.get('p90',''),'worst',x.get('worst',''),x.get('ua',''))

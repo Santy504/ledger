@@ -773,12 +773,12 @@ tr[aria-current="true"] td{background:color-mix(in srgb,var(--accent) 12%,transp
 .ir-c{padding-top:26px}
 .ir-b span{position:relative;transition:transform .16s ease-out}
 .ir-b button:active span{transform:scaleY(.97)}
-.ir-b i,.ir-s i{transform-origin:50% 100%}
+.ir-b i,.ir-s{transform-origin:50% 100%}
 .ir-p{position:absolute;left:50%;translate:-50% 0;padding:2px 7px;border-radius:8px;background:var(--ink);color:var(--surface);font-size:12px;font-weight:700;line-height:18px;white-space:nowrap;font-variant-numeric:tabular-nums lining-nums;pointer-events:none;z-index:2;transform-origin:50% 100%}
 .ir .seg button,.ir-tabs button{transition:color .15s}
 .im-h{position:relative}
 .im-r{color:transparent!important}
-.im-o{position:absolute;display:flex;white-space:pre;pointer-events:none;overflow:hidden;-webkit-mask-image:linear-gradient(transparent,#000 18%,#000 82%,transparent);mask-image:linear-gradient(transparent,#000 18%,#000 82%,transparent)}
+.im-o{position:absolute;display:flex;white-space:pre;pointer-events:none;overflow:hidden}
 .im-o bdi{display:block;flex:none}
 .im-u{position:relative;z-index:1;background:var(--surface)}
 .im-s{position:relative}
@@ -3552,9 +3552,8 @@ function instAI(line){const A=instRows(),O=sentRows(),L=[],z=[...A,...O].reduce(
    laid on top. Everything starts from where it is on screen, so a quick second tap never jumps. Off when the phone asks for less motion. */
 const IM={seen:new Map(),io:null,dir:0,at:''};
 const imOff=()=>!Element.prototype.animate||!window.IntersectionObserver||matchMedia('(prefers-reduced-motion: reduce)').matches;
-const [SPRING,GLIDE]=(()=>{const ok=window.CSS&&CSS.supports&&CSS.supports('animation-timing-function','linear(0, 1)');
-  const f=z=>{const w=6.5/z,d=w*Math.sqrt(1-z*z),P=[];for(let i=0;i<30;i++){const t=i/30;P.push((1-Math.exp(-z*w*t)*(Math.cos(d*t)+z*w/d*Math.sin(d*t))).toFixed(4))}return `linear(${P.join(',')},1)`};
-  return ok?[f(.66),f(.92)]:['cubic-bezier(.3,1.4,.5,1)','cubic-bezier(.2,.8,.2,1)']})();
+/* plain curves, not linear(): Safari can only hand these to the graphics chip. SPRING goes a little past its end and comes back. */
+const SPRING='cubic-bezier(.3,1.4,.5,1)',GLIDE='cubic-bezier(.2,.8,.2,1)';
 const im=(el,kf,duration,delay=0,easing=GLIDE)=>el.animate(kf,{duration,delay,easing,fill:'backwards'});
 /* a figure rolls like a meter: each digit turns to its new value, the last digits a moment later */
 function imRoll(el,from,delay=0){
@@ -3582,10 +3581,10 @@ function imPill(box,was){const b=box&&box.querySelector('[aria-pressed="true"]')
 const imPillAt=box=>{const b=box&&(box.querySelector('.im-p')||box.querySelector('[aria-pressed="true"]'));if(!b)return null;const R=box.getBoundingClientRect(),r=b.getBoundingClientRect();return {x:r.left-R.left,w:r.width}};
 /* first look: each part waits at its first frame and plays when it comes on screen */
 const imHead=p=>[...p.querySelectorAll('.ir-v')].flatMap((e,i)=>imRoll(e,'',i*90));
-const imChart=p=>[...p.querySelectorAll('.mc-g')].map((g,i)=>im(g,[{clipPath:'inset(-12px 100% -12px -60px)'},{clipPath:'inset(-12px 0 -12px -60px)'}],700,i*60)).concat([...p.querySelectorAll('.ir-b i')].map((b,i)=>im(b,[{transform:'scaleY(0)'},{transform:'none'}],900,90+i*48,SPRING)));
+const imChart=p=>[...p.querySelectorAll('.mc-g')].map((g,i)=>im(g,[{opacity:0},{opacity:1}],420,i*60)).concat([...p.querySelectorAll('.ir-b i')].map((b,i)=>im(b,[{transform:'scaleY(0)'},{transform:'none'}],900,90+i*48,SPRING)));
 const imRow=(r,dir)=>{const A=[im(r,[{opacity:0,transform:dir?`translateX(${dir*36}px)`:'translateY(18px)'},{opacity:1,transform:'none'}],560)],av=r.querySelector('.av');
   if(av)A.push(im(av,[{transform:'scale(.5)'},{transform:'none'}],620,60,SPRING));
-  r.querySelectorAll('.ir-s i').forEach((s,j)=>A.push(im(s,[{transform:'scaleY(0)'},{transform:'none'}],640,140+j*26,SPRING)));return A};
+  const s=r.querySelector('.ir-s');if(s)A.push(im(s,[{transform:'scaleY(0)'},{transform:'none'}],640,180,SPRING));return A};
 function imMount(){
   const p=$('#irP');if(IM.io)IM.io.disconnect();if(!p||imOff())return;
   const side=p.classList.contains('out')?'out':'in',who=UI.irW||'',now=performance.now(),wait=new Map(),dir=IM.dir;
