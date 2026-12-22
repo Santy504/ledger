@@ -612,7 +612,7 @@ main{padding-bottom:96px}
 <header class="top">
   <div class="wrap brand-row">
     <div class="brand"><span class="mark" aria-hidden="true"></span><div><h1 id="bizName">Catering Ledger</h1><p id="sync">Opening your books…</p></div></div>
-    <div class="actions"><button id="zchip" class="zchip pill plain" data-act="zOpen" hidden>Zoho</button><label class="month" for="month">Month <input type="month" id="month"></label></div>
+    <div class="actions"><button id="zchip" class="zchip pill plain" data-act="zOpen" hidden>Zoho</button><label class="month" for="month"><span class="mi" aria-hidden="true"><svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 2.8V6.5M16 2.8V6.5"/></svg></span><span class="ml">Month</span><span class="mv" id="monthV" aria-hidden="true"></span><input type="month" id="month"></label></div>
   </div>
   </header>
 <nav class="tabs" id="tabs" aria-label="Sections"></nav>
@@ -630,6 +630,193 @@ main{padding-bottom:96px}
 <div id="toast" class="toast" hidden></div>
 
 <link rel="stylesheet" href="nav-kit.css">
+<style>
+/* ---- UI pass 2 (UI/UX Pro Max: invoice & billing profile) ----
+   One clear money card on Overview, one-tap jobs, softer cards, and tables that keep their amounts on a phone. */
+:root{--money-in:#22A06B;--money-out:#A61B1B;--hero:#101C3A;--hero-2:#1C3266;--hero-ink:#F4F7FF;--hero-muted:#B4C1DC;--gold:#F2B93B;--gold-ink:#14192B;--shade:0 1px 2px rgb(15 23 42 / .05)}
+:root[data-look="kanakku"]{--hero:var(--cover);--hero-2:#2A3F86;--shade:none}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--money-in:#2FAE73;--money-out:#C43D38;--hero:#17233F;--hero-2:#223764;--shade:none;--avm:45%}}
+:root[data-theme="dark"]{--money-in:#2FAE73;--money-out:#C43D38;--hero:#17233F;--hero-2:#223764;--shade:none;--avm:45%}
+:root:not([data-look="kanakku"]){--bg:#F5F6F7;--line:#E1E5EA;--sunk:#EEF0F3;--r:14px;--fab:var(--gold);--fab-ink:var(--gold-ink)}
+@media (prefers-color-scheme:dark){:root:not([data-look="kanakku"]):not([data-theme="light"]){--bg:#0B1220;--line:#263247;--sunk:#1A2335;--fab:var(--gold);--fab-ink:var(--gold-ink)}}
+:root:not([data-look="kanakku"])[data-theme="dark"]{--bg:#0B1220;--line:#263247;--sunk:#1A2335;--fab:var(--gold);--fab-ink:var(--gold-ink)}
+
+main{grid-template-columns:minmax(0,1fr)}            /* a wide menu or list can no longer push the page past the screen */
+:where(:root:not([data-look="kanakku"])) :is(.panel,.tile,.qa){box-shadow:var(--shade)}
+:where(:root:not([data-look="kanakku"])) :is(.btn,.icon-btn,.ai-ib){border-radius:10px}
+:where(:root:not([data-look="kanakku"])) :is(.field input,.field select,.field textarea,.lines input,.lines select,.daypick input,.daypick select,.filters select,.filters input){border-radius:10px}
+:where(:root:not([data-look="kanakku"])) .navi{border-radius:10px}
+:where(:root:not([data-look="kanakku"])) .btn.primary{box-shadow:0 1px 2px rgb(15 23 42 / .18)}
+:where(:root:not([data-look="kanakku"])) .banner{border:1px solid color-mix(in srgb,var(--warn) 35%,transparent)}
+.btn:active:not(:disabled),.qa:active,.hero button:active{transform:scale(.98)}
+.btn,.qa,.hero button{transition:transform .12s ease-out,background-color .15s,border-color .15s,filter .15s}
+
+/* words in plain case; figures do the shouting */
+:where(:root:not([data-look="kanakku"])) .tile .lbl{text-transform:none;letter-spacing:0;font-size:13px;font-weight:500}
+:where(:root:not([data-look="kanakku"])) .tile .val{font-weight:700;font-size:clamp(18px,4.9vw,23px);margin-top:4px}
+:where(:root:not([data-look="kanakku"])) th{text-transform:none;letter-spacing:0;font-size:12.5px;font-weight:600}
+:where(:root:not([data-look="kanakku"])) .lhead{text-transform:none;letter-spacing:0;font-size:12.5px}
+:where(:root:not([data-look="kanakku"])) .ai-ph{text-transform:none;letter-spacing:0;font-size:12.5px}
+:where(:root:not([data-look="kanakku"])) .pill{border-radius:99px;padding:2px 9px}
+:where(:root:not([data-look="kanakku"])) .panel>h3{font-size:16px;font-weight:700;padding:14px 16px}
+.tile{display:flex;flex-direction:column;justify-content:flex-start}
+
+/* header: saved-state dot, month chip */
+#sync::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--good);margin-right:6px;vertical-align:1px}
+:root[data-look="kanakku"] #sync::before{background:#7BD9A4}
+body.sync-warn #sync::before,:root[data-look="kanakku"] body.sync-warn #sync::before{background:#E0A526}
+.month .mv,.month .mi{display:none}
+
+/* Overview: the money card */
+.hero{position:relative;overflow:hidden;border-radius:20px;background:linear-gradient(140deg,var(--hero) 35%,var(--hero-2));color:var(--hero-ink);padding:20px;display:grid;gap:16px;box-shadow:0 10px 26px rgb(16 28 58 / .20)}
+:root[data-look="kanakku"] .hero{border-radius:10px;box-shadow:none}
+.hero::after{content:"";position:absolute;right:-14px;top:-42px;width:128px;height:94px;border:12px solid var(--gold);border-top:0;border-radius:0 0 64px 64px;opacity:.2;pointer-events:none}
+.hero button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;text-align:left;cursor:pointer;min-width:0;position:relative;z-index:1}
+.hero :focus-visible{outline-color:var(--gold)}
+.hero-m{display:grid;gap:2px;justify-items:start}
+.hero-l{font-size:14px;color:var(--hero-muted);font-weight:500}
+.hero-v{font-size:clamp(32px,9.4vw,44px);line-height:1.1;font-weight:700;letter-spacing:-.03em;font-variant-numeric:tabular-nums lining-nums}
+.hero-s{font-size:13px;color:var(--hero-muted);margin-top:4px}
+.hero-f{display:grid;gap:8px;position:relative;z-index:1}
+.hero-c{margin:0;font-size:12.5px;color:var(--hero-muted)}
+.hero-k{display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between}
+.hero-k button{padding:4px 0 4px 11px;min-height:48px;border-left:1px solid rgb(255 255 255 / .18)}
+.hero-k button:first-child{padding-left:0;border-left:0}
+.hero-k button:hover b{text-decoration:underline;text-underline-offset:3px}.hero-n:hover{background:rgb(255 255 255 / .14)}
+.hero-k span{display:flex;align-items:center;gap:5px;font-size:12.5px;color:var(--hero-muted)}
+.hero-k b{display:block;font-size:clamp(13.5px,3.75vw,17px);font-weight:600;letter-spacing:-.02em;margin-top:2px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.hero-k svg{width:13px;height:13px;flex:none}
+.hero-k .up svg{color:#6EE7A8}.hero-k .dn svg{color:#FCA5A5}.hero-k .eq svg{color:var(--gold)}
+.hero .hero-n{display:flex;align-items:center;gap:10px;background:rgb(255 255 255 / .08);border-radius:12px;padding:10px 12px;min-height:44px;font-size:13.5px}
+.hero-n span{flex:1;min-width:0}.hero-n b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.hero-n svg{width:16px;height:16px;color:var(--gold);flex:none}
+@media (max-width:360px){.hero-k{grid-template-columns:1fr;gap:2px}.hero-k button,.hero-k button:first-child{display:flex;justify-content:space-between;align-items:center;min-height:44px;padding:0;border-left:0}.hero-k b{font-size:15.5px;margin:0}}
+@media (min-width:860px){.hero{grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);align-items:center;padding:26px 28px;column-gap:40px}.hero-n{grid-column:1/-1}.hero-k{grid-template-columns:repeat(3,minmax(0,1fr))}.hero-k button{padding-left:18px}.hero-k b{font-size:19px}}
+
+/* Overview: one-tap jobs */
+.quick{grid-template-columns:repeat(8,minmax(0,1fr));gap:10px}
+.qa,.qa.voice{grid-column:auto;grid-row:auto;flex-direction:column;align-items:center;justify-content:flex-start;text-align:center;gap:8px;padding:14px 6px 12px;min-height:96px;font-size:13.5px;font-weight:600;line-height:1.25;background:var(--surface);border-color:var(--line);color:var(--ink)}
+.qa small,.qa.voice small{display:none}
+.qa .qi,.qa.voice .qi{width:44px;height:44px;border-radius:14px;background:color-mix(in srgb,var(--accent) 10%,var(--surface));color:var(--accent)}
+.qa .qi svg,.qa.voice .qi svg{width:22px;height:22px}
+.qa.key .qi,.qa.voice .qi{background:var(--hero);color:var(--gold)}
+.qa:hover{filter:none}
+@media (max-width:1180px){.quick{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media (max-width:560px){.quick{gap:4px}
+  .qa,.qa.voice{padding:8px 2px;min-height:88px;font-size:12.5px;background:none;border-color:transparent;box-shadow:none!important}
+  .qa .qi,.qa.voice .qi{width:52px;height:52px;border-radius:17px}
+  .qa .qi{background:var(--surface);box-shadow:inset 0 0 0 1px var(--line),var(--shade)}
+  .qa.key .qi,.qa.voice .qi{box-shadow:none}}
+
+/* people and suppliers get initials, in the same colour every time */
+.av{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font-size:13px;font-weight:700;letter-spacing:.01em;flex:none;background:color-mix(in srgb,var(--av) 14%,var(--surface));color:color-mix(in srgb,var(--av) var(--avm,78%),var(--ink))}
+.a0{--av:#2563EB}.a1{--av:#0F8A6B}.a2{--av:#B45309}.a3{--av:#0E7490}.a4{--av:#BE3A4C}.a5{--av:#64748B}
+.row.has-av{grid-template-columns:38px minmax(0,1fr) auto}
+.bar{height:6px;border-radius:3px;background:var(--sunk);margin-top:7px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:0 3px 3px 0;background:var(--accent)}
+.more{display:flex;align-items:center;justify-content:center;gap:4px;width:100%;min-height:46px;border:0;border-top:1px solid var(--line);background:none;color:var(--accent);font:inherit;font-weight:600;font-size:14.5px;cursor:pointer}
+.more:hover{background:var(--sunk)}.more svg{width:16px;height:16px}
+.grid2{align-items:start;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}
+.panel>h3 .tot{font-size:16px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}
+
+/* money in and out by month */
+.mc{padding:4px 16px 14px}
+.mc-r{display:flex;flex-wrap:wrap;gap:2px 16px;align-items:baseline;font-size:13.5px;color:var(--muted);padding:10px 0 12px;min-height:44px}
+.mc-r>b{color:var(--ink);font-size:14.5px;flex-basis:100%}
+.mc-r>span b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+.mc-r>span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.mc-r .i::before,.mc-b .i{background:var(--money-in)}.mc-r .o::before,.mc-b .o{background:var(--money-out)}
+.mc-r .n::before{display:none}
+.mc-p{position:relative;padding-left:38px}
+.mc-g{position:absolute;left:38px;right:0;height:1px;background:var(--line)}
+.mc-g em{position:absolute;right:calc(100% + 8px);top:-9px;font-style:normal;font-size:12px;line-height:18px;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+.mc-b{position:relative;display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}
+.mc-b button{border:0;background:none;padding:0;margin:0;font:inherit;font-size:12px;color:var(--muted);cursor:pointer;border-radius:8px}
+.mc-b button span{display:flex;align-items:flex-end;justify-content:center;gap:2px;height:150px}
+.mc-b i{width:min(22px,34%);border-radius:4px 4px 0 0;opacity:.45;transition:opacity .15s}
+.mc-b button[aria-pressed="true"] i,.mc-b button:hover i{opacity:1}
+.mc-b em{display:block;font-style:normal;line-height:28px}
+.mc-b button[aria-pressed="true"] em{color:var(--ink);font-weight:700}
+@media (min-width:860px){.mc-b button span{height:190px}}
+
+/* tables: on a phone every row keeps its name and its amount; the other columns go under the name */
+.tm,.tk{display:none}
+@media (max-width:700px){
+  .tf :is(th,td){padding:11px 8px}.tf :is(th,td):first-child{padding-left:16px;white-space:normal}.tf :is(th,td):last-child{padding-right:16px}
+  .tc,.tc tbody,.tc tfoot{display:block}
+  .tc thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .tc tr{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:12px 16px;border-bottom:1px solid var(--line)}
+  .tc tbody tr:last-child{border-bottom:0}
+  .tc td{display:none;border:0!important;padding:0!important;background:none!important}
+  .tc td.tt{display:block;flex:1;min-width:0;white-space:normal;font-weight:600;overflow-wrap:anywhere;text-align:left}
+  .tc .tt .muted{font-weight:400}
+  .tc td.k{display:block;flex:none;text-align:right;font-weight:600;font-size:15px}
+  .tc tr.click:active{background:var(--sunk)}
+  .tc .tk{display:block;font-size:12px;font-weight:400;color:var(--muted);line-height:1.3}
+  .tc .tm{display:flex;flex-wrap:wrap;align-items:center;gap:1px 12px;font-size:13px;font-weight:400;color:var(--muted);margin-top:3px;line-height:1.5}
+  .tc .tm b{font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums}
+  .tc .tm .btn{margin-top:6px}
+  .tc tfoot tr{border-top:1px solid var(--ink);border-bottom:3px double var(--ink)}
+}
+
+/* day grid: today is a soft column, not a stack of boxes */
+.og .today{outline:0;background:color-mix(in srgb,var(--gold) 16%,transparent)}
+.og .has.today,.og td .has{outline:0}
+@media (max-width:700px){.att.og .name{min-width:112px;max-width:112px;white-space:normal;font-size:12.5px;line-height:1.3;padding:6px 8px}.att.og button{height:44px}}
+
+/* phones: one tidy line on top, choices that slide sideways instead of piling up */
+@media (max-width:1023.98px){
+  .top .brand-row{flex-wrap:nowrap;padding-block:10px}
+  .top .brand{flex:1}.top .brand>div{min-width:0}
+  .top .brand :is(h1,p){white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .top .mark{width:36px;height:36px;border-radius:11px}
+  .top .mark::after{inset:10px 8px 11px}
+  .month{position:relative;min-height:44px;background:var(--sunk);border-radius:12px;padding:0 10px 0 12px;gap:7px;color:var(--ink);cursor:pointer;white-space:nowrap}
+  :root[data-look="kanakku"] .month{background:rgb(255 255 255 / .1);color:var(--cover-ink)}
+  .month .ml{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .month .mv{display:block;font-size:15px;font-weight:600}
+  .month .mi{display:grid}.month .mi svg{width:18px;height:18px;color:var(--muted)}
+  :root[data-look="kanakku"] .month .mi svg{color:inherit}
+  .top .month input[type=month]{position:absolute;inset:-2px 0;width:100%;height:calc(100% + 4px);min-height:0;opacity:0;padding:0;border:0;cursor:pointer}
+  .month:focus-within{outline:2px solid var(--accent);outline-offset:2px}
+  body.top-compact .top .month{min-height:40px;gap:6px}
+  body.top-compact .top .brand-row{padding-block:5px}
+  body.top-compact .top .month input{min-height:0;padding:0}
+  .bnav{background:color-mix(in srgb,var(--cover) 95%,transparent)}
+  .bn-ind{box-shadow:none;background:rgb(255 255 255 / .13)}
+  .bn[aria-current="page"] .ni{color:var(--gold)}
+  .navi[aria-current="page"]{box-shadow:none}
+  body.nav-open .nk-fab{opacity:0;pointer-events:none}
+}
+@media (max-width:700px){
+  .top .brand h1{font-size:clamp(15px,4.2vw,17.5px)}
+  /* Zoho only takes room up here when it needs you; it is always under Setup */
+  .top .brand-row:has(.zchip:is(.warn,.bad):not([hidden])){flex-wrap:wrap}
+  .top .brand-row .actions{display:contents}
+  .top .zchip{order:3}.top .zchip:is(.plain,.good){display:none}
+  :where(:root:not([data-look="kanakku"])) .vhead{border-bottom:0;padding-bottom:0}
+  :where(:root:not([data-look="kanakku"])) .vhead h2{font-size:27px;font-weight:700;letter-spacing:-.025em}
+  .vhead .actions:has(.btn:nth-child(2)){width:100%}.vhead .actions:has(.btn:nth-child(2)) .btn{flex:1 1 auto}
+  .vhead .actions .btn:disabled{display:none}
+  main{gap:14px}
+  .seg{display:flex;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;max-width:100%;min-width:0;border-radius:12px}
+  .seg::-webkit-scrollbar{display:none}
+  .seg button{flex:1 0 auto;white-space:nowrap;border-radius:9px}
+  .filters>.seg{flex:1 1 100%}
+  .filters>select{flex:1 1 40%;min-width:0;width:0}
+  .filters>input{flex:1 1 100%!important}
+  .tiles>.tile:last-child:nth-child(odd){grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:12px}
+  .tiles>.tile:last-child:nth-child(odd) .val{grid-column:2;grid-row:1/span 2;margin:0}
+  .empty{padding:18px 16px}
+  .ask-log{height:auto;min-height:200px;max-height:max(220px,calc(100dvh - 480px))}
+  .ask-hello~.ai-chips .btn:nth-child(n+4){display:none}
+  .row[data-act="bkPayee"] .s{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+  .seg.sc{padding-right:26px;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 30px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 30px),transparent)}
+  .ask-log .btn{border-radius:14px}
+  .daypick .field{flex:1 1 40%;min-width:0}.daypick>.btn{flex:1 1 100%}
+}
+@media (prefers-reduced-motion:reduce){.btn:active:not(:disabled),.qa:active,.hero button:active{transform:none}.mc-b i{transition:none}}
+</style>
 <script src="config.js"></script>
 <script src="supabase.js"></script>
 <script src="runtime.js"></script><script src="nav-kit.js"></script>
@@ -773,7 +960,7 @@ function go(v){if(!TABS.some(t=>t[0]===v))return;
   if(was!==v){try{if(location.hash.slice(1)!==v){
     // leaving from the More sheet: reuse its Back entry, so one Back press = one step
     if(history.state&&history.state.nk)history.replaceState(null,'','#'+v);else history.pushState(null,'','#'+v)}}catch(_){}}
-  render();NavKit.enter(v);                            // was: window.scrollTo(0,0)
+  render();if(was!==v)viewIn();NavKit.enter(v);        // was: window.scrollTo(0,0)
   const h=$('#main .vhead h2');if(h){h.tabIndex=-1;h.focus({preventScroll:true})}}
 window.addEventListener('popstate',()=>{const v=location.hash.slice(1)||'dash';
   if(v!==view&&TABS.some(t=>t[0]===v)){NavKit.leave(view);view=v;document.body.classList.remove('nav-open');render();NavKit.enter(v)}});
@@ -783,13 +970,14 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.class
 {const h0=location.hash.slice(1);if(TABS.some(t=>t[0]===h0))view=h0}
 function render(){
   renderTabs();
-  const p=profile(); $('#bizName').textContent=p.name||'Catering Ledger';
+  const p=profile(); $('#bizName').textContent=p.name||'Catering Ledger';$('#monthV').textContent=mName(month,'short');
   const hasEx=COLS.some(c=>S[c].some(x=>x.example));
   const b=$('#banner'); b.hidden=!hasEx;
   if(hasEx) b.innerHTML=`<span>These books hold <b>example entries</b> so you can see how each part works. Remove them before you start your real accounts.</span><button class="btn sm" data-act="clearEx">Remove examples</button>`;
   document.body.classList.toggle('on-ask',view==='ask');
-  const V={dash:()=>bankStrip()+vDash(),ask:vAsk,bank:vBank,payees:vPayees,reports:vReports,files:vFiles,gst:vGST,dues:vDues,orders:vOrders,stock:vStock,bills:vBills,txns:vTxns,staff:vStaff,masters:vMasters}[view];
+  const V={dash:vDash,ask:vAsk,bank:vBank,payees:vPayees,reports:vReports,files:vFiles,gst:vGST,dues:vDues,orders:vOrders,stock:vStock,bills:vBills,txns:vTxns,staff:vStaff,masters:vMasters}[view];
   $('#main').innerHTML=db?V():`<div class="panel"><div class="empty"><b>Opening your books…</b>Sign in to see them.</div></div>`;
+  polish($('#main'));
   if(db&&view==='masters'&&UI.master==='profile')mountMaster($('#main'));
   if(db&&view==='files')mountFiles();
   if(db&&view==='gst')mountGST();
@@ -811,13 +999,52 @@ const tile=(l,v,sub='',cls='',go='')=>go?`<button class="tile ${cls}" data-act="
 const csvBtn=k=>dl?`<button class="btn" data-act="csv" data-k="${k}">Export CSV</button>`:'';
 const seg=(act,cur,opts)=>`<div class="seg">${opts.map(([v,l])=>`<button data-act="${act}" data-v="${v}" aria-pressed="${cur===v}">${l}</button>`).join('')}</div>`;
 
+/* ---------- look and layout helpers ---------- */
+/* Two-letter badge for a person or firm; the colour comes from the name, so it never changes */
+const avatar=n=>{const w=String(n||'?').replace(/\(.*?\)/g,'').replace(/^(mr|mrs|ms|m\/s|sri|shri)\.?\s+/i,'').split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+  const t=((w[0]||'?')[0]+(w.length>1?w[1][0]:(w[0]||'')[1]||'')).toUpperCase();let h=0;for(const c of String(n))h=(h*31+c.charCodeAt(0))>>>0;
+  return `<span class="av a${h%6}" aria-hidden="true">${esc(t)}</span>`};
+const CHEV='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>';
+/* Phones: wide tables keep the name and the amount on screen; every other filled column moves under the name.
+   Built from the table itself, so each screen and report gets it without its own markup. */
+const isNil=t=>!t||/^[−-]?₹?0(\.0+)?$/.test(t)||t==='—';
+function polish(root){if(!root)return;
+  root.querySelectorAll('.tbl-wrap>table:not(.att):not(.tc):not(.tf)').forEach(t=>{
+    const H=[...t.querySelectorAll('thead th')].map(h=>h.textContent.trim());
+    if(H.length<5&&t.querySelectorAll('thead th.r').length<3){t.classList.add('tf');const w=t.parentElement;if(H.length<3||innerWidth>700||w.scrollWidth<=w.clientWidth+1)return;t.classList.remove('tf')}
+    t.classList.add('tc');t.setAttribute('role','table');
+    t.querySelectorAll('thead,tbody,tfoot').forEach(x=>x.setAttribute('role','rowgroup'));
+    t.querySelectorAll('th').forEach(x=>x.setAttribute('role','columnheader'));
+    const named=H.findIndex(h=>h&&!/^(date|bill no\.?|source|days)$/i.test(h));
+    t.querySelectorAll('tbody tr,tfoot tr').forEach(tr=>{tr.setAttribute('role','row');
+      let i=0;const C=[...tr.cells].map(td=>{const c={td,h:H[i]||'',i,txt:td.textContent.trim()};i+=td.colSpan;td.setAttribute('role','cell');return c});
+      const nums=C.filter(c=>c.td.classList.contains('num')&&c.td.classList.contains('r'));
+      const key=nums.find(c=>c.td.querySelector('b')&&c.txt)||nums.filter(c=>c.txt&&!/^days$/i.test(c.h)).pop();
+      const title=C.find(c=>c.i===named&&c.txt&&c!==key)||C.find(c=>c.txt&&!nums.includes(c))||C.find(c=>c!==key);
+      if(!title)return;
+      const rest=C.filter(c=>c!==title&&c!==key&&!isNil(c.txt)&&!(key&&c.txt===key.txt&&/amount$/i.test(c.h))).map(c=>c.td.querySelector('button')?c.td.innerHTML:
+        `<span>${c.h&&(nums.includes(c)||/no\.?$|invoice|pay by|rate|gstin/i.test(c.h))?esc(c.h)+' ':''}${nums.includes(c)?`<b>${c.td.innerHTML}</b>`:c.td.innerHTML}</span>`);
+      title.td.classList.add('tt');if(rest.length)title.td.insertAdjacentHTML('beforeend',`<div class="tm">${rest.join('')}</div>`);
+      if(key){key.td.classList.add('k');if(key.h&&!isNil(key.txt)&&!/^(total|amount)$/i.test(key.h))key.td.insertAdjacentHTML('beforeend',`<small class="tk">${esc(key.h)}</small>`)}
+    })});
+  root.querySelectorAll('.row[data-act="bkPayee"]:not(.has-av),.row[data-act="openBill"]:not(.has-av)').forEach(r=>{const t=r.querySelector('.t');if(!t)return;
+    const n=(t.firstChild&&t.firstChild.textContent||t.textContent).trim();r.classList.add('has-av');r.insertAdjacentHTML('afterbegin',avatar(n))});
+  // a chosen option that sits off the side of its strip slides into view
+  root.querySelectorAll('.seg [aria-pressed="true"]').forEach(b=>{const s=b.parentElement;if(s.scrollWidth<=s.clientWidth+2)return;s.classList.add('sc');s.scrollLeft=b.offsetLeft-s.offsetLeft-(s.clientWidth-b.offsetWidth)/2});
+}
+const viewIn=()=>{const m=$('#main');if(!m||!m.animate||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  m.animate([{opacity:.25,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{duration:200,easing:'cubic-bezier(.2,.8,.2,1)'})};
+document.addEventListener('click',e=>{const a=e.target.closest('[data-act]');if(!a)return;const {act,v}=a.dataset;
+  if(act==='mcPick')mcShow(v,true);
+  else if(act==='duesPay'){UI.dues='pay';go('dues')}});
+document.addEventListener('pointerover',e=>{if(e.pointerType!=='mouse')return;const b=e.target.closest&&e.target.closest('[data-act="mcPick"]');if(b)mcShow(b.dataset.v)});
+
 /* ---------- Overview ---------- */
 function vDash(){
   const sales=S.bills.filter(b=>b.kind==='sale'&&inMonth(b.date));
   const E=cashEntries().filter(t=>inMonth(t.date));
   const inT=sum(E.filter(t=>t.dir==='in'),'amount'), outT=sum(E.filter(t=>t.dir==='out'),'amount');
   const rec=sum(S.bills.filter(b=>b.kind==='sale'),b=>Math.max(0,billBal(b)));
-  const pay=sum(S.suppliers,s=>Math.max(0,supDue(s).total));
   const sal=activeEmps().map(e=>salaryRow(e,month));
   const R=orderRows().filter(r=>inMonth(r.date));
   const units=sorted('units');
@@ -834,45 +1061,53 @@ function vDash(){
   const catRows=Object.entries(cats).sort((a,b)=>b[1]-a[1]);
   const modes=MODES.map(m=>[m,sum(cashEntries().filter(t=>t.mode===m),t=>t.dir==='in'?num(t.amount):-num(t.amount))]);
   const low=S.items.filter(i=>num(i.minStock)>0&&storeStock(i.id).h<num(i.minStock));
-  return head('Overview',mName(month),csvBtn('summary'))+quickRow()+
-  `<div class="tiles">
+  return head('Overview',mName(month),csvBtn('summary'))+heroCard(inT,outT)+quickRow()+
+  `<div class="grid2">${payCard()}<div class="panel"><h3>Money in and out</h3>${chart6()}</div></div>
+  <div class="tiles">
     ${tile('Billed to institutions',inr0(sum(sales,'total')),`${sales.length} bill${sales.length===1?'':'s'} this month`,'','bills')}
     ${tile('Money received',inr0(inT),'This month','in','txns')}
     ${tile('Money paid out',inr0(outT),'This month, incl. orders paid on the spot','out','txns')}
     ${tile('To collect',inr0(rec),'All pending institution bills','in','dues')}
-    ${tile('To pay suppliers',inr0(pay),'Stock bills + daily orders due','out','dues')}
+    ${tile('Daily orders',inr0(sum(R,'amount')),`${inr0(sum(R.filter(r=>!r.paid),'amount'))} not paid yet`,'','orders')}
     ${tile('Salary still to pay',inr0(sum(sal,'bal')),mName(month,'short'),'','staff')}
   </div>
   <div class="panel"><h3>Unit-wise for ${mName(month,'short')} <small>cost = daily orders + stock sent + other spends + salary earned</small></h3>
   ${units.length?`<div class="tbl-wrap"><table><thead><tr><th>Unit</th><th class="r">Daily orders</th><th class="r">of which due</th><th class="r">Stock sent</th><th class="r">Other spends</th><th class="r">Salary</th><th class="r">Total cost</th><th class="r">Billed</th></tr></thead><tbody>
   ${UR.map(x=>`<tr><td>${esc(x.u.name)}</td><td class="r num">${inr(x.ord)}</td><td class="r num ${x.due?'out-c':''}">${inr(x.due)}</td><td class="r num">${inr(x.mv)}</td><td class="r num">${inr(x.oth)}</td><td class="r num">${inr(x.salE)}</td><td class="r num"><b>${inr(x.cost)}</b></td><td class="r num">${inr(x.billed)}</td></tr>`).join('')}</tbody>
   <tfoot><tr><td>All units</td><td class="r num">${inr(sum(UR,'ord'))}</td><td class="r num">${inr(sum(UR,'due'))}</td><td class="r num">${inr(sum(UR,'mv'))}</td><td class="r num">${inr(sum(UR,'oth'))}</td><td class="r num">${inr(sum(UR,'salE'))}</td><td class="r num">${inr(sum(UR,'cost'))}</td><td class="r num">${inr(sum(UR,'billed'))}</td></tr></tfoot></table></div>`:emptyBox('No units yet','Add your units under Setup → Units.')}</div>
-  <div class="panel chart"><h3>Money in and out <small>last 6 months</small></h3><div style="padding:8px 10px 4px">${chart6()}</div></div>
   <div class="grid2">
     <div class="panel"><h3>Spending by category <small>${mName(month,'short')}, cash paid</small></h3><div class="list">${catRows.length?catRows.map(([k,v])=>`<div class="row static"><div class="t">${esc(k)}</div><div class="amt">${inr(v)}</div></div>`).join(''):emptyBox('Nothing paid out yet','')}</div></div>
     <div class="panel"><h3>Balance by payment mode <small>all time</small></h3><div class="list">${modes.map(([m,v])=>`<div class="row static"><div class="t">${m}</div><div class="amt ${v<0?'out':''}">${inr(v)}</div></div>`).join('')}</div></div>
     <div class="panel"><h3>Low store stock</h3><div class="list">${low.length?low.map(i=>{const s=storeStock(i.id);return `<div class="row static"><div><div class="t">${esc(i.name)}</div><div class="s">Alert below ${num(i.minStock)} ${esc(i.unit||'')}</div></div><div class="amt out">${s.h} ${esc(i.unit||'')}</div></div>`}).join(''):emptyBox('Store stock is fine','Items with a warning level show here when they run low.')}</div></div>
   </div>`;
 }
+/* Six months of money in and out. Uses the bank statement (same totals as the Bank screen); without one, the Cash book. */
 function chart6(){
-  const ms=[];let [y,m]=month.split('-').map(Number);
-  for(let k=5;k>=0;k--){const d=new Date(y,m-1-k,1);ms.push(d.getFullYear()+'-'+pad(d.getMonth()+1))}
-  const CE=cashEntries();
-  const data=ms.map(ym=>({ym,i:sum(CE.filter(t=>t.dir==='in'&&(t.date||'').startsWith(ym)),'amount'),o:sum(CE.filter(t=>t.dir==='out'&&(t.date||'').startsWith(ym)),'amount')}));
-  const max=Math.max(1,...data.map(d=>Math.max(d.i,d.o)));
-  const W=640,H=210,L=48,B=26,T=12,ch=H-B-T,cw=(W-L-8)/6,bw=Math.min(26,cw/3);
-  let g='';
-  [0,.5,1].forEach(f=>{const yy=T+ch-ch*f;g+=`<line x1="${L}" x2="${W-4}" y1="${yy}" y2="${yy}" stroke="var(--line)"/><text x="${L-6}" y="${yy+4}" text-anchor="end">${short(max*f)}</text>`});
-  data.forEach((d,k)=>{const cx=L+cw*k+cw/2;const hi=ch*d.i/max,ho=ch*d.o/max;
-    g+=`<rect x="${cx-bw-2}" y="${T+ch-hi}" width="${bw}" height="${hi}" rx="3" fill="var(--good)"><title>${mName(d.ym)} in ${inr(d.i)}</title></rect>`;
-    g+=`<rect x="${cx+2}" y="${T+ch-ho}" width="${bw}" height="${ho}" rx="3" fill="var(--bad)" opacity=".85"><title>${mName(d.ym)} out ${inr(d.o)}</title></rect>`;
-    g+=`<text x="${cx}" y="${H-8}" text-anchor="middle" ${d.ym===month?'style="fill:var(--ink);font-weight:600"':''}>${mName(d.ym,'short')}</text>`});
-  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Money in and out for six months">${g}</svg><div class="legend" style="padding:4px 6px"><span><b class="in-c">■</b> Money in</span><span><b class="out-c">■</b> Money out</span></div>`;
+  const add=(ym,k)=>{const [y,m]=ym.split('-').map(Number),d=new Date(y,m-1+k,1);return d.getFullYear()+'-'+pad(d.getMonth()+1)};
+  let L=[];try{L=bk().lines}catch(_){}
+  let a='9',z='';for(const l of L){const m=l.d.slice(0,7);if(m<a)a=m;if(m>z)z=m}
+  const bank=!!z&&month>=a,last=bank&&month>z?z:month,ms=[-5,-4,-3,-2,-1,0].map(k=>add(last,k)),T={};ms.forEach(m=>T[m]={m,i:0,o:0});
+  if(bank)for(const l of L){const t=T[l.d.slice(0,7)];if(t){t.i+=num(l.in);t.o+=num(l.out)}}
+  else for(const c of cashEntries()){const t=T[(c.date||'').slice(0,7)];if(t)t[c.dir==='in'?'i':'o']+=num(c.amount)}
+  const D=ms.map(m=>T[m]);if(!D.some(d=>d.i||d.o))return emptyBox('Nothing yet','Entries from your bank statement or Cash book show here by month.');
+  UI.mcD=T;UI.mcSrc=bank?'bank statement':'Cash book';if(!T[UI.mc])UI.mc=[...D].reverse().find(d=>d.i||d.o).m;
+  const top=Math.max(...D.map(d=>Math.max(d.i,d.o))),p=10**Math.floor(Math.log10(top)),max=[1,2,4,5,10].map(x=>x*p).find(x=>x>=top);
+  const h=v=>v>0?Math.max(1.5,v/max*100).toFixed(1):0;
+  return `<div class="mc" id="mc"><div class="mc-r" aria-live="polite">${mcRead(T[UI.mc])}</div><div class="mc-p" style="--h:150px">
+   ${[1,.5,0].map(f=>`<i class="mc-g" style="bottom:calc(28px + (100% - 28px)*${f})"><em>${f?'₹'+short(max*f).replace('.0',''):'0'}</em></i>`).join('')}
+   <div class="mc-b">${D.map(d=>`<button type="button" data-act="mcPick" data-v="${d.m}" aria-pressed="${d.m===UI.mc}" aria-label="${mName(d.m)}: in ${inr0(d.i)}, out ${inr0(d.o)}"><span><i class="i" style="height:${h(d.i)}%"></i><i class="o" style="height:${h(d.o)}%"></i></span><em>${mName(d.m,'short').replace(/ \d+$/,'')}</em></button>`).join('')}</div></div></div>`;
 }
+const mcRead=d=>`<b>${mName(d.m)} <span class="muted" style="font-weight:400">· ${UI.mcSrc}</span></b><span class="i">In <b>${inr0(d.i)}</b></span><span class="o">Out <b>${inr0(d.o)}</b></span>`;
+function mcShow(m){const c=$('#mc');if(!c||!UI.mcD||!UI.mcD[m]||UI.mc===m)return;UI.mc=m;
+  c.querySelector('.mc-r').innerHTML=mcRead(UI.mcD[m]);c.querySelectorAll('[data-act="mcPick"]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===m))}
+/* What you owe suppliers right now, biggest first; tap one for its supplies by unit and date */
+function payCard(){const D=S.suppliers.map(s=>({s,t:supDue(s).total})).filter(x=>x.t>0).sort((a,b)=>b.t-a.t),tot=sum(D,'t');
+  return `<div class="panel"><h3>To pay suppliers ${D.length?`<span class="tot">${inr0(tot)}</span>`:''}</h3>${D.length?`<div class="list">${D.slice(0,5).map(({s,t})=>`<button class="row has-av" data-act="supOpen" data-id="${s.id}">${avatar(s.name)}<div><div class="t">${esc(s.name)}</div>${oldDue(s)>0?`<div class="s">with ${inr0(oldDue(s))} old balance</div>`:''}<div class="bar"><i style="width:${Math.max(2,t/D[0].t*100).toFixed(1)}%"></i></div></div><div class="amt">${inr0(t)}</div></button>`).join('')}</div>
+    <button class="more" data-act="duesPay">${D.length>5?`All ${D.length} suppliers`:'Open Dues'}${CHEV}</button>`:emptyBox('Nothing due to suppliers','Unpaid stock bills and daily orders show here.')}</div>`}
 
 /* ---------- Dues ---------- */
 function vDues(){
-  const tabs=seg('duesTab',UI.dues,[['collect','To collect from institutions'],['pay','To pay suppliers & staff']]);
+  const tabs=seg('duesTab',UI.dues,[['collect','To collect'],['pay','To pay']]);
   if(UI.dues==='collect'){
     const allB=S.bills.filter(b=>b.kind==='sale'&&billBal(b)>0);
     let B=UI.dueInst?allB.filter(b=>b.partyId===UI.dueInst):allB;
@@ -1092,7 +1327,7 @@ function vMasters(){
 }
 
 /* ---------- modal + form helpers ---------- */
-function openModal(title,html,mount){$('#mTitle').textContent=title;const ob=$('#mBody'),nb=ob.cloneNode(false);ob.replaceWith(nb);nb.innerHTML=html;$('#modal').hidden=false;mount&&mount($('#mBody'))}
+function openModal(title,html,mount){$('#mTitle').textContent=title;const ob=$('#mBody'),nb=ob.cloneNode(false);ob.replaceWith(nb);nb.innerHTML=html;$('#modal').hidden=false;polish(nb);mount&&mount($('#mBody'))}
 function closeModal(){$('#modal').hidden=true;$('#mBody').innerHTML='';render()}
 let toastT;function toast(m,err){const t=$('#toast');t.textContent=m;t.className='toast'+(err?' err':'');t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,err?5000:2200)}
 const opt=(v,l,sel)=>`<option value="${esc(v)}" ${sel?'selected':''}>${esc(l)}</option>`;
@@ -1991,14 +2226,14 @@ function askHello(){const ex=[
 function vAsk(){
   const top=head('Ask &amp; record','Describe what happened. I clear your doubts, show where it goes, and draft the entries.',`<button class="btn" data-act="aiClear" ${AI.turns.length&&!AI.busy?'':'disabled'}>New chat</button>`);
   if(!AI.sample)return top+`<div class="panel" id="askWait">${emptyBox(AI.dead?'The assistant is not available here':'Opening the assistant…',AI.dead?'Claude is not allowed for this app. You can allow it from the app’s Permissions menu.':'')}</div>`;
-  setTimeout(()=>{const l=$('#askLog');if(l)l.scrollTop=l.scrollHeight},0);
+  setTimeout(()=>{const l=$('#askLog');if(l)l.scrollTop=AI.turns.length?l.scrollHeight:0},0);
   return top+`<div class="panel ask"><div id="askLog" class="ai-log ask-log" aria-live="polite">${aiLogHTML(askHello())}</div>
   <form id="askForm" class="ask-box"><textarea id="askInput" rows="4" aria-label="Your message" placeholder="Type the whole situation here…">${esc(ASK.draft)}</textarea>
   <div class="ask-bar"><span class="hint">${matchMedia('(pointer:fine)').matches?'Ctrl + Enter to send':''}</span><span style="flex:1"></span>${aiCanMic()?'<button type="button" class="btn" data-act="aiOpen">'+IC.mic+'Speak instead</button>':''}${typeof canRead==='function'&&canRead()?'<button type="button" class="btn" data-act="scanOpen">Scan a bill</button>':''}<button type="button" class="btn" data-act="aiStop" id="askStop" ${AI.busy?'':'hidden'}>Stop</button><button type="submit" class="btn primary" id="askGo" ${AI.busy?'disabled':''}>Send</button></div></form></div>`}
 function askRefresh(){if(view!=='ask')return;
   if($('#askWait')){if(AI.sample)render();return}
   const log=$('#askLog');if(!log)return;
-  log.innerHTML=aiLogHTML(askHello());log.scrollTop=log.scrollHeight;
+  log.innerHTML=aiLogHTML(askHello());log.scrollTop=AI.turns.length?log.scrollHeight:0;
   const go=$('#askGo'),st=$('#askStop');if(go)go.disabled=AI.busy;if(st)st.hidden=!AI.busy;
   const b=document.querySelector('#main [data-act="aiClear"]');if(b)b.disabled=!AI.turns.length||AI.busy}
 function askSendNow(){const i=$('#askInput');if(!i||AI.busy)return;const t=i.value.trim();if(!t)return;i.value='';ASK.draft='';aiSend(t,'type')}
@@ -2287,11 +2522,12 @@ function aiCloseP(){AI.open=false;if(aiListening())aiMicDone('keep');if(VX.t&&VX
 
 /* Overview shortcuts: the jobs done every day, one tap each */
 function quickRow(){
-  const mic=aiCanMic();
-  const q=(act,ic,t,s,v)=>`<button class="qa" data-act="${act}"${v?` data-v="${v}"`:''}><span class="qi">${ic}</span><span>${t}<small>${s}</small></span></button>`;
-  return `<div class="quick">${AI.sample?`<button class="qa voice" data-act="${mic?'aiTalk':'aiOpen'}"><span class="qi">${mic?IC.mic:IC.spark}</span><span>${mic?'Speak an entry':'Ask AI'}<small>${mic?'Or ask anything about your books, in English, Tamil or Tanglish':'Type an entry or a question about your books'}</small></span></button>`:''}`+
-    q('punch',IC.order,'Daily order','Milk, curd, veg')+q('newTx',IC.cash,'Cash entry','Money in or out')+q('newPurchase',IC.box,'Stock received','Into the store')+
-    q('newSale',IC.bill,'Institution bill','Bill for meals')+q('tab',IC.people,'Attendance','Mark today, pay staff','staff')+q('tab',IC.dues,'Dues','Collect and pay','dues')+`</div>`;
+  const mic=aiCanMic(),q=(act,ic,t,s,v,c='')=>`<button class="qa${c}" data-act="${act}"${v?` data-v="${v}"`:''}><span class="qi">${ic}</span><span>${t}<small>${s}</small></span></button>`;
+  return `<div class="quick">${[canRead()&&q('scanOpen',IC.cam,'Scan bill','Photo or PDF','',' key'),
+    AI.sample&&q(mic?'aiTalk':'aiOpen',mic?IC.mic:IC.spark,mic?'Speak an entry':'Ask AI',mic?'English, Tamil or Tanglish':'Type an entry or a question','',' voice'),
+    q('punch',IC.order,'Daily order','Milk, curd, veg'),q('newTx',IC.cash,'Cash entry','Money in or out'),q('newPurchase',IC.box,'Stock received','Into the store'),q('newSale',IC.bill,'Institution bill','Bill for meals'),
+    q('tab',IC.people,'Attendance','Mark today, pay staff','staff'),q('tab',IC.dues,'Dues','Collect and pay','dues'),
+    q('tab',NAVI.payees,'Vendors','Everyone you paid','payees'),q('tab',NAVI.bank,'Bank','Statement lines','bank')].filter(Boolean).slice(0,8).join('')}</div>`;
 }
 
 function aiMount(){
@@ -2834,11 +3070,15 @@ function mountFiles(){const f=$('#fileF');if(!f)return;f.onsubmit=async e=>{e.pr
   btn.disabled=false;if(ok)toast(`${ok} file${ok===1?'':'s'} filed`);render()}}
 
 /* ---------- Overview strip ---------- */
-function bankStrip(){const st=bset();if(!st||!S.bankm.length)return '';const y=bFY(),r=[`${y}-04-01`,`${y+1}-03-31`],d=plData(r);
-  const rev=bk().lines.filter(l=>inR(l.d,r)&&l.kind==='rev');
-  return `<div class="panel"><h3>Bank & books · ${fyL(y)} <small>${esc(st.bank)} …${esc(String(st.account).slice(-4))} · statement to ${fmtD(st.to)}</small></h3><div class="tiles" style="padding:12px">
-   ${(()=>{const AC=accts();return tile('Bank balance',inr0(sum(AC,'closing')),AC.length>1?AC.map(a=>a.short+' '+inr0(a.closing)).join(' · '):'on '+fmtD(st.to),'','bank')})()}${tile('Income',inr0(d.ti),fyL(y),'in','reports')}${tile('Expenses',inr0(d.te),fyL(y),'out','reports')}${tile(d.net>=0?'Profit':'Loss',inr0(d.net),'before items to review','','reports')}
-   <button class="tile" data-act="bkGoReview"><div class="lbl">To review</div><div class="val">${new Set(rev.map(l=>l.g)).size} people</div><div class="sub">${inr0(sum(rev,'out'))} paid, not yet sorted</div></button></div></div>`}
+/* The money card on top of Overview: balance now, and this financial year at a glance */
+function heroCard(inT,outT){const st=bset(),k=(cls,l,v,go,p)=>`<button class="${cls}" data-act="tab" data-v="${go}"><span>${svgI(p)}${l}</span><b>${v}</b></button>`;
+  const UP='<path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"/>',DN='<path d="M12 5v14M5.5 12.5 12 19l6.5-6.5"/>',EQ='<path d="M5 9h14M5 15h14"/>';
+  if(!st||!S.bankm.length)return `<section class="hero" aria-label="Money this month"><button class="hero-m" data-act="tab" data-v="txns"><span class="hero-l">Cash book, ${mName(month)}</span><span class="hero-v">${inr0(inT-outT)}</span><span class="hero-s">Money in less money out</span></button>
+    <div class="hero-f"><div class="hero-k">${k('up','Money in',inr0(inT),'txns',UP)}${k('dn','Money out',inr0(outT),'txns',DN)}${k('eq','To pay',inr0(sum(S.suppliers,s=>Math.max(0,supDue(s).total))),'dues',EQ)}</div></div></section>`;
+  const y=bFY(),r=[`${y}-04-01`,`${y+1}-03-31`],d=plData(r),AC=accts(),rev=bk().lines.filter(l=>inR(l.d,r)&&l.kind==='rev'),n=new Set(rev.map(l=>l.g)).size;
+  return `<section class="hero" aria-label="Bank and books"><button class="hero-m" data-act="tab" data-v="bank"><span class="hero-l">Bank balance on ${fmtD(st.to)}</span><span class="hero-v">${inr0(sum(AC,'closing'))}</span>${AC.length>1?`<span class="hero-s">${AC.map(a=>esc(a.short)+' '+inr0(a.closing)).join(' · ')}</span>`:`<span class="hero-s">${esc(st.bank)} …${esc(String(st.account).slice(-4))}</span>`}</button>
+   <div class="hero-f"><p class="hero-c">${fyL(y)}, before the people still to sort</p><div class="hero-k">${k('up','Income',inr0(d.ti),'reports',UP)}${k('dn','Expenses',inr0(d.te),'reports',DN)}${k('eq',d.net>=0?'Profit':'Loss',inr0(d.net),'reports',EQ)}</div></div>
+   ${n?`<button class="hero-n" data-act="bkGoReview"><span>${n} ${n===1?'person':'people'} still to sort</span><b>${inr0(sum(rev,'out'))}</b>${CHEV}</button>`:''}</section>`}
 
 /* ---------- AI assistant context ---------- */
 function bankAI(){const st=bset();if(!st||!S.bankm.length)return [];const L=[];const y=bFY(),r=[`${y}-04-01`,`${y+1}-03-31`],d=plData(r),all=['0000','9999'];
