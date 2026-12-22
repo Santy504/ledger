@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0F172A"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="Ledger"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png" type="image/png"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html><html><head><script>if(/still=1/.test(location.search)){const o=matchMedia.bind(window);window.matchMedia=q=>/reduced-motion/.test(q)?{matches:true,media:q,addEventListener(){},removeEventListener(){},addListener(){},removeListener(){}}:o(q)}</script><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0F172A"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="Ledger"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png" type="image/png"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 
 <title>Catering Ledger</title>
 <script>try{if(localStorage.getItem('cl-look')==='kanakku')document.documentElement.dataset.look='kanakku'}catch(_){}</script>
@@ -748,6 +748,13 @@ body.sync-warn #sync::before,:root[data-look="kanakku"] body.sync-warn #sync::be
 .ir-r{border-top:1px solid var(--line);min-width:0}
 .ir-w{padding:12px 16px 4px}
 .ir-w .seg{display:flex}.ir-w .seg button{flex:1 1 0;min-height:44px}
+.so{display:inline-flex;align-items:center;gap:6px;min-height:44px;font-size:13.5px;color:var(--muted)}
+.so select{font:inherit;font-weight:600;color:var(--accent);background-color:transparent;border:0;border-radius:8px;min-height:44px;padding-block:0;padding-left:4px;cursor:pointer;width:auto;max-width:100%;field-sizing:content}
+.so+.panel{margin-top:4px}
+@media (pointer:coarse){.so select{font-size:16px}}
+.row .s.pu{color:var(--ink);font-weight:500}
+.pu-w{display:grid;gap:6px;margin-top:-4px}.pu-w .hint{margin:0}.pu-w .btn{min-height:44px}
+.ir-o{padding:4px 16px 0}.ir-o+.ir-l>.row:first-child{border-top:0}.ir-w+.ir-o{padding-top:0}
 .ir-ic{--av:#64748B}.ir-ic svg{width:20px;height:20px}.ir-ic.w{--av:#B45309}
 .ir-bk{display:inline-flex;align-items:center;gap:4px;padding-left:0;margin:-4px 0 6px}.ir-bk svg{width:16px;height:16px;transform:rotate(180deg)}
 .ir-m{display:flex;justify-content:flex-end;align-items:flex-end;gap:8px;margin-top:5px;color:var(--muted)}
@@ -758,7 +765,7 @@ body.sync-warn #sync::before,:root[data-look="kanakku"] body.sync-warn #sync::be
 .ir-n{padding:10px 16px 14px}
 .ir-d{background:color-mix(in srgb,var(--muted) 8%,transparent);min-height:0!important;padding-block:8px!important}
 tr[aria-current="true"] td{background:color-mix(in srgb,var(--accent) 12%,transparent)}
-@media (max-width:359px){.ir-s{display:none}.ir-tabs button{padding:10px 8px}}
+@media (max-width:359px){.ir-w .seg button{padding-inline:4px}.ir-s{display:none}.ir-tabs button{padding:10px 8px}}
 @media (min-width:860px){.ir{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.ir-h,.ir-c{grid-column:1}.ir-c{align-self:end}.ir-r{grid-column:2;grid-row:1/3;border-top:0;border-left:1px solid var(--line)}.ir-n{grid-column:1/-1;border-top:1px solid var(--line)}.ir-b span{height:190px}}
 @media (prefers-reduced-motion:reduce){.ir-b i,.ir-tabs button{transition:none}}
 
@@ -1008,7 +1015,9 @@ const txns={};let n=0;const T=o=>{txns['x'+n++]={mode:'Bank transfer',...o}};
 ['04','05','06','07','08','09','10','11'].forEach((m,k)=>{const d=x=>`2026-${m}-${x}`,w=[9,8,7,4,2,7,8,11][k];
  T({dir:'in',category:'Institution payment',party:'Example Administrative Staff College',amount:310000*w,date:d('12')});T({dir:'in',category:'Institution payment',party:'Sample University',amount:90000*((k*5)%7+1),date:d('18')});if(k<5)T({dir:'in',category:'Institution payment',party:'Demo Research Institute',amount:41000*(5-k),date:d('20')});
  T({dir:'out',category:'Supplier payment',supplierId:'s_0',party:'Example Dairy Products',amount:120000*((k*3)%5+1),date:d('06')});T({dir:'out',category:'Supplier payment',supplierId:'s_1',party:'Sample Mutton and Chicken Traders',amount:150000*((k*2)%4+1),date:d('09')});T({dir:'out',category:'Gas / fuel',supplierId:'s_3',party:'Trial Gas Agency',amount:70000*((k*4)%6+1),date:d('15')});T({dir:'out',category:'Salary',party:'Salary list',amount:400000+60000*k,date:d('07')});T({dir:'out',category:'Rent',party:'Test Landlord',amount:45000,date:d('05')})});
-return {settings:{profile:{name:'Example Catering'}},units,suppliers,institutions,txns}})();
+const PN=['Asha Example','Balu Sample','Test Driver','Demo Helper','Trial Vendor','Zed Sample'],g={},lines=[];PN.forEach((n,i)=>g['g'+i]={name:n+(i%2?' (UPI)':''),role:'person',cat:'person',idents:[]});
+for(let i=0;i<24;i++)lines.push({k:'2026-11-'+String(i).padStart(4,'0'),d:'2026-11-'+String(i+2).padStart(2,'0'),r:'REF'+i,t:'UPI/EXAMPLE/'+PN[i%6],g:'g'+i%6,c:'person',b:500000-i*4000,ch:'UPI',w:1500+i*730});
+return {bankm:{'2026-11':{lines,ov:{},uo:{},pu:{'2026-11-0003':'Staff uniforms','2026-11-0008':'Van repair','2026-11-0010':'Staff uniforms'},month:'2026-11',account:'X'}},payeesets:{ps1:{g}},settings:{profile:{name:'Example Catering'},bank:{bank:'Example Bank',type:'Current',account:'000000',from:'2026-01-01',to:'2026-03-31',opening:0,closing:0}},units,suppliers,institutions,txns}})();
 </script><script>// Stand-in for the artifact runtime: any collection, assets, Claude (sample) with a scripted reply.
 (() => {
   const FIX = window.__FIX || {};
@@ -1019,7 +1028,7 @@ return {settings:{profile:{name:'Example Catering'}},units,suppliers,institution
   const emit = c => { col(c); const snap = { docs: [...store[c].entries()].map(([id, d]) => ({ id, data: () => clone(d) })), metadata: { fromCache: false, hasPendingWrites: false } }; listeners[c].forEach(f => setTimeout(() => f(snap), 0)); };
   const docRef = (c, id) => ({ id,
     set: async d => { col(c).set(id, clone(d)); emit(c); },
-    update: async p => { col(c).set(id, { ...(col(c).get(id) || {}), ...clone(p) }); emit(c); },
+    update: async p => { const O = x => x && typeof x === 'object' && !Array.isArray(x), mg = (a, b) => { if (!O(a) || !O(b)) return b; const r = { ...a }; for (const k in b) r[k] = mg(a[k], b[k]); return r; }; col(c).set(id, mg(col(c).get(id) || {}, clone(p))); emit(c); },
     delete: async () => { col(c).delete(id); emit(c); },
     get: async () => ({ exists: col(c).has(id), id, data: () => clone(col(c).get(id)) }) });
   const db = { collection: c => ({ onSnapshot: (f, e) => { col(c); listeners[c].push(f); setTimeout(() => emit(c), 5); return () => {}; }, doc: id => docRef(c, id || nid()) }) };
@@ -1943,6 +1952,8 @@ document.addEventListener('click',async e=>{
     case 'instOpen':openInst(id,a.dataset.m);break;
     case 'sentOpen':if(!a.closest('#modal'))UI.irG='';openMoney('out',id,a.dataset.m);break;
     case 'sentGroup':openGroup(id,a.dataset.m);break;
+    case 'purOpen':openPurpose(id,a.dataset.m);break;
+    case 'puPDF':purposePDF(id,a.dataset.m);break;
     case 'instPDF':moneyPDF('in',id,a.dataset.m);break;
     case 'sentPDF':moneyPDF('out',id,a.dataset.m);break;
     case 'supPDF':supPDF(id,a.dataset.m);break;
@@ -2391,11 +2402,12 @@ When the person describes a situation:
 - Split it into each separate money event. For every event add one item to "placements": {"what":"<short description>","amount":<number or 0>,"where":"<Tab › what to choose, e.g. Bank › line on 12 Dec › Cash withdrawn (ATM)>","why":"<one plain sentence>","tab":"<tab id from the list above>"}.
 - Draft "actions" only for events that are fully clear. For anything unclear (who a person is, cash or bank, which unit, the date, loan or gift, refundable or not, paid or owed), put ALL your questions together in "questions" (at most 5), each {"q":"<short question>","options":["<2 to 4 short likely answers>"]}. Never guess an amount, a person or a unit.
 - When the person answers (lines like "1. Loan"), use the answers and draft the rest. Keep "reply" short: the placements and questions carry the detail.
+- When the person says what one payment was for ("the 5,000 to Ravi on 12 Nov was for uniforms"), find its line and use classify_bank_line with "purpose"; reuse the exact words in PURPOSES when it is the same thing. Add a category only if it is clear and the line is not sorted yet. If two lines could match, ask which date. "How much did I spend on uniforms": look in PURPOSES first, and say it covers only payments marked with that purpose.
 - Match bank events to the lines in BANK_LINES_* (use the line id) and to payees in PAYEES_* (use the payee id).
 
 More action shapes:
 {"type":"classify_payee","payee_id","role":"${ROLES.map(r=>r[0]).join('|')}","category":"<bank category code>","name":"<optional better name>"}  — says who a bank payee is; their category applies to all their bank entries.
-{"type":"classify_bank_line","line_id","category":"<bank category code>","unit_id":"<optional>"}  — sorts one bank line only.
+{"type":"classify_bank_line","line_id","category":"<bank category code, leave out to keep it>","unit_id":"<optional>","purpose":"<optional: what this one payment was for, 2 to 6 words>"}  — sorts one bank line only, or notes what it was for.
 Bank category codes: ${Object.entries(BC).map(([k,v])=>k+'='+v[0]).join('; ')}.
 
 Voice:
@@ -2533,8 +2545,8 @@ function aiDescribe(a){const P=[],need=[];
     case 'classify_payee':{const p=bk().G[a.payee_id];if(!p)need.push('Payee not found');if(a.role&&!ROLE_L[a.role])need.push('Unknown role');if(a.category&&!BC[a.category])need.push('Unknown category');if(!a.role&&!a.category)need.push('Nothing to change');
       const st=p?(payeeStats(['0000','9999'])[p.id]||{out:0,in:0,n:0}):{out:0,in:0,n:0};
       return {title:`Sort bank payee · ${p?p.name:'?'}${a.name&&p&&a.name!==p.name?' → '+a.name:''}`,amount:null,lines:[[a.role?ROLE_L[a.role]||a.role:'',a.category?bcl(a.category):''].filter(Boolean).join(' · '),`Applies to ${st.n} bank entr${st.n===1?'y':'ies'} (paid ${inr(st.out)}, received ${inr(st.in)})`,p?`Now: ${ROLE_L[p.role]||p.role} · ${bcl(p.cat)}`:''],need}}
-    case 'classify_bank_line':{const l=bk().lines.find(x=>x.k===a.line_id);if(!l)need.push('Bank entry not found');if(!BC[a.category])need.push('Unknown category');if(a.unit_id&&!byId('units',a.unit_id))need.push('Unit not found');
-      return {title:`Bank entry · ${l?l.p.name+' · '+fmtD(l.d):'?'}`,amount:l?(l.out||l.in):null,lines:[`${l?(l.out?'Paid out':'Received')+' · now '+bcl(l.cat):''} → ${bcl(a.category)}${a.unit_id?' · '+(unitName(a.unit_id)||''):''}`],need}}
+    case 'classify_bank_line':{const l=bk().lines.find(x=>x.k===a.line_id),pu=purposeFix(a.purpose);if(!l)need.push('Bank entry not found');if(a.category?!BC[a.category]:!pu)need.push('Unknown category');if(a.unit_id&&!byId('units',a.unit_id))need.push('Unit not found');
+      return {title:`Bank entry · ${l?l.p.name+' · '+fmtD(l.d):'?'}`,amount:l?(l.out||l.in):null,lines:[pu?`For: ${pu}`:'',a.category||a.unit_id?`${l?(l.out?'Paid out':'Received')+' · now '+bcl(l.cat):''}${a.category?' → '+bcl(a.category):''}${a.unit_id?' · '+(unitName(a.unit_id)||''):''}`:''].filter(Boolean),need}}
     case 'add_master':{const M=MASTER[a.kind];if(!M)need.push('Unknown list');const f=a.fields||{};if(!f.name)need.push('Name missing');
       return {title:`Add ${M?M.label.toLowerCase():'record'} · ${f.name||''}`,amount:null,lines:[Object.entries(f).filter(([k])=>k!=='name').map(([k,v])=>`${k}: ${v}`).join(' · ')],need}}
   }
@@ -2574,8 +2586,7 @@ async function aiApply(a){
       if(role==='vendor'&&!p.sid&&st.out>0)patch.sid=await put('suppliers',null,{name,type:'Other',phone:'',gst:'',bank:(p.idents||[]).join(', ').slice(0,200),src:'bank'});
       if(role==='institution'&&!p.iid&&st.in>0)patch.iid=await put('institutions',null,{name,type:'Other',dept:'',contact:'',phone:'',address:'',gst:'',src:'bank'});
       const ps=byId('payeesets',p.set)||{g:{}};await db.collection('payeesets').doc(p.set).update({g:{...(ps.g||{}),[p.id]:{...((ps.g||{})[p.id]||{}),...patch}}});return p.id;}
-    case 'classify_bank_line':{const l=bk().lines.find(x=>x.k===a.line_id),m=byId('bankm',l.mid)||{},upd={ov:{...(m.ov||{}),[l.k]:a.category}};if(a.unit_id!=null)upd.uo={...(m.uo||{}),[l.k]:byId('units',a.unit_id)?a.unit_id:''};
-      await db.collection('bankm').doc(l.mid).update(upd);return l.k;}
+    case 'classify_bank_line':{const l=bk().lines.find(x=>x.k===a.line_id);await saveLine(l,{cat:a.category||'',unit:a.unit_id!=null&&(a.unit_id===''||byId('units',a.unit_id))?a.unit_id:null,pu:a.purpose?String(a.purpose):null});return l.k;}
     case 'add_master':{const f={...a.fields};for(const k of NUMERIC)if(k in f)f[k]=n(f[k]);if(a.kind==='employees'){f.active=f.active||'yes';f.payType=f.payType||'monthly'}return put(a.kind,null,f);}
   }
   throw new Error('Not something I can save');
@@ -2837,7 +2848,7 @@ async function aiBoot(c){
 }
 
 /* ---------- Bank statement, vendors & payees, reports and filing ----------
-   bankm/<YYYY-MM>: {lines:[{k,d,r,t,g,c,b,ch,w|p,u,m}], ov:{k:cat}, uo:{k:unit}} — statement lines, oldest first
+   bankm/<YYYY-MM>: {lines:[{k,d,r,t,g,c,b,ch,w|p,u,m}], ov:{k:cat}, uo:{k:unit}, pu:{k:what it was for}} — statement lines, oldest first
    payeesets/<ps#>: {g:{<gid>:{name,role,cat,catSet,keys,idents,sid,iid,set}}} — who each counterparty is
    docs/<id>: {name,type,gid,month,note,assetId,ct,size,at} — filed documents (bills, statements, papers)
    settings/bank: statement period, opening and closing balance */
@@ -2878,7 +2889,7 @@ function bk(){
     let cat=l.c;const ov=m.ov&&m.ov[l.k];
     if(ov)cat=ov;
     else if(p.catSet&&p.cat){const k=kindOf(p.cat);if(!(k==='exp'&&!l.w)&&!(k==='inc'&&!l.p))cat=p.cat}
-    L.push({...l,mid:m.id,acct:m.acct||'yes',cat,kind:kindOf(cat),unit:(m.uo&&m.uo[l.k]!=null?m.uo[l.k]:l.u)||'',p,out:num(l.w),in:num(l.p)});
+    L.push({...l,mid:m.id,acct:m.acct||'yes',cat,kind:kindOf(cat),unit:(m.uo&&m.uo[l.k]!=null?m.uo[l.k]:l.u)||'',pu:(m.pu&&m.pu[l.k])||'',p,out:num(l.w),in:num(l.p)});
   }
   L.sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0);
   BKc={m:S.bankm,p:S.payeesets,lines:L,G};return BKc;
@@ -2899,7 +2910,7 @@ const roleTab=r=>['bank','lender'].includes(r)?'other':r;
 function bRow(l){
   const sub=[fmtD(l.d),l.acct==='sbi'?'SBI':'',bcl(l.cat),l.unit?unitName(l.unit):'',l.m||''].filter(Boolean).map(esc).join(' · ');
   const pill=l.kind==='rev'?' <span class="pill warn">review</span>':'';
-  return `<button class="row" data-act="bkLine" data-id="${l.k}"><div><div class="t">${esc(l.p.name)}${pill}</div><div class="s">${sub}</div></div><div class="amt ${l.out?'out':'in'}">${l.out?'−'+inr(l.out):'+'+inr(l.in)}<div class="s" style="font-weight:400">bal ${inr(l.b)}</div></div></button>`;
+  return `<button class="row" data-act="bkLine" data-id="${l.k}"><div><div class="t">${esc(l.p.name)}${pill}</div>${l.pu?`<div class="s pu">${esc(l.pu)}</div>`:''}<div class="s">${sub}</div></div><div class="amt ${l.out?'out':'in'}">${l.out?'−'+inr(l.out):'+'+inr(l.in)}<div class="s" style="font-weight:400">bal ${inr(l.b)}</div></div></button>`;
 }
 function vBank(){
   const st=bset(),r=bRange();
@@ -2908,7 +2919,7 @@ function vBank(){
   const tin=sum(L,'in'),tout=sum(L,'out'),rev=L.filter(l=>l.kind==='rev');
   if(B.kind==='in')L=L.filter(l=>l.in);if(B.kind==='out')L=L.filter(l=>l.out);if(B.kind==='rev')L=L.filter(l=>l.kind==='rev');
   if(B.cat)L=L.filter(l=>l.cat===B.cat);
-  if(B.q){const q=B.q.toLowerCase();L=L.filter(l=>(l.p.name+' '+l.t+' '+(l.m||'')+' '+l.r+' '+(l.out||l.in)).toLowerCase().includes(q))}
+  if(B.q){const q=B.q.toLowerCase();L=L.filter(l=>(l.p.name+' '+l.t+' '+(l.m||'')+' '+l.pu+' '+l.r+' '+(l.out||l.in)).toLowerCase().includes(q))}
   L=[...L].reverse();
   const cats=Object.keys(BC);
   const AC=accts();
@@ -2917,30 +2928,71 @@ function vBank(){
   `<div class="tiles">${tile('Money in',inr0(tin),r[2],'in')}${tile('Money out',inr0(tout),r[2],'out')}${tile('Net',inr0(tin-tout))}<button class="tile" data-act="bkKind" data-v="rev"><div class="lbl">To review</div><div class="val">${rev.length} lines</div><div class="sub">${inr0(sum(rev,'out'))} paid to people not yet sorted</div></button></div>
   <div class="filters">${seg('bkKind',B.kind,[['all','All'],['in','Money in'],['out','Money out'],['rev','To review']])}
    <select id="bkCat" aria-label="Category"><option value="">All categories</option>${Object.entries(KIND_L).map(([k,lab])=>`<optgroup label="${lab}">${cats.filter(c=>BC[c][1]===k).map(c=>opt(c,BC[c][0],B.cat===c)).join('')}</optgroup>`).join('')}</select>
-   <input id="bkQ" type="search" placeholder="Search payee, remark, amount" value="${esc(B.q)}" style="border:1px solid var(--line);border-radius:8px;padding:7px 10px;background:var(--surface);min-width:0;flex:1 1 180px"></div>
+   <input id="bkQ" type="search" placeholder="Search payee, purpose, amount" value="${esc(B.q)}" style="border:1px solid var(--line);border-radius:8px;padding:7px 10px;background:var(--surface);min-width:0;flex:1 1 180px"></div>
   <div class="panel"><div class="list">${L.length?L.slice(0,B.show).map(bRow).join(''):emptyBox('Nothing matches','Change the period or filters above.')}</div>
   ${L.length>B.show?`<div style="padding:10px 14px"><button class="btn" data-act="bkMore">Show ${Math.min(300,L.length-B.show)} more of ${L.length-B.show}</button></div>`:''}</div>
-  <p class="hint">Tap a line to change its category or unit. To sort every payment to the same person at once, use Vendors &amp; payees.</p>`;
+  <p class="hint">Tap a line to write what it was for, or to change its category or unit. To sort every payment to the same person at once, use Vendors &amp; payees.</p>`;
 }
 function catSelect(id,cur,dir){const ks=Object.keys(BC).filter(c=>!dir||(dir==='out'?!['inc_catering','inc_other','in_person','own_in','loan_in','fd_in','cash_in','returns'].includes(c):!['person','own_out','loan_out','fd_out','deposit_out','cash_out'].includes(c)&&BC[c][1]!=='exp'));
   return `<select id="${id}" name="${id}">${Object.entries(KIND_L).map(([k,lab])=>{const o=ks.filter(c=>BC[c][1]===k);return o.length?`<optgroup label="${lab}">${o.map(c=>opt(c,BC[c][0],cur===c)).join('')}</optgroup>`:''}).join('')}</select>`}
-function openLine(k){
-  const l=bk().lines.find(x=>x.k===k);if(!l)return;const dir=l.out?'out':'in';
-  openModal(l.out?'Payment':'Money received',`<dl class="kv"><dt>Payee</dt><dd><button class="btn sm" data-act="bkPayee" data-id="${esc(l.p.id)}">${esc(l.p.name)}</button> <span class="hint">${esc(ROLE_L[l.p.role]||'')}</span></dd>
+/* ---------- What one payment was for ----------
+   The user's own words on a single bank line, saved in bankm.pu. It never changes the person's other payments. Purposes used before come back as quick picks. */
+function purposes(l){const M=new Map();
+  for(const x of bk().lines){if(!x.pu)continue;const k=x.pu.toLowerCase(),g=M.get(k)||{n:0,out:0,in:0,first:x.d,who:new Set()};g.p=x.pu;g.n++;g.out+=x.out;g.in+=x.in;g.d=x.d;g.who.add(x.p.name);
+    if(l&&x.g===l.g)g.me=true;if(!l||!!x.out===!!l.out)g.like=x;M.set(k,g)}
+  return [...M.values()].sort((a,b)=>!!b.me-!!a.me||b.d.localeCompare(a.d)||b.n-a.n)}
+/* one spelling for the same purpose, so totals stay together */
+const purposeFix=t=>{t=String(t||'').trim().replace(/\s+/g,' ').slice(0,60);const o=t&&purposes().find(x=>x.p.toLowerCase()===t.toLowerCase());return o?o.p:t};
+/* only what changed is saved: a purpose alone leaves the category free to follow the person */
+async function saveLine(l,{cat,unit,pu,all}){
+  const u={};if(all)u.ov={[l.k]:null};else if(cat&&cat!==l.cat)u.ov={[l.k]:cat};
+  if(unit!=null&&unit!==l.unit)u.uo={[l.k]:unit};if(pu!=null&&(pu=purposeFix(pu))!==l.pu)u.pu={[l.k]:pu};
+  if(all){const g={cat,catSet:true};await db.collection('payeesets').doc(l.p.set).update({g:{[l.p.id]:g}});S.payeesets=S.payeesets.map(d=>d.id===l.p.set?{...d,g:{...d.g,[l.p.id]:{...d.g[l.p.id],...g}}}:d)}
+  if(!Object.keys(u).length)return;
+  await db.collection('bankm').doc(l.mid).update(u);
+  S.bankm=S.bankm.map(d=>{if(d.id!==l.mid)return d;const n={...d};for(const f in u)n[f]={...d[f],...u[f]};return n})}
+/* the sheet a payment was opened from, so saving or Back returns to the same place in it */
+let lineBack=null;
+const lineReturn=()=>{const b=lineBack;lineBack=null;if(!b)return closeModal();b.f();const s=$('#mBody').closest('.sheet');if(s)s.scrollTop=b.y};
+function openLine(k,from){
+  const l=bk().lines.find(x=>x.k===k);if(!l)return;const dir=l.out?'out':'in',P=purposes(l);
+  lineBack=from&&UI.sheet?{f:UI.sheet,t:$('#mTitle').textContent,y:$('#mBody').closest('.sheet').scrollTop}:null;
+  openModal(l.out?'Payment':'Money received',`${lineBack?`<button class="ir-x ir-bk" type="button" data-act="bkBack">${CHEV}${esc(lineBack.t)}</button>`:''}<dl class="kv"><dt>Payee</dt><dd><button class="btn sm" data-act="bkPayee" data-id="${esc(l.p.id)}">${esc(l.p.name)}</button> <span class="hint">${esc(ROLE_L[l.p.role]||'')}</span></dd>
    <dt>Date</dt><dd>${fmtD(l.d)}</dd><dt>Amount</dt><dd class="mono"><b>${l.out?'−'+inr(l.out):'+'+inr(l.in)}</b> · balance after ${inr(l.b)}</dd>
    <dt>Bank text</dt><dd style="overflow-wrap:anywhere">${esc(l.t)}</dd><dt>Reference</dt><dd class="mono">${esc(l.r)}</dd>${l.m?`<dt>Remark</dt><dd>${esc(l.m)}</dd>`:''}</dl>
    <form id="blf" style="margin-top:14px"><div class="fgrid">
+    <label class="field wide" for="bl_pu"><span>What was it for?</span><input id="bl_pu" name="bl_pu" maxlength="60" autocomplete="off" autocapitalize="sentences" enterkeyhint="done" value="${esc(l.pu)}" aria-describedby="bl_puh"></label>
+    <div class="wide pu-w"><div class="ai-chips" id="bl_puc" role="group" aria-label="Purposes you used before"></div><p class="hint" id="bl_puh">In your own words, for this one payment only. Example: uniforms for IMU staff.</p></div>
     <label class="field" for="bl_cat"><span>Category</span>${catSelect('bl_cat',l.cat,dir)}</label>
     <label class="field" for="bl_unit"><span>Unit</span><select id="bl_unit" name="bl_unit">${unitOpts(l.unit,'Not unit-specific')}</select></label></div>
-    <label style="display:flex;gap:8px;align-items:center;font-size:14px"><input type="checkbox" id="bl_all"> Use this category for every payment ${l.out?'to':'from'} ${esc(l.p.name)}</label>
-    <div class="actions"><button class="btn primary" type="submit">Save</button><button class="btn" type="button" data-act="close">Cancel</button></div></form>`,el=>{
-    el.querySelector('#blf').onsubmit=e=>{e.preventDefault();const cat=el.querySelector('#bl_cat').value,unit=el.querySelector('#bl_unit').value,all=el.querySelector('#bl_all').checked;
-      guard(async()=>{
-        if(all){await db.collection('payeesets').doc(l.p.set).update({g:{[l.p.id]:{cat,catSet:true}}});
-          await db.collection('bankm').doc(l.mid).update({ov:{[l.k]:null},uo:{[l.k]:unit}})}
-        else await db.collection('bankm').doc(l.mid).update({ov:{[l.k]:cat},uo:{[l.k]:unit}});
-        closeModal()},'Saved')}});
+    <label style="display:flex;gap:8px;align-items:center;font-size:14px;min-height:44px"><input type="checkbox" id="bl_all"> Use this category for every payment ${l.out?'to':'from'} ${esc(l.p.name)}</label>
+    <div class="actions"><button class="btn primary" type="submit">Save</button><button class="btn" type="button" data-act="${lineBack?'bkBack':'close'}">Cancel</button></div></form>`,el=>{
+    const i=el.querySelector('#bl_pu'),c=el.querySelector('#bl_puc'),cat=el.querySelector('#bl_cat'),unit=el.querySelector('#bl_unit');
+    const chips=()=>{const q=i.value.trim().toLowerCase(),X=P.filter(x=>x.p.toLowerCase()!==q&&(!q||q===l.pu.toLowerCase()||x.p.toLowerCase().includes(q))).slice(0,6);c.innerHTML=X.map(x=>`<button class="btn sm" type="button" data-pu="${esc(x.p)}">${esc(x.p)}</button>`).join('');c.hidden=!X.length};
+    chips();i.oninput=chips;
+    /* a picked purpose also brings the category and unit it had last time, where this payment has none yet */
+    c.onclick=e=>{const b=e.target.closest('[data-pu]');if(!b)return;i.value=b.dataset.pu;const s=(P.find(x=>x.p===b.dataset.pu)||{}).like;if(s){if(kindOf(cat.value)==='rev'&&[...cat.options].some(o=>o.value===s.cat))cat.value=s.cat;if(!unit.value&&s.unit)unit.value=s.unit}chips();if(matchMedia('(pointer:fine)').matches)i.focus()};
+    el.querySelector('#blf').onsubmit=e=>{e.preventDefault();const v={cat:cat.value,unit:unit.value,pu:i.value,all:el.querySelector('#bl_all').checked};guard(async()=>{await saveLine(l,v);lineReturn()},'Saved')}});
+  sheetTop();
 }
+/* every payment marked with one purpose */
+function openPurpose(p,m){const v=moneyView();if(!v)return;const P=v.P.out.filter(x=>x.pk===p);if(!P.length){closeModal();return}
+  const ms=[...new Set(P.map(x=>x.d.slice(0,7)))].sort().reverse();m=ms.includes(m)?m:'';UI.sheet=()=>openPurpose(p,m);UI.irG='';
+  const L=[...sInM(P,m)].sort(byDay).reverse(),n=new Set(L.map(x=>x.k)).size;
+  openModal(P[0].p,`${periodSel(v,ms,m)}<div class="tiles" style="margin-bottom:12px">${tile('Paid',inr0(sum(L,'a')),m?mName(m,'short'):v.name,'out')}${tile('Payments',L.length,`to ${plur(n,'person or shop','people and shops')}`)}</div>
+   ${H3('Every payment')}<div class="panel"><div class="list">${L.map(x=>`<button class="row has-av" data-act="bkLine" data-id="${esc(x.id)}">${avatar(x.n)}<div><div class="t">${esc(x.n)}</div><div class="s">${dayY(x.d)}, ${esc(x.c)}</div></div><div class="amt">${inr(x.a)}</div></button>`).join('')}</div></div>
+   ${dl?`<div class="actions" style="margin-top:12px"><button class="btn" type="button" data-act="puPDF" data-id="${esc(p)}" data-m="${m}">PDF statement</button></div>`:''}`,
+   el=>{const e=el.querySelector('#irSel');if(e)e.onchange=()=>openPurpose(p,e.value)});sheetTop()}
+async function purposePDF(p,m){const v=moneyView(),L=v?sInM(v.P.out.filter(x=>x.pk===p),m):[];if(!L.length)return;const per=m?mName(m):v.name;
+  await makePDF(`${profile().name||'SKYFLY Catering Service'} - ${L[0].p} - ${per}.pdf`.replace(/[\/\\:]/g,'-'),`Paid for: ${L[0].p}`,`${per}. As debited in the bank statements. Prepared ${fmtD(todayISO())}.`,[
+    {h:'Date by date',head:['Date','Paid to','Category','Reference','Paid from','Amount'],body:[...L].sort(byDay).map(x=>[fmtD(x.d),x.n,x.c,x.ref,x.src,rs(x.a)]),foot:['Total','','','','',rs(sum(L,'a'))],cols:{5:{halign:'right',cellWidth:80}}}])}
+/* purposes for the assistant */
+function purposeAI(){const P=purposes();return P.length?['PURPOSES purpose|payments|paid|received|first_date|last_date|who (what the person said single payments were for)',...P.slice(0,60).map(x=>[x.p,x.n,r2(x.out),r2(x.in),x.first,x.d,[...x.who].slice(0,6).join(', ')].join('|'))]:[]}
+/* people named in a message: the whole name, or one word of it when only a few people share that word */
+function namedPayees(q,X){const w=t=>String(t).toLowerCase().replace(/\(.*?\)/g,' ').split(/[^\p{L}\p{M}\p{N}]+/u).filter(Boolean),Q=w(q),qs=' '+Q.join(' ')+' ',N=X.map(p=>[p,w(p.name)]);
+  const out=new Set(N.filter(([,n])=>n.length&&n.join('').length>1&&qs.includes(' '+n.join(' ')+' ')).map(x=>x[0]));
+  for(const t of new Set(Q)){if(t.length<4)continue;const M=N.filter(([,n])=>n.includes(t));if(M.length<=5)M.forEach(x=>out.add(x[0]))}
+  return [...out].slice(0,15)}
 
 /* ---------- Vendors & payees ---------- */
 function payeeStats(r){const m={};for(const l of bk().lines){if(!inR(l.d,r))continue;const x=m[l.p.id]=m[l.p.id]||{out:0,in:0,n:0,last:''};x.out+=l.out;x.in+=l.in;x.n++;if(l.d>x.last)x.last=l.d}return m}
@@ -2950,7 +3002,7 @@ function vPayees(){
   const all=Object.values(G);const cnt={};all.forEach(p=>{const t=roleTab(p.role);if(st[p.id])cnt[t]=(cnt[t]||0)+1});
   let L=all.filter(p=>roleTab(p.role)===B.role&&st[p.id]);
   if(B.pq){const q=B.pq.toLowerCase();L=all.filter(p=>st[p.id]&&(p.name+' '+(p.idents||[]).join(' ')).toLowerCase().includes(q))}
-  L.sort((a,b)=>(st[b.id].out+st[b.id].in)-(st[a.id].out+st[a.id].in));
+  L=sortBy(L,p=>({a:st[p.id].out+st[p.id].in,n:p.name,d:st[p.id].last}));
   const tot=sum(L,p=>st[p.id].out),totIn=sum(L,p=>st[p.id].in);
   const hint={person:'These people received or sent money but it is not clear yet whether they are staff, unit managers handling cash, or vendors. Tap one and choose who they are; every payment to them moves to the right place in your reports.',
     vendor:'Every supplier you paid from the bank. Tap one to see each payment and download a PDF statement.',shop:'Small UPI payments at shops and QR codes.'}[B.role]||'';
@@ -2959,14 +3011,15 @@ function vPayees(){
    <input id="bkPQ" type="search" placeholder="Search name or UPI ID" value="${esc(B.pq)}" style="border:1px solid var(--line);border-radius:8px;padding:7px 10px;background:var(--surface);min-width:0;flex:1 1 160px"></div>
   ${hint?`<p class="hint">${hint}</p>`:''}
   <div class="tiles">${tile(B.pq?'Matches':(ROLE_TABS.find(x=>x[0]===B.role)||[])[1]||'',L.length)}${tile('Paid to them',inr0(tot),r[2],'out')}${tile('Received from them',inr0(totIn),r[2],'in')}</div>
+  ${L.length>1?sortSel():''}
   <div class="panel"><div class="list">${L.length?L.slice(0,250).map(p=>{const x=st[p.id];
-    return `<button class="row" data-act="bkPayee" data-id="${esc(p.id)}"><div><div class="t">${esc(p.name)}${p.role==='person'?' <span class="pill warn">review</span>':''}</div><div class="s">${esc(bcl(p.cat))} · ${x.n} entr${x.n===1?'y':'ies'} · last ${fmtD(x.last)}${(p.idents||[]).length?' · '+esc(p.idents.slice(0,2).join(', ')):''}</div></div>
+    return `<button class="row" data-act="bkPayee" data-id="${esc(p.id)}"><div><div class="t">${esc(p.name)}${p.role==='person'?' <span class="pill warn">review</span>':''}</div><div class="s">${UI.sort==='date'?`Last ${fmtD(x.last)} · ${esc(bcl(p.cat))} · ${x.n} entr${x.n===1?'y':'ies'}`:`${esc(bcl(p.cat))} · ${x.n} entr${x.n===1?'y':'ies'} · last ${fmtD(x.last)}`}${(p.idents||[]).length?' · '+esc(p.idents.slice(0,2).join(', ')):''}</div></div>
     <div class="amt">${x.out?`<span class="out-c">${inr(x.out)}</span>`:''}${x.in?`<div class="in-c">+${inr(x.in)}</div>`:''}</div></button>`}).join(''):emptyBox('No one here in this period','')}</div></div>`;
 }
 const nameKey=x=>String(x||'').toLowerCase().replace(/\(.*?\)/g,'').replace(/[^a-z0-9]/g,'');
 function supOfPayee(p){const k=nameKey(p.name);if(k.length<4)return null;return S.suppliers.find(s=>{const n=nameKey(s.name);return n.length>=4&&(n===k||k.includes(n)||n.includes(k))})||null}
 function openPayee(gid){
-  const {G,lines}=bk(),p=G[gid];if(!p)return;
+  const {G,lines}=bk(),p=G[gid];if(!p)return;UI.sheet=()=>openPayee(gid);
   const L=lines.filter(l=>l.g===gid).reverse(),out=sum(L,'out'),inn=sum(L,'in');
   const months={};L.forEach(l=>{const m=l.d.slice(0,7);months[m]=months[m]||{out:0,in:0};months[m].out+=l.out;months[m].in+=l.in});
   const docsFor=S.docs.filter(d=>d.gid===gid);
@@ -3246,7 +3299,7 @@ const R={1:{halign:'right'},2:{halign:'right'},3:{halign:'right'},4:{halign:'rig
 const stmtNote=()=>{const s=bset();return s?`Source: ${s.bank} ${s.type} account ${s.account}, statement ${fmtD(s.from)} to ${fmtD(s.to)}. Prepared ${fmtD(todayISO())}.`:`Prepared ${fmtD(todayISO())}.`};
 function payeeBlock(p,L){let run=0;return {h:p.name,sub:`${ROLE_L[p.role]||''} · ${bcl(p.cat)} · ${L.length} entries${(p.idents||[]).length?' · '+p.idents.slice(0,4).join(', '):''}`,
   head:['Date','Mode','Bank reference','Remark / purpose','Unit','Paid','Received','Running total'],
-  body:L.map(l=>{run+=l.out-l.in;return [fmtD(l.d),l.ch,l.r,(l.m||'').slice(0,60),unitName(l.unit).split(' (')[0],l.out?rs(l.out):'',l.in?rs(l.in):'',rs(run)]}),
+  body:L.map(l=>{run+=l.out-l.in;return [fmtD(l.d),l.ch,l.r,[l.pu,l.m].filter(Boolean).join(' / ').slice(0,60),unitName(l.unit).split(' (')[0],l.out?rs(l.out):'',l.in?rs(l.in):'',rs(run)]}),
   foot:['Total','','','','',rs(sum(L,'out')),rs(sum(L,'in')),''],cols:{0:{cellWidth:52},1:{cellWidth:34},2:{cellWidth:88},5:{halign:'right'},6:{halign:'right'},7:{halign:'right'}}}}
 async function payeePDF(gid){const {G,lines}=bk(),p=G[gid];if(!p)return;const r=bRange();const L=lines.filter(l=>l.g===gid&&inR(l.d,r));
   if(!L.length){toast('No entries in this period.',true);return}
@@ -3282,8 +3335,8 @@ async function reportPDF(k){if(ACC_REPS.includes(k))return acctPDF(k);
     return makePDF(fn('People to review'),'Payments to people not yet sorted',`${per} · ${stmtNote()}`,[{head:['Name','UPI / account','Entries','Paid','Received'],body:P.map(p=>[p.name,(p.idents||[])[0]||'',st[p.id].n,rs(st[p.id].out),rs(st[p.id].in)]),foot:['Total','',sum(P,p=>st[p.id].n),rs(sum(P,p=>st[p.id].out)),rs(sum(P,p=>st[p.id].in))],cols:{2:{halign:'right'},3:{halign:'right'},4:{halign:'right'}}}])}
 }
 function bankCSV(r,only){const L=bk().lines.filter(l=>inR(l.d,r)&&(!only||l.g===only));
-  return toCSV([['Date','Payee','Role','Category','Type','Unit','Paid out','Received','Balance','Mode','Bank reference','Remark','Bank description'],
-    ...L.map(l=>[l.d,l.p.name,ROLE_L[l.p.role]||'',bcl(l.cat),KIND_L[l.kind]||'',unitName(l.unit),l.out||'',l.in||'',l.b,l.ch,l.r,l.m||'',l.t])])}
+  return toCSV([['Date','Payee','Role','Category','Type','Unit','Paid out','Received','Balance','Mode','Bank reference','Remark','Bank description','Purpose'],
+    ...L.map(l=>[l.d,l.p.name,ROLE_L[l.p.role]||'',bcl(l.cat),KIND_L[l.kind]||'',unitName(l.unit),l.out||'',l.in||'',l.b,l.ch,l.r,l.m||'',l.t,l.pu])])}
 async function auditorPack(){const r=bRange(),d=plData(r),per=r[2].replace(/\s/g,'-'),st=payeeStats(r),{G}=bk();
   await save(`Bank ledger ${per}.csv`,bankCSV(r));
   await save(`Profit and loss ${per}.csv`,toCSV([['Section','Head','Amount'],...d.inc.map(x=>['Income',x[0],x[1]]),['Income','Total income',d.ti],...d.exp.map(x=>['Expenses',x[0],x[1]]),['Expenses','Total expenses',d.te],['Result','Net',d.net],...d.rev.map(x=>['To review',x[0],x[2]-x[1]]),...d.bs.map(x=>['Owner, loans & transfers',x[0],x[1]-x[2]])]));
@@ -3361,7 +3414,7 @@ function instRows(){
     if(OTHER_IN.includes(l.cat)&&l.in)moved.push({d:l.d,a:l.in,c:l.cat+':in'});
     if(l.kind!=='inc')continue;const a=r2(l.in-l.out);if(!a)continue;
     const i=(l.p.iid&&byId('institutions',l.p.iid))||ofUnit(l.unit);if(!i&&l.cat==='inc_other')continue;
-    R.push({k:i?i.id:'p:'+l.p.id,n:instShort(i?i.name:l.p.name),d:l.d,a,daily:l.cat==='inc_canteen',c:l.cat==='inc_canteen'?'Daily collection':'Bill payment',act:'bkLine',id:l.k,ref:l.r||'',src:bankN(l)});
+    R.push({k:i?i.id:'p:'+l.p.id,n:instShort(i?i.name:l.p.name),d:l.d,a,daily:l.cat==='inc_canteen',c:l.cat==='inc_canteen'?'Daily collection':'Bill payment',act:'bkLine',id:l.k,p:l.pu,ref:l.r||'',src:bankN(l)});
   }
   for(const t of appEntries(['0000','9999'])){
     if(t.dir!=='in'||t.category==='Other income')continue;
@@ -3376,7 +3429,7 @@ function sentRows(){
     if(MOVED.includes(l.cat)){if(l.out)moved.push({d:l.d,a:l.out,c:l.cat});continue}
     const a=l.kind==='exp'?r2(l.out-l.in):l.kind==='rev'||l.cat==='loan_out'||l.cat==='deposit_out'?l.out:0;if(!a)continue;
     const s=l.p.sid&&byId('suppliers',l.p.sid),g=SGC[l.cat]||(l.kind==='exp'?'run':'rev');
-    R.push({k:s?'s:'+s.id:l.p.id,n:s?s.name:l.p.name,sid:s?s.id:'',gid:l.p.id,d:l.d,a,g,c:CATS_S[l.cat]||bcl(l.cat),act:'bkLine',id:l.k,ref:l.r||'',src:bankN(l)});
+    R.push({k:s?'s:'+s.id:l.p.id,n:s?s.name:l.p.name,sid:s?s.id:'',gid:l.p.id,d:l.d,a,g,p:l.pu,pk:l.pu.toLowerCase(),c:CATS_S[l.cat]||bcl(l.cat),act:'bkLine',id:l.k,ref:l.r||'',src:bankN(l)});
   }
   for(const t of appEntries(['0000','9999'])){
     if(t.dir!=='out')continue;const s=(t.supplierId&&byId('suppliers',t.supplierId))||S.suppliers.find(x=>x.name===t.party),c=t.category||'Other expense';
@@ -3390,6 +3443,14 @@ const ymAdd=(ym,k)=>{const d=new Date(+ym.slice(0,4),+ym.slice(5,7)-1+k,1);retur
 /* totals per key: what came in or went out, how often, last date, by month and by kind */
 function mGroups(R,key){const G=new Map();for(const x of R){const k=x[key];let g=G.get(k);if(!g)G.set(k,g={k,n:x.n,a:0,day:0,c:0,last:x,m:{},by:{},who:new Set()});g.a+=x.a;if(x.daily)g.day+=x.a;g.c++;g.last=x;const m=x.d.slice(0,7);g.m[m]=(g.m[m]||0)+x.a;g.by[x.c]=(g.by[x.c]||0)+x.a;g.who.add(x.k)}
   return [...G.values()].filter(g=>Math.abs(g.a)>=.5).sort((a,b)=>b.a-a.a)}
+/* one order for every list of people: biggest amount, name or latest date. get gives {a: amount, n: name, d: last date} */
+const SORTS=[['amt','Biggest amount'],['name','Name A to Z'],['date','Latest date']];
+const sortBy=(X,get)=>{const V=X.map(x=>({x,...get(x)})),odd=n=>/^\p{L}/u.test(n)?0:1,amt=(p,q)=>Math.abs(q.a)-Math.abs(p.a);
+  V.sort(UI.sort==='name'?(p,q)=>odd(p.n)-odd(q.n)||p.n.localeCompare(q.n,'en',{sensitivity:'base',numeric:true})||amt(p,q):UI.sort==='date'?(p,q)=>String(q.d||'').localeCompare(String(p.d||''))||amt(p,q):amt);return V.map(v=>v.x)};
+const sortSel=()=>`<label class="so"><span>Sort by</span><select data-sort>${SORTS.map(([v,l])=>opt(v,l,(UI.sort||'amt')===v)).join('')}</select></label>`;
+document.addEventListener('change',e=>{const s=e.target;if(!s.matches||!s.matches('select[data-sort]'))return;UI.sort=s.value;const m=$('#mBody'),y=$('#modal').hidden?0:m.closest('.sheet').scrollTop;
+  if(y||!$('#modal').hidden){const p=m.querySelector('#irSel');openGroup(UI.irG,p?p.value:'');m.closest&&($('#mBody').closest('.sheet').scrollTop=y)}else if(view==='dash')irShow();else render();
+  if(matchMedia('(pointer:fine)').matches){const t=document.querySelector(($('#modal').hidden?'#main':'#mBody')+' select[data-sort]');if(t)t.focus({preventScroll:true})}});
 /* the period on screen: a financial year or everything, and one month of it when a column is tapped. Both sides share it. */
 function moneyView(){
   const I=instRows(),O=sentRows(),A=[...I,...O].sort(byDay);if(!A.length)return null;
@@ -3406,29 +3467,30 @@ const plur=(n,w,ws)=>n.toLocaleString('en-IN')+' '+(n===1?w:ws||w+'s');
 const UPI_='<path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"/>',DNI_='<path d="M12 5v14M5.5 12.5 12 19l6.5-6.5"/>';
 function instPanel(){
   const v=moneyView();if(!v)return '';
-  const s=v.side,out=s==='out',who=out&&UI.irW==='who',R=v.R[s],key=out&&!who?'g':'k',tot={in:sum(v.R.in,'a'),out:sum(v.R.out,'a')},T=v.T[s],n=new Set(R.map(x=>x.k)).size;
-  const G=mGroups(R,key),whole=new Map(mGroups(v.P[s],key).map(g=>[g.k,g])),cm=v.ms.slice(-12),top=Math.max(...cm.flatMap(m=>[v.T.in[m]||0,v.T.out[m]||0]),1),p=10**Math.floor(Math.log10(top)),max=[1,2,3,4,5,6,8,10].map(x=>x*p).find(x=>x>=top);
+  const s=v.side,out=s==='out',marked=out&&v.P.out.some(x=>x.pk),pur=marked&&UI.irW==='pur',who=out&&UI.irW==='who',R=pur?v.R.out.filter(x=>x.pk):v.R[s],key=pur?'pk':out&&!who?'g':'k',tot={in:sum(v.R.in,'a'),out:sum(v.R.out,'a')},T=v.T[s],n=new Set(v.R[s].map(x=>x.k)).size;
+  const G=sortBy(mGroups(R,key),g=>({a:g.a,n:key==='g'?SGI[g.k][1]:pur?g.last.p:g.n,d:g.last.d})),late=UI.sort==='date',when=g=>`${plur(g.c,'payment')}, last\u00a0${dayM(g.last.d)}`,whole=new Map(mGroups(v.P[s],key).map(g=>[g.k,g])),cm=v.ms.slice(-12),top=Math.max(...cm.flatMap(m=>[v.T.in[m]||0,v.T.out[m]||0]),1),p=10**Math.floor(Math.log10(top)),max=[1,2,3,4,5,6,8,10].map(x=>x*p).find(x=>x>=top);
   const ax=a=>'₹'+short(a).replace('.0',''),st=accts().map(a=>a.to).filter(Boolean).sort();
   const spark=g=>{const hi=Math.max(...cm.map(m=>g.m[m]||0),1);return `<span class="ir-s" aria-hidden="true">${cm.map(m=>`<i class="${m===v.m?'on':''}" style="height:${g.m[m]>0?Math.max(12,g.m[m]/hi*100).toFixed(0):0}%"></i>`).join('')}</span>`};
   const right=g=>`<div class="amt">${inr0(g.a)}<div class="ir-m">${spark(whole.get(g.k)||g)}<small>${shareT(g.a,tot[s])}</small></div></div>`;
   const tab=(k,ic,l)=>`<button type="button" class="${k}" data-act="irS" data-v="${k}" aria-pressed="${s===k}"><span>${svgI(ic)}${l}</span><b class="ir-v">${inr0(tot[k])}</b></button>`;
   const cats=g=>Object.entries(g.by).sort((a,b)=>b[1]-a[1]);
   const row=g=>{
-    if(!out)return `<button class="row has-av" data-act="instOpen" data-id="${esc(g.k)}" data-m="${v.m}">${avatar(g.n)}<div><div class="t">${esc(g.n)}</div><div class="s">${g.day?`Daily collection ${inr0(g.day)}${g.a-g.day>0.5?`, bills\u00a0${inr0(g.a-g.day)}`:''}`:`${plur(g.c,'payment')}, last\u00a0${dayM(g.last.d)}`}</div></div>${right(g)}</button>`;
-    if(who)return `<button class="row has-av" data-act="sentOpen" data-id="${esc(g.k)}" data-m="${v.m}">${avatar(g.n)}<div><div class="t">${esc(g.n)}</div><div class="s">${esc(cats(g)[0][0])}, ${plur(g.c,'payment')}</div></div>${right(g)}</button>`;
-    const c=cats(g),d=SGI[g.k];return `<button class="row has-av" data-act="sentGroup" data-id="${g.k}" data-m="${v.m}"><span class="av ir-ic${g.k==='rev'?' w':''}" aria-hidden="true">${svgI(d[3])}</span><div><div class="t">${d[1]}</div><div class="s">${c.length>1?c.slice(0,2).map(([l,a])=>`${esc(l)}\u00a0₹${short(a)}`).join(', '):g.k==='rev'?`${plur(g.who.size,'person','people')}, tap to see them`:`${plur(g.c,'payment')}, last\u00a0${dayM(g.last.d)}`}</div></div>${right(g)}</button>`};
-  const quiet=!out&&v.m?[...whole.values()].filter(g=>!g.m[v.m]):[],mv=c=>sum(v.moved.filter(x=>c.includes(x.c)),'a'),own=mv(['own_out','fd_out']),cash=mv(['cash_out']);
+    if(!out)return `<button class="row has-av" data-act="instOpen" data-id="${esc(g.k)}" data-m="${v.m}">${avatar(g.n)}<div><div class="t">${esc(g.n)}</div><div class="s">${late?when(g):g.day?`Daily collection ${inr0(g.day)}${g.a-g.day>0.5?`, bills\u00a0${inr0(g.a-g.day)}`:''}`:`${plur(g.c,'payment')}, last\u00a0${dayM(g.last.d)}`}</div></div>${right(g)}</button>`;
+    if(who)return `<button class="row has-av" data-act="sentOpen" data-id="${esc(g.k)}" data-m="${v.m}">${avatar(g.n)}<div><div class="t">${esc(g.n)}</div><div class="s">${late?when(g):`${esc(cats(g)[0][0])}, ${plur(g.c,'payment')}`}</div></div>${right(g)}</button>`;
+    if(pur)return `<button class="row has-av" data-act="purOpen" data-id="${esc(g.k)}" data-m="${v.m}">${avatar(g.last.p)}<div><div class="t">${esc(g.last.p)}</div><div class="s">${late?when(g):`${plur(g.c,'payment')} to ${g.who.size===1?esc(g.n):plur(g.who.size,'person','people')}`}</div></div>${right(g)}</button>`;
+    const c=cats(g),d=SGI[g.k];return `<button class="row has-av" data-act="sentGroup" data-id="${g.k}" data-m="${v.m}"><span class="av ir-ic${g.k==='rev'?' w':''}" aria-hidden="true">${svgI(d[3])}</span><div><div class="t">${d[1]}</div><div class="s">${late?when(g):c.length>1?c.slice(0,2).map(([l,a])=>`${esc(l)}\u00a0₹${short(a)}`).join(', '):g.k==='rev'?`${plur(g.who.size,'person','people')}, tap to see them`:`${plur(g.c,'payment')}, last\u00a0${dayM(g.last.d)}`}</div></div>${right(g)}</button>`};
+  const rest=pur?sum(v.R.out,'a')-sum(R,'a'):0,quiet=!out&&v.m?[...whole.values()].filter(g=>!g.m[v.m]):[],mv=c=>sum(v.moved.filter(x=>c.includes(x.c)),'a'),own=mv(['own_out','fd_out']),cash=mv(['cash_out']);
   const say=(c,t)=>{const a=mv(c);return a?`${inr0(a)} ${t}`:''},left=(out?[own?`${inr0(own)} moved to the owner’s account or deposits`:'',cash?`${inr0(cash)} drawn as cash`:'']:[say(['in_person:in'],'from people not sorted yet'),say(['own_in:in','fd_in:in'],'from the owner, family or deposits'),say(['returns:in'],'in returned payments'),say(['loan_in:in'],'in loans'),say(['cash_in:in','cash_out:in'],'of cash paid in')]).filter(Boolean).join('; ');
-  const cap=who?8:99,word=out?'sent':'received';
+  const cap=who?8:999,word=out?'sent':'received';
   return `<section class="panel ir ${s}${v.m?' one':''}" id="irP" aria-label="Money received and sent"><div class="ir-h"><h3>Received and sent</h3>
     ${v.ys.length>1?seg('irP',v.all?'all':String(v.y),[...v.ys.slice(-2).map(y=>[String(y),fyL(y)]),['all','All']]):''}
     <div class="ir-tabs" role="group" aria-label="Show money received or sent">${tab('in',DNI_,'Received')}${tab('out',UPI_,'Sent')}</div>
     <p class="ir-t" aria-live="polite">${v.m?`<b>${mName(v.m)}</b> <button type="button" class="ir-x" data-act="irM" data-v="${v.m}">Show ${v.all?'all dates':'the year'}</button>`:`${v.name}, ${out?`to ${plur(n,'person or shop','people and shops')}`:`from ${plur(n,'institution')}`}`}</p></div>
    <div class="ir-c"><div class="mc-p">${[1,.5,0].map(f=>`<i class="mc-g" style="bottom:calc(28px + (100% - 28px)*${f})"><em>${f?ax(max*f):'0'}</em></i>`).join('')}
     <div class="ir-b" role="group" aria-label="Money ${word} by month. Tap a month to see it alone" style="--n:${cm.length}">${cm.map(m=>`<button type="button" data-act="irM" data-v="${m}" aria-pressed="${m===v.m}"${v.T.in[m]||v.T.out[m]?'':' disabled'} title="${mName(m)}: ${inr0(T[m]||0)}" aria-label="${mName(m)}: ${inr0(T[m]||0)} ${word}"><span><i style="height:${T[m]>0?Math.max(1.5,T[m]/max*100).toFixed(1):0}%"></i>${m===v.m?`<b class="ir-p" aria-hidden="true" style="bottom:calc(${((T[m]||0)>0?T[m]/max*100:0).toFixed(1)}% + 6px)">₹${short(T[m]||0)}</b>`:''}</span><em>${mName(m,'short').replace(/ \d+$/,'')}</em></button>`).join('')}</div></div></div>
-   <div class="ir-r">${out?`<div class="ir-w">${seg('irW',who?'who':'for',[['for','What for'],['who','Who got it']])}</div>`:''}
-   <div class="list ir-l">${G.length?G.slice(0,cap).map(row).join(''):emptyBox(`Nothing ${word} in ${v.m?mName(v.m):v.name}`,'Pick another month or year above.')}</div>
-   ${G.length>cap?`<button class="more" data-act="sentGroup" data-id="all" data-m="${v.m}">All ${G.length.toLocaleString('en-IN')} people and shops${CHEV}</button>`:''}</div>
+   <div class="ir-r">${out?`<div class="ir-w">${seg('irW',pur?'pur':who?'who':'for',[['for','What for'],['who','Who got it'],...(marked?[['pur','Purpose']]:[])])}</div>`:''}${G.length>1?`<div class="ir-o">${sortSel()}</div>`:''}
+   <div class="list ir-l">${G.length?G.slice(0,cap).map(row).join(''):pur?emptyBox('No purposes in this month','Tap any payment and write what it was for.'):emptyBox(`Nothing ${word} in ${v.m?mName(v.m):v.name}`,'Pick another month or year above.')}</div>
+   ${pur&&G.length?`<p class="hint" style="padding:12px 16px 14px;border-top:1px solid var(--line)">${inr0(rest)} more was sent without a purpose. Tap any payment to add one.</p>`:''}${G.length>cap&&!pur?`<button class="more" data-act="sentGroup" data-id="all" data-m="${v.m}">All ${G.length.toLocaleString('en-IN')} people and shops${CHEV}</button>`:''}</div>
    <p class="hint ir-n">${quiet.length?`Nothing in ${mName(v.m,'short')} from ${esc(quiet.map(g=>g.n).join(', '))}. `:''}${left?out?`Not counted here, so nothing is counted twice: ${left}. `:`Other money that came in, not counted here: ${left}. `:''}${st.length?`From bank statements up to ${dayY(st[st.length-1])}. Newer money shows once the next statement is loaded.`:'From your Cash book.'}${v.ms.length>12?' The chart shows the last 12 months.':''}</p></section>`;
 }
 function irShow(sel){const o=$('#irP');if(!o){render();return}const w=imWas(o);o.outerHTML=instPanel();const b=sel&&document.querySelector('#irP '+sel);if(b)b.focus({preventScroll:true});imPlay(w,b&&b.dataset.act==='irM'?b.dataset.v:'')}
@@ -3443,7 +3505,7 @@ function moneySheet(v,s,k,m){
   const due=sup?Math.max(0,supDue(sup).total):0,rec=out?0:sum(S.bills.filter(b=>b.kind==='sale'&&b.partyId===k),b=>Math.max(0,billBal(b)));
   const cap=m||L.length<=60?L.length:31,byD={};[...L].reverse().slice(0,cap).forEach(x=>(byD[x.d]=byD[x.d]||[]).push(x));
   const wd=d=>new Date(d+'T00:00').toLocaleDateString('en-IN',{weekday:'short'}),act=out?'sentOpen':'instOpen';
-  const row=x=>`<button class="row" data-act="${x.act}" data-id="${esc(x.id)}"><div><div class="t">${dayY(x.d)} <span class="muted" style="font-weight:400">${wd(x.d)}</span></div><div class="s">${x.a<0?'Money back':esc(x.c)}, ${esc(x.src)}</div></div><div class="amt">${inr(x.a)}</div></button>`;
+  const row=x=>`<button class="row" data-act="${x.act}" data-id="${esc(x.id)}"><div><div class="t">${dayY(x.d)} <span class="muted" style="font-weight:400">${wd(x.d)}</span></div>${x.p?`<div class="s pu">${esc(x.p)}</div>`:''}<div class="s">${x.a<0?'Money back':esc(x.c)}, ${esc(x.src)}</div></div><div class="amt">${inr(x.a)}</div></button>`;
   const months=H3('Month by month',m)+`<div class="tbl-wrap"><table><thead><tr><th>Month</th>${both?'<th class="r">Daily collection</th><th class="r">Bills</th>':'<th class="r">Payments</th>'}<th class="r">${got}</th></tr></thead><tbody>${ms.map(x=>`<tr class="click" data-act="${act}" data-id="${esc(k)}" data-m="${x.m}"${x.m===m?' aria-current="true"':''}><td>${mName(x.m,'short')}</td>${both?`<td class="r num">${x.d?inr0(x.d):''}</td><td class="r num">${x.b?inr0(x.b):''}</td>`:`<td class="r num">${x.c}</td>`}<td class="r num"><b>${inr0(x.d+x.b)}</b></td></tr>`).join('')}</tbody><tfoot><tr><td>Total</td>${both?`<td class="r num">${inr0(sum(ms,'d'))}</td><td class="r num">${inr0(sum(ms,'b'))}</td>`:`<td class="r num">${sum(ms,'c')}</td>`}<td class="r num">${inr0(sum(P,'a'))}</td></tr></tfoot></table></div>`;
   const days=H3(m?`Date by date, ${mName(m)}`:cap<L.length?`Latest ${cap} entries`:'Every payment',!m)+(cap<L.length?'<p class="hint" style="margin-bottom:6px">Tap a month above to see every day of it.</p>':'')+
    `<div class="panel"><div class="list">${Object.entries(byD).map(([d,xs])=>(xs.length>1?`<div class="row static ir-d"><div class="t">${dayY(d)}, day total</div><div class="amt"><b>${inr(sum(xs,'a'))}</b></div></div>`:'')+xs.map(row).join('')).join('')}</div></div>`;
@@ -3454,25 +3516,25 @@ function moneySheet(v,s,k,m){
   <div class="actions" style="margin-top:12px">${dl&&L.length?`<button class="btn" type="button" data-act="${out?'sentPDF':'instPDF'}" data-id="${esc(k)}" data-m="${m}">PDF statement</button>`:''}${sup?`<button class="btn" type="button" data-act="supOpen" data-id="${sup.id}">Daily supply by unit</button>`:''}${out&&x0.gid?`<button class="btn" type="button" data-act="bkPayee" data-id="${esc(x0.gid)}">Change name or category</button>`:''}</div>`;
 }
 const sheetTop=()=>{const b=$('#mBody');for(let e=b;e&&e!==document.body;e=e.parentElement)e.scrollTop=0};
-function openMoney(s,k,m){const v=moneyView(),x=v&&v.P[s].find(r=>r.k===k);if(!x)return;m=m&&v.P[s].some(r=>r.k===k&&r.d.startsWith(m))?m:'';
+function openMoney(s,k,m){const v=moneyView(),x=v&&v.P[s].find(r=>r.k===k);if(!x)return;m=m&&v.P[s].some(r=>r.k===k&&r.d.startsWith(m))?m:'';UI.sheet=()=>openMoney(s,k,m);
   const w=imSheetWas();openModal(x.n,moneySheet(v,s,k,m),el=>{const e=el.querySelector('#irSel');if(e)e.onchange=()=>openMoney(s,k,e.value)});sheetTop();imSheet(w,'p'+s+k)}
 const openInst=(k,m)=>openMoney('in',k,m);
 /* one kind of spending: its categories, then who got the money */
 function openGroup(g,m){const v=moneyView();if(!v)return;const P=g==='all'?v.P.out:v.P.out.filter(x=>x.g===g);if(!P.length)return;UI.irG=g;
   const ms=[...new Set(P.map(x=>x.d.slice(0,7)))].sort().reverse();m=ms.includes(m)?m:'';
-  const L=sInM(P,m),tot=sum(L,'a'),C=mGroups(L,'c'),W=mGroups(L,'k'),q=UI.irQ&&UI.irQg===g?UI.irQ:'';
-  const list=q=>{const X=q?W.filter(w=>w.n.toLowerCase().includes(q.toLowerCase())):W,c=X.slice(0,40);return (c.length?c.map(w=>`<button class="row has-av" data-act="sentOpen" data-id="${esc(w.k)}" data-m="${m}">${avatar(w.n)}<div><div class="t">${esc(w.n)}</div><div class="s">${plur(w.c,'payment')}, last\u00a0${dayM(w.last.d)}</div></div><div class="amt">${inr0(w.a)}<div class="s" style="font-weight:400">${shareT(w.a,tot)}</div></div></button>`).join(''):emptyBox('No one by that name','Check the spelling, or clear the search.'))+(X.length>40?`<p class="hint" style="padding:12px 16px">The 40 biggest of ${X.length.toLocaleString('en-IN')}. Search a name to find anyone else.</p>`:'')};
+  const L=sInM(P,m),tot=sum(L,'a'),C=mGroups(L,'c'),W=sortBy(mGroups(L,'k'),w=>({a:w.a,n:w.n,d:w.last.d})),q=UI.irQ&&UI.irQg===g?UI.irQ:'';
+  const list=q=>{const X=q?W.filter(w=>w.n.toLowerCase().includes(q.toLowerCase())):W,c=X.slice(0,40);return (c.length?c.map(w=>`<button class="row has-av" data-act="sentOpen" data-id="${esc(w.k)}" data-m="${m}">${avatar(w.n)}<div><div class="t">${esc(w.n)}</div><div class="s">${plur(w.c,'payment')}, last\u00a0${dayM(w.last.d)}</div></div><div class="amt">${inr0(w.a)}<div class="s" style="font-weight:400">${shareT(w.a,tot)}</div></div></button>`).join(''):emptyBox('No one by that name','Check the spelling, or clear the search.'))+(X.length>40?`<p class="hint" style="padding:12px 16px">The first 40 of ${X.length.toLocaleString('en-IN')}. Search a name to find anyone else.</p>`:'')};
   const w=imSheetWas();openModal(g==='all'?'Everyone paid':SGI[g][1],`${periodSel(v,ms,m)}
    <div class="tiles" style="margin-bottom:12px">${tile('Paid',inr0(tot),m?mName(m,'short'):v.name,'out')}${tile('Paid to',W.length.toLocaleString('en-IN'),W.length===1?'person or shop':'people and shops')}</div>
    ${g==='rev'?`<p class="hint" style="margin-bottom:10px">These people were paid from the bank, but the books don’t say yet what for. Once sorted, the money moves to the right place here and in Reports.</p><div class="actions" style="margin:0 0 12px"><button class="btn primary" type="button" data-act="bkGoReview">Sort these people</button></div>`:''}
    ${C.length>1&&g!=='all'?H3('What it was for')+`<div class="panel"><div class="list">${C.map(c=>`<div class="row static"><div><div class="t">${esc(c.n=c.k)}</div><div class="bar"><i style="width:${Math.max(1,c.a/C[0].a*100).toFixed(1)}%;background:var(--money-out)"></i></div></div><div class="amt">${inr0(c.a)}<div class="s" style="font-weight:400">${shareT(c.a,tot)}</div></div></div>`).join('')}</div></div>`:''}
-   ${H3('Who got it',C.length>1&&g!=='all')}${W.length>12?`<label class="field" for="irQ" style="margin-bottom:8px"><span>Find a name</span><input id="irQ" type="search" autocomplete="off" value="${esc(q)}"></label>`:''}<div class="panel"><div class="list" id="irWho">${list(q)}</div></div>`,
+   ${H3('Who got it',C.length>1&&g!=='all')}${W.length>12?`<label class="field" for="irQ" style="margin-bottom:8px"><span>Find a name</span><input id="irQ" type="search" autocomplete="off" value="${esc(q)}"></label>`:''}${W.length>1?sortSel():''}<div class="panel"><div class="list" id="irWho">${list(q)}</div></div>`,
    el=>{const e=el.querySelector('#irSel'),i=el.querySelector('#irQ');if(e)e.onchange=()=>openGroup(g,e.value);if(i)i.oninput=()=>{UI.irQ=i.value.trim();UI.irQg=g;el.querySelector('#irWho').innerHTML=list(UI.irQ)}});sheetTop();imSheet(w,'g'+g)}
 async function moneyPDF(s,k,m){const v=moneyView(),L=v?sInM(v.P[s].filter(x=>x.k===k),m):[];if(!L.length)return;
   const n=L[0].n,out=s==='out',w=out?'Paid to':'Received from',per=m?mName(m):v.name,M={};L.forEach(x=>{const y=x.d.slice(0,7);M[y]=(M[y]||0)+x.a});
   await makePDF(`${profile().name||'SKYFLY Catering Service'} - ${w.toLowerCase()} ${n} - ${per}.pdf`.replace(/[\/\\:]/g,'-'),`${w} ${n}`,`${per}. As ${out?'debited':'credited'} in the bank statements and entered in the books. Prepared ${fmtD(todayISO())}.`,[
     {h:'Month by month',head:['Month',out?'Paid':'Received'],body:Object.entries(M).map(([y,a])=>[mName(y),rs(a)]),foot:['Total',rs(sum(L,'a'))],cols:{1:{halign:'right'}}},
-    {h:'Date by date',head:['Date','For','Reference',out?'Paid from':'Received in','Amount'],body:L.map(x=>[fmtD(x.d),x.a<0?'Money back':x.c,x.ref,x.src,rs(x.a)]),foot:['Total','','','',rs(sum(L,'a'))],cols:{4:{halign:'right',cellWidth:80}}}])}
+    {h:'Date by date',head:['Date','For','Reference',out?'Paid from':'Received in','Amount'],body:L.map(x=>[fmtD(x.d),x.a<0?'Money back':x.p?`${x.p} (${x.c})`:x.c,x.ref,x.src,rs(x.a)]),foot:['Total','','','',rs(sum(L,'a'))],cols:{4:{halign:'right',cellWidth:80}}}])}
 /* the same figures for the assistant */
 function instAI(line){const A=instRows(),O=sentRows(),L=[],z=[...A,...O].reduce((m,x)=>x.d>m?x.d:m,'');if(!z)return L;const M={},D={},N={},from=ymAdd(z.slice(0,7),-12);
   A.forEach(x=>{const m=x.d.slice(0,7);if(m>=from){const t=M[m+'|'+x.k]=M[m+'|'+x.k]||{m,n:x.n,d:0,b:0};t[x.daily?'d':'b']+=x.a}if(x.daily)(D[x.d+'|'+x.k]=D[x.d+'|'+x.k]||{d:x.d,n:x.n,a:0}).a+=x.a});
@@ -3538,10 +3600,10 @@ function imMount(){
     w[1].forEach(a=>{if(lag)a.effect.updateTiming({delay:a.effect.getTiming().delay+lag});a.play()})})},{threshold:.01});
   wait.forEach((_,el)=>IM.io.observe(el))}
 /* a tap: remember how everything looks, redraw, then move from the old picture to the new one */
-function imWas(p){if(imOff())return null;const top=p.getBoundingClientRect().top,B={},R={};
+function imWas(p){if(imOff())return null;const top=p.getBoundingClientRect().top,B={},R={},T={};
   p.querySelectorAll('.ir-b button').forEach(b=>{const i=b.querySelector('i'),c=getComputedStyle(i);B[b.dataset.v]={h:i.getBoundingClientRect().height,o:c.opacity,c:c.backgroundColor}});
-  p.querySelectorAll('.ir-l>.row').forEach(r=>{R[r.dataset.id]=r.getBoundingClientRect().top-top});const tip=p.querySelector('.ir-p');
-  return {B,R,out:p.classList.contains('out'),who:UI_who(p),v:[...p.querySelectorAll('.ir-v')].map(e=>e.textContent),ax:[...p.querySelectorAll('.mc-g em')].map(e=>e.textContent),tip:tip&&tip.getBoundingClientRect(),
+  p.querySelectorAll('.ir-l>.row').forEach(r=>{R[r.dataset.id]=r.getBoundingClientRect().top-top;T[r.dataset.id]=r.querySelector('.amt').firstChild.textContent});const tip=p.querySelector('.ir-p');
+  return {B,R,T,out:p.classList.contains('out'),who:UI_who(p),v:[...p.querySelectorAll('.ir-v')].map(e=>e.textContent),ax:[...p.querySelectorAll('.mc-g em')].map(e=>e.textContent),tip:tip&&tip.getBoundingClientRect(),
     pills:['.ir-tabs','.ir-h .seg','.ir-w .seg'].map(s=>imPillAt(p.querySelector(s)))}}
 const UI_who=p=>{const b=p.querySelector('.ir-w [aria-pressed="true"]');return b?b.dataset.v:''};
 function imPlay(w,tapped){
@@ -3563,7 +3625,7 @@ function imPlay(w,tapped){
   else{IM.dir=0;p.querySelectorAll('.ir-l>.row').forEach(r=>{const o=w.R[r.dataset.id],y=r.getBoundingClientRect().top;if(o==null||y>vh)return;const dy=o-(y-top);
     const up=dy>1;
     if(Math.abs(dy)>1){if(up)r.classList.add('im-u');im(r,[{transform:`translateY(${dy}px)`,opacity:up?1:.15},{transform:'none',opacity:1}],600).onfinish=()=>r.classList.remove('im-u')}
-    im(r.querySelector('.amt'),[{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],380,60)})}
+    if(r.querySelector('.amt').firstChild.textContent!==w.T[r.dataset.id])im(r.querySelector('.amt'),[{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],380,60)})}
   imMount();IM.dir=0}
 /* sheets: rise when opened, slide deeper into a name, slide back out; figures roll and bars fill */
 const imSheetWas=()=>{const m=$('#modal');return m.hidden?null:{at:IM.at,v:[...m.querySelectorAll('.tile .val')].map(e=>e.textContent)}};
@@ -3582,12 +3644,13 @@ function bankAI(){const st=bset();if(!st||!S.bankm.length)return [];const L=[];c
   const {ms,L:BL}=monthsIn(all);L.push('BANK_MONTHS month|money_in|money_out|closing_balance');ms.forEach(m=>{const x=BL.filter(l=>l.d.startsWith(m));L.push(`${m}|${r2(sum(x,'in'))}|${r2(sum(x,'out'))}|${balOn(m+'-31')}`)});
   const s2=payeeStats(all),{G}=bk();L.push('PAYEES_ALL_TIME id|name|role|category|entries|paid|received|last_date');
   Object.values(G).filter(p=>s2[p.id]).sort((a,b)=>(s2[b.id].out+s2[b.id].in)-(s2[a.id].out+s2[a.id].in)).slice(0,120).forEach(p=>L.push([p.id,p.name,p.role,bcl(p.cat),s2[p.id].n,r2(s2[p.id].out),r2(s2[p.id].in),s2[p.id].last].join('|')));
-  L.push('BANK_LINES_LATEST id|date|payee|category|unit|out|in|remark');[...bk().lines].reverse().slice(0,80).forEach(l=>L.push([l.k,l.d,l.p.name,bcl(l.cat),unitName(l.unit),l.out||'',l.in||'',l.m||''].join('|')));
+  L.push(...purposeAI());L.push('BANK_LINES_LATEST id|date|payee|category|unit|out|in|remark|purpose');[...bk().lines].reverse().slice(0,80).forEach(l=>L.push([l.k,l.d,l.p.name,bcl(l.cat),unitName(l.unit),l.out||'',l.in||'',l.m||'',l.pu].join('|')));
   L.push('PAYEES_TO_REVIEW id|name|paid|received|entries|last_date|paid_to');Object.values(G).filter(p=>s2[p.id]&&(p.role==='person'||kindOf(p.cat)==='rev')).sort((a,b)=>(s2[b.id].out+s2[b.id].in)-(s2[a.id].out+s2[a.id].in)).slice(0,60).forEach(p=>L.push([p.id,p.name,r2(s2[p.id].out),r2(s2[p.id].in),s2[p.id].n,s2[p.id].last,(p.idents||[]).slice(0,2).join(' ')].join('|')));
-  const q=String(AI.q||'').toLowerCase(),named=Object.values(G).filter(p=>{const n=p.name.toLowerCase().replace(/\s*\(.*\)$/,'').trim();return n.length>=4&&q.includes(n)}).slice(0,15);
-  if(named.length){L.push('PAYEES_YOU_MENTIONED id|name|role|category|entries|paid|received|last_date');named.forEach(p=>{const x=s2[p.id]||{n:0,out:0,in:0,last:''};L.push([p.id,p.name,p.role,bcl(p.cat),x.n,r2(x.out),r2(x.in),x.last].join('|'))})}
+  const q=String(AI.q||'').toLowerCase(),named=namedPayees(q,Object.values(G).filter(p=>s2[p.id]));
+  if(named.length){L.push('PAYEES_YOU_MENTIONED id|name|role|category|entries|paid|received|last_date');named.forEach(p=>{const x=s2[p.id]||{n:0,out:0,in:0,last:''};L.push([p.id,p.name,p.role,bcl(p.cat),x.n,r2(x.out),r2(x.in),x.last].join('|'))});
+    L.push('BANK_LINES_OF_PAYEES_YOU_MENTIONED id|date|payee|category|unit|out|in|remark|purpose (latest 25 each)');named.slice(0,5).forEach(p=>bk().lines.filter(l=>l.g===p.id).slice(-25).reverse().forEach(l=>L.push([l.k,l.d,l.p.name,bcl(l.cat),unitName(l.unit),l.out||'',l.in||'',l.m||'',l.pu].join('|'))))}
   const am=aiAmounts(AI.q);if(am.length){const M=[];am.forEach(v=>bk().lines.filter(l=>Math.abs((l.out||l.in)-v)<0.5).slice(-8).forEach(l=>{if(!M.includes(l))M.push(l)}));
-    if(M.length){L.push('BANK_LINES_MATCHING_AMOUNTS_YOU_TYPED id|date|payee|payee_id|category|unit|out|in|remark');M.forEach(l=>L.push([l.k,l.d,l.p.name,l.p.id,bcl(l.cat),unitName(l.unit),l.out||'',l.in||'',l.m||''].join('|')))}}
+    if(M.length){L.push('BANK_LINES_MATCHING_AMOUNTS_YOU_TYPED id|date|payee|payee_id|category|unit|out|in|remark|purpose');M.forEach(l=>L.push([l.k,l.d,l.p.name,l.p.id,bcl(l.cat),unitName(l.unit),l.out||'',l.in||'',l.m||'',l.pu].join('|')))}}
   return L}
 
 /* ---------- events ---------- */
@@ -3597,7 +3660,8 @@ document.addEventListener('click',async e=>{const a=e.target.closest('[data-act]
     case 'bkAcct':B.acct=v;B.show=150;render();break;
     case 'bkKind':B.kind=v;B.show=150;if(view!=='bank'){view='bank';window.scrollTo(0,0)}render();break;
     case 'bkMore':B.show+=300;render();break;
-    case 'bkLine':openLine(id);break;
+    case 'bkLine':openLine(id,!!a.closest('#modal'));break;
+    case 'bkBack':lineReturn();break;
     case 'bkPayee':openPayee(id);break;
     case 'bkRole':B.role=v;B.pq='';render();break;
     case 'bkGoReview':closeModal();B.role='person';B.pq='';go('payees');break;
@@ -4151,20 +4215,28 @@ NavKit.init({
 </script>
 
 
-<script>// Plays every movement on the Received and sent dashboard in iPhone Safari, photographs each half way, and checks nothing is left behind.
+<script>// Plays every movement on the Received and sent dashboard in iPhone Safari at its own pace: how long until all is still, how many pictures a second, and is anything left behind. ?still=1 is the same page without movement, to tell the page from the machine.
 (()=>{const wait=ms=>new Promise(r=>setTimeout(r,ms)),q=new URLSearchParams(location.search),tag=q.get('tag')||'x',errs=[];addEventListener('error',e=>errs.push(e.message));addEventListener('unhandledrejection',e=>errs.push(String(e.reason)));
-const send=async(name,problems,x={})=>{const o={tag,name,problems,shot:true,...x};(window.__R=window.__R||[]).push(o);if(q.get('post'))await fetch('/r',{method:'POST',body:JSON.stringify(o)})};
+const T0=performance.now(),send=async(name,problems,x={})=>{const o={tag,name,problems,at:Math.round((performance.now()-T0)/1000),...x};(window.__R=window.__R||[]).push(o);if(q.get('post'))await fetch('/r',{method:'POST',body:JSON.stringify(o)})};
+const raf=()=>new Promise(r=>{let d=0;requestAnimationFrame(t=>{if(!d){d=1;r(t)}});setTimeout(()=>{if(!d){d=1;r(-1)}},2000)});
+const live=()=>document.getAnimations().filter(a=>a.playState==='running'&&a.timeline===document.timeline&&a.effect&&a.effect.getComputedTiming().iterations!==Infinity);
 const left=()=>{const L=[],m=document.querySelector('#modal');document.querySelectorAll('.im-o,.im-p').forEach(e=>L.push('left over '+e.className));document.querySelectorAll('.im-r,.im-s,.im-u').forEach(e=>L.push('class left '+e.className));
- for(const r of [document.querySelector('#irP'),m.hidden?null:document.querySelector('#mBody')])if(r)r.querySelectorAll('*').forEach(e=>{const c=getComputedStyle(e),b=e.getBoundingClientRect();if(b.bottom<0||b.top>innerHeight)return;if(!e.closest('svg')&&c.transform!=='none')L.push('still moved '+e.className);if(+c.opacity<.3)L.push('faint '+e.className);if(c.color==='rgba(0, 0, 0, 0)')L.push('clear '+e.className)});
+ for(const r of [document.querySelector('#irP'),m.hidden?null:document.querySelector('#mBody')])if(r)r.querySelectorAll('*').forEach(e=>{const c=getComputedStyle(e),b=e.getBoundingClientRect();if(b.bottom<0||b.top>innerHeight)return;if(!e.closest('svg')&&c.transform!=='none')L.push('still moved '+e.className);if(+c.opacity<.3&&e.tagName!=='INPUT')L.push('faint '+e.className);if(c.color==='rgba(0, 0, 0, 0)')L.push('clear '+e.className)});
  if(document.documentElement.scrollWidth>innerWidth)L.push('page too wide');return [...new Set(L)].slice(0,8)};
-const film=async(name,fn,at)=>{fn();await wait(90);const A=document.getAnimations();A.forEach(a=>{a.pause();a.currentTime=at});await wait(120);const roll=document.querySelectorAll('.im-o').length;await send(name+' half way',A.length?[]:['nothing moved'],{moving:A.length,roll});A.forEach(a=>a.play());await wait(1900);await send(name+' after',left())};
-(async()=>{for(let i=0;i<100&&!document.querySelector('#irP');i++)await wait(100);await wait(1500);
- const top=()=>scrollTo(0,document.querySelector('#irP').getBoundingClientRect().top+scrollY-70),tap=s=>()=>document.querySelector('#irP '+s).click();
- const P={ua:navigator.userAgent,spring:SPRING.slice(0,8),motion:!imOff()};await send('start',P.motion?[]:['movement is off'],P);
- IM.seen.clear();top();await wait(60);
- await film('opening',()=>render(),300);await film('sent',tap('.ir-tabs .out'),200);await film('July',tap('.ir-b [data-v="2026-07"]'),160);await film('October',tap('.ir-b [data-v="2026-10"]'),140);await film('who got it',tap('.ir-w [data-v="who"]'),200);tap('.ir-w [data-v="for"]')();await wait(900);
- await film('sheet',tap('.ir-l [data-id="food"]'),330);await film('into a name',()=>document.querySelector('#irWho .row').click(),160);closeModal();await wait(500);
- const S=['.ir-tabs .out','.ir-tabs .in','.ir-b button:nth-child(3)','.ir-b button:nth-child(7)'];for(let i=0;i<40;i++){tap(S[(i*7+(i>>2))%4])();await wait(30+(i*37)%120)}await wait(2000);await send('40 quick taps',left());
- const F=[];tap('.ir-tabs .out')();let l=await new Promise(r=>requestAnimationFrame(r));for(let i=0;i<50;i++){const t=await new Promise(r=>requestAnimationFrame(r));F.push(t-l);l=t}F.sort((a,b)=>a-b);await send('pace',[], {mid:F[25],p90:F[45]});
+/* runs one step and watches every frame until nothing moves */
+const step=async(name,fn,shot)=>{const t0=await raf(),s=performance.now();let l=t0,n=0,quiet=0,lost=0,moving=0;const F=[];fn();while(performance.now()-s<9000&&quiet<4){const t=await raf();if(t<0){lost++;l=performance.now();continue}F.push(t-l);l=t;n++;const k=live().length;moving=Math.max(moving,k);quiet=k?0:quiet+1}
+ const ms=Math.round(performance.now()-s);await wait(80);const G=F.slice(1).sort((a,b)=>a-b),P=left();if(quiet<4)P.push('still going after 9 s');if(lost)P.push(lost+' stalls over 2 s');await send(name,P,{ms,frames:n,moving,mid:Math.round(G[G.length>>1]||0),p90:Math.round(G[Math.floor(G.length*.9)]||0),worst:Math.round(G[G.length-1]||0),shot:!!shot})};
+(async()=>{for(let i=0;i<100&&!document.querySelector('#irP');i++)await wait(100);
+ let calm=0,w=0;while(calm<40&&performance.now()-T0<90000){const a=await raf(),b=await raf();w++;calm=a>0&&b>0&&b-a<40?calm+1:0}
+ const $q=s=>document.querySelector(s),top=()=>scrollTo(0,$q('#irP').getBoundingClientRect().top+scrollY-70),tap=s=>()=>$q('#irP '+s).click(),sel=(s,v)=>()=>{const e=$q(s);e.value=v;e.dispatchEvent(new Event('change',{bubbles:true}))};
+ await send('ready',calm<40?['screen never got smooth']:[],{ua:navigator.userAgent,spring:SPRING.slice(0,8),motion:!imOff(),shot:true});
+ IM.seen.clear();top();await wait(200);
+ await step('opening',()=>render(),1);await step('sent',tap('.ir-tabs .out'),1);await step('July',tap('.ir-b [data-v="2026-07"]'));await step('October',tap('.ir-b [data-v="2026-10"]'),1);await step('year',tap('.ir-x'));
+ await step('who got it',tap('.ir-w [data-v="who"]'),1);await step('sort by name',sel('#irP [data-sort]','name'),1);await step('sort by date',sel('#irP [data-sort]','date'),1);await step('purpose',tap('.ir-w [data-v="pur"]'),1);
+ await step('one purpose',tap('.ir-l .row'),1);await step('its payment',()=>$q('#mBody .row').click(),1);
+ {const i=$q('#bl_pu'),P=[];if(parseFloat(getComputedStyle(i).fontSize)<16)P.push('small text would zoom');const bx=[...document.querySelectorAll('#blf .field,#blf .btn')].map(e=>[e,e.getBoundingClientRect()]).filter(x=>x[1].width);bx.forEach(([a,r],k)=>bx.slice(k+1).forEach(([b,s])=>{if(r.left<s.right-1&&s.left<r.right-1&&r.top<s.bottom-1&&s.top<r.bottom-1&&!a.contains(b)&&!b.contains(a))P.push('overlap '+(a.textContent+'/'+b.textContent).slice(0,40))}));if(bx.some(([,r])=>r.right>innerWidth))P.push('off the side');await send('payment form',P,{ms:bx.length})}
+ await step('back to purpose',()=>$q('.ir-bk').click());closeModal();await wait(500);tap('.ir-w [data-v="for"]')();await wait(900);
+ await step('food sheet',tap('.ir-l [data-id="food"]'),1);await step('into a name',()=>$q('#irWho .row').click());closeModal();await wait(500);
+ const S=['.ir-tabs .out','.ir-tabs .in','.ir-b button:nth-child(3)','.ir-b button:nth-child(7)'];await step('40 quick taps',()=>{});for(let i=0;i<40;i++){tap(S[(i*7+(i>>2))%4])();await wait(30+(i*37)%120)}await step('after 40 quick taps',()=>{},1);
  await send('errors',errs);if(q.get('post'))await fetch('/done?tag='+tag,{method:'POST',body:'{}'});window.__done=1})()})();
 </script></body></html>

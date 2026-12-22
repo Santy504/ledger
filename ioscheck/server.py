@@ -11,6 +11,7 @@ class H(http.server.SimpleHTTPRequestHandler):
             n+=1; open('out/results.jsonl','a').write(json.dumps(o)+'\n')
             if o.get('shot') or o['problems']:
                 f='out/%s-%03d-%s.png'%(o['tag'],n,re.sub(r'\W+','_',o['name']))
-                subprocess.run(['xcrun','simctl','io',UDID,'screenshot',f],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+                try: subprocess.run(['xcrun','simctl','io',UDID,'screenshot',f],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,timeout=20)
+                except subprocess.TimeoutExpired: open('out/results.jsonl','a').write(json.dumps({'tag':o['tag'],'name':'(picture took over 20 s)','problems':[]})+'\n')
         s.send_response(200); s.end_headers(); s.wfile.write(b'ok')
 http.server.ThreadingHTTPServer(('127.0.0.1',8123),H).serve_forever()
