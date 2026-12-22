@@ -1,0 +1,153 @@
+/* NavKit: navigation upgrades for Catering Ledger.
+   Works with both looks (Clean and Kanakku book) because it only uses the app's own colour tokens:
+   --cover, --cover-ink, --cover-muted, --spice, --accent, --accent-ink, --fab, --fab-ink,
+   --surface, --sunk, --ink, --muted, --line, --bad, --f-body, --f-display.
+   Every animation is 150–400 ms and switches off with the system Reduce Motion setting. */
+
+:root {
+  --nk-ease: cubic-bezier(.2, .8, .2, 1);
+  --nk-gap: 12px;
+  --nk-bar-h: 62px;
+  --nk-bottom: max(10px, env(safe-area-inset-bottom, 0px));
+  --nk-fab-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+}
+
+/* ---------- 1. Floating pill tab bar (phones and small tablets) ---------- */
+@media (max-width: 1023.98px) {
+  :root { --nk-fab-bottom: calc(var(--nk-bar-h) + var(--nk-bottom) + 12px); }
+  main { padding-bottom: calc(var(--nk-bar-h) + var(--nk-bottom) + 96px) !important; }
+
+  .bnav {
+    left: calc(var(--nk-gap) + env(safe-area-inset-left, 0px));
+    right: calc(var(--nk-gap) + env(safe-area-inset-right, 0px));
+    bottom: var(--nk-bottom);
+    min-height: var(--nk-bar-h);
+    padding: 5px;
+    border-radius: 24px;
+    background: color-mix(in srgb, var(--cover) 84%, transparent);
+    -webkit-backdrop-filter: blur(18px) saturate(1.5);
+    backdrop-filter: blur(18px) saturate(1.5);
+    border: 1px solid rgb(255 255 255 / .09);
+    box-shadow: 0 10px 30px rgb(2 6 23 / .28), inset 0 1px 0 rgb(255 255 255 / .06);
+    isolation: isolate;
+    transition: transform .28s var(--nk-ease), opacity .2s;
+  }
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .bnav { background: var(--cover); }
+  }
+  .bn { min-height: 52px; border-radius: 19px; z-index: 1; }
+  .bn[aria-current="page"]::before { display: none; } /* the old stripe; the moving lozenge replaces it */
+
+  /* the lozenge that slides to the chosen tab */
+  .bn-ind {
+    position: absolute; z-index: 0; pointer-events: none;
+    top: 5px; bottom: 5px; left: 5px;
+    width: calc((100% - 10px) / var(--n, 5));
+    transform: translateX(calc(100% * var(--i, 0)));
+    border-radius: 19px;
+    background: rgb(255 255 255 / .12);
+    box-shadow: inset 0 -2px 0 var(--spice);
+    transition: transform .3s var(--nk-ease), opacity .2s;
+  }
+
+  /* ---------- 2. Shrinks on scroll: the bar slides away going down, comes back going up ---------- */
+  body.chrome-hidden .bnav { transform: translateY(calc(100% + var(--nk-bottom) + 8px)); }
+  body.chrome-hidden .nk-fab { transform: translateY(calc(var(--nk-bar-h) + 4px)); }
+  body.chrome-hidden .nk-fab .nk-fab-label { max-width: 0; opacity: 0; margin-left: -8px; }
+  body.chrome-hidden .nk-fab { padding: 0 16px; }
+
+  /* ---------- 7. Collapsing title: the brand block folds into one slim line with the section name ---------- */
+  .top .brand-row { transition: padding .22s var(--nk-ease); }
+  body.top-compact .top .brand-row { padding-block: 6px; flex-wrap: nowrap; }
+  body.nk-instant .top .brand-row { transition: none !important; }
+  body.top-compact .top .brand h1 { display: none; }
+  body.top-compact:not(.sync-warn) .top .brand p { display: none; }
+  body.top-compact.sync-warn .top .brand p { font-size: 12px; margin: 0; }
+  body.top-compact .top .nk-title { display: block; animation: nkFade .2s var(--nk-ease); }
+  body.top-compact .top .mark { width: 28px; height: 28px; }
+  body.top-compact .top .zchip { display: none; }
+  body.top-compact .top .month { font-size: 0; gap: 0; }
+  body.top-compact .top .month input { font-size: 16px; min-height: 36px; padding-block: 4px; }
+}
+
+/* ---------- 3. Animated icons: the tapped icon gives a small pop ---------- */
+.bn.bn-pop .ni { animation: nkPop .32s var(--nk-ease); }
+.bn:active .ni { transform: scale(.9); transition: transform .12s; }
+@keyframes nkPop { 0% { transform: scale(.82); } 55% { transform: scale(1.12); } 100% { transform: scale(1); } }
+@keyframes nkFade { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+/* ---------- 9. Badges ---------- */
+.bn-badge {
+  position: absolute; top: 5px; left: calc(50% + 5px);
+  min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px;
+  background: var(--bad, #C2410C); color: #fff;
+  font: 700 11px/18px var(--f-body, system-ui, sans-serif); text-align: center;
+  box-shadow: 0 0 0 2px var(--cover);
+}
+.bn-badge.dot { min-width: 10px; width: 10px; height: 10px; padding: 0; top: 9px; left: calc(50% + 8px); }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
+
+.nk-title { display: none; min-width: 0; font: 700 17px/1.2 var(--f-display, system-ui, sans-serif); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* ---------- 4. One "New" button that grows into a menu (replaces Scan bill + mic + Ask AI) ---------- */
+body.nk-menu-ready #aiDock { display: none !important; }
+.nk-fab {
+  position: fixed; z-index: 43;
+  right: calc(16px + env(safe-area-inset-right, 0px));
+  bottom: var(--nk-fab-bottom);
+  height: 56px; padding: 0 22px 0 16px; border: 0; border-radius: 28px;
+  display: flex; align-items: center; gap: 8px; cursor: pointer;
+  background: var(--fab, var(--accent)); color: var(--fab-ink, var(--accent-ink));
+  font: 700 16px var(--f-body, system-ui, sans-serif);
+  box-shadow: 0 10px 24px rgb(2 6 23 / .28);
+  transition: transform .28s var(--nk-ease), padding .28s var(--nk-ease), opacity .2s;
+}
+.nk-fab:focus-visible { outline: 3px solid var(--spice); outline-offset: 3px; }
+.nk-fab-ic { display: grid; place-items: center; width: 24px; height: 24px; transition: transform .26s var(--nk-ease); }
+.nk-fab-label { max-width: 120px; overflow: hidden; white-space: nowrap; transition: max-width .26s var(--nk-ease), opacity .2s, margin .26s var(--nk-ease); }
+body.nk-menu-open .nk-fab-ic { transform: rotate(45deg); }
+body.nk-menu-open .nk-fab .nk-fab-label { max-width: 120px; opacity: 1; margin-left: 0; }
+body.nk-menu-open .nk-fab { transform: none; }
+
+.nk-scrim {
+  position: fixed; inset: 0; z-index: 41; background: rgb(10 14 20 / .38);
+  opacity: 0; visibility: hidden; transition: opacity .22s, visibility 0s .22s;
+}
+body.nk-menu-open .nk-scrim { opacity: 1; visibility: visible; transition: opacity .22s; }
+.nk-menu {
+  position: fixed; z-index: 42;
+  right: calc(16px + env(safe-area-inset-right, 0px));
+  bottom: calc(var(--nk-fab-bottom) + 68px);
+  width: min(330px, calc(100vw - 32px));
+  max-height: calc(100vh - var(--nk-fab-bottom) - 140px); overflow-y: auto;
+  display: grid; gap: 8px; visibility: hidden; pointer-events: none;
+}
+.nk-menu button {
+  display: flex; align-items: center; gap: 12px; min-height: 58px; width: 100%;
+  padding: 8px 16px 8px 9px; border: 1px solid var(--line); border-radius: 18px;
+  background: var(--surface); color: var(--ink); text-align: left; cursor: pointer;
+  font: 600 16px/1.25 var(--f-body, system-ui, sans-serif);
+  box-shadow: 0 8px 24px rgb(2 6 23 / .16);
+  opacity: 0; transform: translateY(10px) scale(.96); transform-origin: bottom right;
+  transition: opacity .18s, transform .24s var(--nk-ease);
+  transition-delay: calc(var(--k, 0) * 28ms);
+}
+.nk-menu button small { display: block; color: var(--muted); font-weight: 500; font-size: 13px; }
+.nk-menu .nk-mi { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: var(--sunk); color: var(--accent); flex: none; }
+.nk-menu .nk-mi svg { width: 22px; height: 22px; }
+body.nk-menu-open .nk-menu { visibility: visible; pointer-events: auto; }
+body.nk-menu-open .nk-menu button { opacity: 1; transform: none; }
+
+/* the "New" button sits out of the way where it would cover the work */
+body.on-ask .nk-fab, body.nk-no-fab .nk-fab { display: none; }
+
+/* ---------- 5. Focus mode: no bar or button over forms, the keyboard, sheets or sign-in ---------- */
+body.focus-mode .bnav,
+body.focus-mode .nk-fab { transform: translateY(calc(100% + 140px)) !important; opacity: 0; pointer-events: none; }
+
+/* ---------- Reduce Motion: same layout, no movement ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .bnav, .bn-ind, .nk-fab, .nk-fab-ic, .nk-fab-label, .nk-menu button, .nk-scrim, .top .brand-row { transition: none !important; }
+  .bn.bn-pop .ni, .nk-title, body.top-compact .top .nk-title { animation: none !important; }
+  .nk-menu button { transform: none; }
+}
