@@ -719,6 +719,35 @@ body.sync-warn #sync::before,:root[data-look="kanakku"] body.sync-warn #sync::be
 .grid2{align-items:start;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}
 .panel>h3 .tot{font-size:16px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}
 
+/* Overview: money received from each institution */
+.ir-h{padding:14px 16px 4px;display:grid;gap:2px;justify-items:start}
+.ir-h h3{margin:0;font-size:16px;font-weight:700}
+.ir-v{font-size:clamp(28px,8.2vw,36px);line-height:1.15;font-weight:700;letter-spacing:-.03em;font-variant-numeric:tabular-nums lining-nums;margin-top:4px}
+.ir-t{margin:0;font-size:13.5px;color:var(--muted);min-height:32px;display:flex;align-items:center;gap:10px}
+.ir-x{border:0;background:none;font:inherit;font-weight:600;color:var(--accent);padding:0 6px;min-height:44px;margin:-6px 0;cursor:pointer;border-radius:8px}
+.ir-h .seg{margin-top:4px}
+.ir-c{padding:18px 16px 8px}
+.ir-b{position:relative;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr))}
+.ir-b button{border:0;background:none;padding:0;margin:0;font:inherit;font-size:12px;color:var(--muted);cursor:pointer;border-radius:8px;min-width:0}
+.ir-b button:disabled{cursor:default}
+.ir-b span{display:flex;align-items:flex-end;justify-content:center;height:124px}
+.ir-b i{width:min(24px,64%);border-radius:4px 4px 0 0;background:var(--money-in);transition:opacity .15s}
+.ir-b em{display:block;font-style:normal;line-height:28px}
+.ir.one .ir-b i{opacity:.35}.ir.one .ir-b button[aria-pressed="true"] i,.ir-b button:not(:disabled):hover i{opacity:1}
+.ir-b button[aria-pressed="true"] em{color:var(--ink);font-weight:700}
+.ir-l{border-top:1px solid var(--line)}
+.ir-m{display:flex;justify-content:flex-end;align-items:flex-end;gap:8px;margin-top:5px;color:var(--muted)}
+.ir-m small{font:500 12.5px/1 var(--f-body,inherit);min-width:32px;text-align:right}
+.ir-s{display:flex;align-items:flex-end;gap:2px;height:18px}
+.ir-s i{width:4px;border-radius:1px 1px 0 0;background:var(--money-in);opacity:.75}
+.ir.one .ir-s i{opacity:.35}.ir.one .ir-s i.on{opacity:1}
+.ir-n{padding:10px 16px 14px}
+.ir-d{background:color-mix(in srgb,var(--muted) 8%,transparent);min-height:0!important;padding-block:8px!important}
+tr[aria-current="true"] td{background:color-mix(in srgb,var(--money-in) 14%,transparent)}
+@media (max-width:359px){.ir-s{display:none}}
+@media (min-width:860px){.ir{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.ir-h,.ir-c{grid-column:1}.ir-c{align-self:end}.ir-l{grid-column:2;grid-row:1/3;border-top:0;border-left:1px solid var(--line)}.ir-n{grid-column:1/-1;border-top:1px solid var(--line)}.ir-b span{height:190px}}
+@media (prefers-reduced-motion:reduce){.ir-b i{transition:none}}
+
 /* money in and out by month */
 .mc{padding:4px 16px 14px}
 .mc-r{display:flex;flex-wrap:wrap;gap:2px 16px;align-items:baseline;font-size:13.5px;color:var(--muted);padding:10px 0 12px;min-height:44px}
@@ -1188,7 +1217,7 @@ function vDash(){
   const catRows=Object.entries(cats).sort((a,b)=>b[1]-a[1]);
   const modes=MODES.map(m=>[m,sum(cashEntries().filter(t=>t.mode===m),t=>t.dir==='in'?num(t.amount):-num(t.amount))]);
   const low=S.items.filter(i=>num(i.minStock)>0&&storeStock(i.id).h<num(i.minStock));
-  return head('Overview',mName(month),csvBtn('summary'))+heroCard(inT,outT)+quickRow()+
+  return head('Overview',mName(month),csvBtn('summary'))+heroCard(inT,outT)+instPanel()+quickRow()+
   `<div class="grid2">${payCard()}<div class="panel"><h3>Money in and out</h3>${chart6()}</div></div>
   <div class="tiles">
     ${tile('Billed to institutions',inr0(sum(sales,'total')),`${sales.length} bill${sales.length===1?'':'s'} this month`,'','bills')}
@@ -1833,6 +1862,10 @@ document.addEventListener('click',async e=>{
     case 'allPresent':{const d=+todayISO().slice(8);activeEmps(UI.unit).forEach(e=>{if(dayStr(month,e.id)[d-1]==='-')setDay(month,e.id,d,'P')});render();toast('Marked present for today');break}
     case 'pay':{const em=byId('employees',a.dataset.e),cat=a.dataset.c;openModal(cat==='Salary'?'Pay salary':'Give advance',payForm(em,cat),el=>{const f=el.querySelector('#spf');f.onsubmit=ev=>{ev.preventDefault();const o=readForm(f);guard(async()=>{await put('txns',null,{dir:'out',category:cat,party:em.name,empId:em.id,unitId:em.unitId||'',salMonth:month,amount:num(o.amount),date:o.date,mode:o.mode,note:o.note});closeModal()},'Recorded')}});break}
     case 'supOpen':openSup(id);break;
+    case 'irP':UI.irP=v;UI.irM='';irShow(`[data-act="irP"][data-v="${v}"]`);break;
+    case 'irM':UI.irM=UI.irM===v?'':v;irShow(`.ir-b [data-v="${v}"]`);break;
+    case 'instOpen':openInst(id,a.dataset.m);break;
+    case 'instPDF':instPDF(id,a.dataset.m);break;
     case 'supPDF':supPDF(id,a.dataset.m);break;
     case 'payVendor':{const s=byId('suppliers',id);openModal('Pay '+s.name,vendorPayForm(s),el=>{const f=el.querySelector('#vpf');f.onsubmit=ev=>{ev.preventDefault();const o=readForm(f);guard(async()=>{await put('txns',null,{dir:'out',category:'Supplier payment',supplierId:s.id,party:s.name,amount:num(o.amount),date:o.date,mode:o.mode,note:o.note||'Daily orders'});closeModal()},'Payment recorded')}});break}
     case 'csv':save(`${k}-${month}.csv`,toCSV(csvFor(k)));break;
@@ -2211,6 +2244,7 @@ function aiContext(){
   L.push('\nDAILY_ORDERS_THIS_MONTH date|unit|item|vendor|qty|uom|rate|amount|paid');
   orderRows().filter(r=>inMonth(r.date)).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,120).forEach(r=>L.push(line(r.date,r.unitName,r.item,r.supplierName||'local',r.qty,r.uom,r.rate,r.amount,r.paid?'yes':liveDue(r.date)?'no':'settled')));
   L.push(...supplyAI(line));
+  L.push(...instAI(line));
   L.push('\nCASH_BOOK_THIS_MONTH date|in/out|category|party|unit|mode|amount|tds|note');
   ce.sort(byDate).slice(0,120).forEach(t=>L.push(line(t.date,t.dir,t.category,t.party,unitName(t.unitId),t.mode,t.amount,t.tds||'',t.note)));
   L.push('\nINSTITUTION_BILLS_THIS_MONTH bill_no|date|institution|unit|period|total|pending');
@@ -2227,6 +2261,7 @@ How to answer:
 - Keep replies short and practical: a direct answer first, then at most a few lines or a small list. Use ₹ with Indian digit grouping (₹1,50,000).
 - What we owe a supplier is "total" in SUPPLIER_DUES = stock bills due + daily orders unpaid + old balance - paid on account.${duesFrom()?` Supplier dues count stock and payments from ${duesFrom()} only: anything before that is settled, except an amount shown under old_balance. When you state a due that has an old balance, say how much of it is old.`:''}
 - "How much did a vendor supply", for a unit, a month or a day: use DAILY_ORDERS_THIS_MONTH, SUPPLY_BY_MONTH and EARLIER_SUPPLY_BY_DAY, and give each unit separately. To see it in the app: Dues › To pay, tap the vendor.
+- "How much did we get" from an institution, for a month or the year: use RECEIVED_FROM_INSTITUTIONS (bank statements plus receipts typed in the app). Money from PhonePe Limited (PHONEPE LIMITED, PhonePe settlements) is the daily collection of the unit it is tagged to: MVC, the Veterinary College canteen. For one day use DAILY_COLLECTION_BY_DAY; dates are the day the money reached the bank. To see it in the app: Overview, "Received from institutions", tap the institution.
 - Entries marked "(example)" are sample data the owner hasn't removed yet; mention that if it matters.
 
 Recording entries:
@@ -2727,7 +2762,7 @@ async function aiBoot(c){
    docs/<id>: {name,type,gid,month,note,assetId,ct,size,at} — filed documents (bills, statements, papers)
    settings/bank: statement period, opening and closing balance */
 const BC={
- inc_catering:['Catering income from institutions','inc'],inc_canteen:['Canteen sales (PhonePe / counter)','inc'],purchase_adv:['Purchases via Santhosh (accounts & purchase)','exp'],inc_other:['Other income','inc'],
+ inc_catering:['Catering income from institutions','inc'],inc_canteen:['Daily collection (PhonePe / counter)','inc'],purchase_adv:['Purchases via Santhosh (accounts & purchase)','exp'],inc_other:['Other income','inc'],
  milk:['Milk & Dairy','exp'],meat:['Chicken, Meat & Eggs','exp'],bakery:['Bread, Bakery & Biscuits','exp'],provisions:['Provisions & Groceries','exp'],
  veg:['Vegetables, Fruits & Mushrooms','exp'],gas:['Gas & Fuel','exp'],salary:['Salaries & Wages','exp'],rent:['Rent & Licence Fees','exp'],
  prof:['Audit, GST & Professional Fees','exp'],transport:['Transport','exp'],tender:['Tender, GeM & Bank Guarantee Charges','exp'],insurance:['Insurance','exp'],
@@ -3221,6 +3256,88 @@ function heroCard(inT,outT){const st=bset(),k=(cls,l,v,go,p)=>`<button class="${
   return `<section class="hero" aria-label="Bank and books"><button class="hero-m" data-act="tab" data-v="bank"><span class="hero-l">Bank balance on ${fmtD(st.to)}</span><span class="hero-v">${inr0(sum(AC,'closing'))}</span>${AC.length>1?`<span class="hero-s">${AC.map(a=>esc(a.short)+' '+inr0(a.closing)).join(' · ')}</span>`:`<span class="hero-s">${esc(st.bank)} …${esc(String(st.account).slice(-4))}</span>`}</button>
    <div class="hero-f"><p class="hero-c">${fyL(y)}, before the people still to sort</p><div class="hero-k">${k('up','Income',inr0(d.ti),'reports',UP)}${k('dn','Expenses',inr0(d.te),'reports',DN)}${k('eq',d.net>=0?'Profit':'Loss',inr0(d.net),'reports',EQ)}</div></div>
    ${n?`<button class="hero-n" data-act="bkGoReview"><span>${n} ${n===1?'person':'people'} still to sort</span><b>${inr0(sum(rev,'out'))}</b>${CHEV}</button>`:''}</section>`}
+
+/* ---------- Money received from each institution ----------
+   Bank lines filed as income, plus receipts typed in the app that no statement covers yet.
+   PhonePe settlements have no institution of their own: they count under the institution of the unit they belong to (MVC). */
+const instShort=n=>String(n||'').replace(/\s*\(.*?\)/g,'').split(' / ')[0].replace(/^The /,'').trim();
+function instRows(){
+  const R=[],ofUnit=id=>{const u=id&&byId('units',id);return u&&u.instId?byId('institutions',u.instId):null};
+  for(const l of bk().lines){
+    if(l.kind!=='inc')continue;const a=r2(l.in-l.out);if(!a)continue;
+    const i=(l.p.iid&&byId('institutions',l.p.iid))||ofUnit(l.unit);if(!i&&l.cat==='inc_other')continue;
+    R.push({k:i?i.id:'p:'+l.p.id,n:i?i.name:l.p.name,d:l.d,a,daily:l.cat==='inc_canteen',line:l.k,ref:l.r||'',src:l.acct==='sbi'?'SBI':'Yes Bank'});
+  }
+  for(const t of appEntries(['0000','9999'])){
+    if(t.dir!=='in'||t.category==='Other income')continue;
+    const b=t.billId&&byId('bills',t.billId),i=(b&&byId('institutions',b.partyId))||S.institutions.find(x=>x.name===t.party)||ofUnit(t.unitId);
+    R.push({k:i?i.id:'x:'+(t.party||t.category),n:i?i.name:t.party||t.category,d:t.date,a:num(t.amount),daily:t.category==='Canteen sales',tx:t.id,ref:t.note||'',src:t.mode||'Cash'});
+  }
+  return R.filter(x=>x.d).sort((x,y)=>x.d<y.d?-1:x.d>y.d?1:0);
+}
+const dayM=d=>(+d.slice(8))+' '+new Date(d+'T00:00').toLocaleString('en-IN',{month:'short'});
+const ymAdd=(ym,k)=>{const d=new Date(+ym.slice(0,4),+ym.slice(5,7)-1+k,1);return d.getFullYear()+'-'+pad(d.getMonth()+1)};
+function instGroups(R){const G={};for(const x of R){const g=G[x.k]=G[x.k]||{k:x.k,n:x.n,a:0,day:0,c:0,last:x,m:{}};g.a+=x.a;if(x.daily)g.day+=x.a;g.c++;g.last=x;const m=x.d.slice(0,7);g.m[m]=(g.m[m]||0)+x.a}
+  return Object.values(G).sort((a,b)=>b.a-a.a)}
+/* the period on screen: a financial year or everything, and one month of it when a column is tapped */
+function instView(){
+  const A=instRows();if(!A.length)return null;
+  const ys=[...new Set(A.map(x=>fyOf(x.d)))].sort(),all=UI.irP==='all',y=ys.includes(+UI.irP)?+UI.irP:ys.includes(bFY())?bFY():ys[ys.length-1];
+  const P=all?A:A.filter(x=>fyOf(x.d)===y),ms=[];
+  for(let m=P[0].d.slice(0,7),z=P[P.length-1].d.slice(0,7);m<=z;m=ymAdd(m,1))ms.push(m);
+  const T={};P.forEach(x=>{const m=x.d.slice(0,7);T[m]=(T[m]||0)+x.a});
+  const m=T[UI.irM]?UI.irM:'';
+  return {A,P,ys,all,y,ms,T,m,name:all?'All dates':fyL(y),R:m?P.filter(x=>x.d.startsWith(m)):P};
+}
+function instPanel(){
+  const v=instView();if(!v)return '';
+  const G=instGroups(v.R),GP=instGroups(v.P),tot=sum(v.R,'a'),cm=v.ms.slice(-12),top=Math.max(...cm.map(m=>v.T[m]||0),1),p=10**Math.floor(Math.log10(top)),max=[1,2,3,4,5,6,8,10].map(x=>x*p).find(x=>x>=top);
+  const ax=n=>'₹'+short(n).replace('.0',''),quiet=v.m?GP.filter(g=>!g.m[v.m]):[],st=accts().map(a=>a.to).filter(Boolean).sort();
+  const spark=g=>{const hi=Math.max(...cm.map(m=>g.m[m]||0),1);return `<span class="ir-s" aria-hidden="true">${cm.map(m=>`<i class="${m===v.m?'on':''}" style="height:${g.m[m]>0?Math.max(12,g.m[m]/hi*100).toFixed(0):0}%"></i>`).join('')}</span>`};
+  const share=a=>{const x=a/tot*100;return x<1?'&lt;1%':Math.round(x)+'%'};
+  const whole=Object.fromEntries(GP.map(g=>[g.k,g]));
+  return `<section class="panel ir${v.m?' one':''}" id="irP" aria-label="Money received from institutions"><div class="ir-h"><h3>Received from institutions</h3>
+    <div class="ir-v" aria-live="polite">${inr0(tot)}</div><p class="ir-t">${v.m?`${mName(v.m)} <button type="button" class="ir-x" data-act="irM" data-v="${v.m}">Show ${v.all?'all dates':'the year'}</button>`:`${v.name}, from ${G.length} institution${G.length===1?'':'s'}`}</p>
+    ${v.ys.length>1?seg('irP',v.all?'all':String(v.y),[...v.ys.slice(-2).map(y=>[String(y),fyL(y)]),['all','All']]):''}</div>
+   <div class="ir-c"><div class="mc-p">${[1,.5,0].map(f=>`<i class="mc-g" style="bottom:calc(28px + (100% - 28px)*${f})"><em>${f?ax(max*f):'0'}</em></i>`).join('')}
+    <div class="ir-b" style="--n:${cm.length}">${cm.map(m=>`<button type="button" data-act="irM" data-v="${m}" aria-pressed="${m===v.m}"${v.T[m]?'':' disabled'} title="${mName(m)}: ${inr0(v.T[m]||0)}" aria-label="${mName(m)}: ${inr0(v.T[m]||0)} received"><span><i style="height:${v.T[m]?Math.max(1.5,v.T[m]/max*100).toFixed(1):0}%"></i></span><em>${mName(m,'short').replace(/ \d+$/,'')}</em></button>`).join('')}</div></div></div>
+   <div class="list ir-l">${G.map(g=>`<button class="row has-av" data-act="instOpen" data-id="${esc(g.k)}" data-m="${v.m}">${avatar(instShort(g.n))}<div><div class="t">${esc(instShort(g.n))}</div><div class="s">${g.day?`Daily collection ${inr0(g.day)}${g.a-g.day>0.5?`, bills ${inr0(g.a-g.day)}`:''}`:`${g.c} payment${g.c===1?'':'s'}, last ${dayM(g.last.d)}`}</div></div><div class="amt">${inr0(g.a)}<div class="ir-m">${spark(whole[g.k])}<small>${share(g.a)}</small></div></div></button>`).join('')}</div>
+   <p class="hint ir-n">${quiet.length?`Nothing in ${mName(v.m,'short')} from ${esc(quiet.map(g=>instShort(g.n)).join(', '))}. `:''}${st.length?`From bank statements up to ${fmtD(st[st.length-1])}. Newer money shows once the next statement is loaded.`:'From your Cash book.'}${v.ms.length>12?' The chart shows the last 12 months.':''}</p></section>`;
+}
+function irShow(sel){const o=$('#irP');if(!o){render();return}o.outerHTML=instPanel();const b=sel&&document.querySelector('#irP '+sel);if(b)b.focus({preventScroll:true})}
+
+/* one institution: month by month, then every payment by date (each day's collection for MVC) */
+function instSheet(k,m){
+  const v=instView(),P=(v?v.P:[]).filter(x=>x.k===k),L=m?P.filter(x=>x.d.startsWith(m)):P,tot=sum(L,'a'),day=L.filter(x=>x.daily),bill=L.filter(x=>!x.daily),both=P.some(x=>x.daily)&&P.some(x=>!x.daily),dl1=P.some(x=>x.daily);
+  const M={};P.forEach(x=>{const y=x.d.slice(0,7),t=M[y]=M[y]||{m:y,d:0,b:0,c:0};t[x.daily?'d':'b']+=x.a;t.c++});const ms=Object.values(M).sort((a,b)=>b.m.localeCompare(a.m));
+  const D={};day.forEach(x=>D[x.d]=(D[x.d]||0)+x.a);const dn=Object.keys(D).length,best=Object.entries(D).sort((a,b)=>b[1]-a[1])[0],rec=sum(S.bills.filter(b=>b.kind==='sale'&&b.partyId===k),b=>Math.max(0,billBal(b)));
+  const cap=m||L.length<=60?L.length:31,show=[...L].reverse().slice(0,cap),byD={};show.forEach(x=>(byD[x.d]=byD[x.d]||[]).push(x));
+  const wd=d=>new Date(d+'T00:00').toLocaleDateString('en-IN',{weekday:'short'});
+  const row=x=>`<button class="row" data-act="${x.line?'bkLine':'editTx'}" data-id="${esc(x.line||x.tx)}"><div><div class="t">${fmtD(x.d)} <span class="muted" style="font-weight:400">${wd(x.d)}</span></div><div class="s">${x.daily?'Daily collection':'Bill payment'}, ${esc(x.src)}</div></div><div class="amt">${inr(x.a)}</div></button>`;
+  const months=`<h3 style="font-size:15px;margin:16px 0 6px">Month by month</h3>
+  <div class="tbl-wrap"><table><thead><tr><th>Month</th>${both?'<th class="r">Daily collection</th><th class="r">Bills</th>':'<th class="r">Payments</th>'}<th class="r">Received</th></tr></thead><tbody>${ms.map(x=>`<tr class="click" data-act="instOpen" data-id="${esc(k)}" data-m="${x.m}"${x.m===m?' aria-current="true"':''}><td>${mName(x.m,'short')}</td>${both?`<td class="r num">${x.d?inr0(x.d):''}</td><td class="r num">${x.b?inr0(x.b):''}</td>`:`<td class="r num">${x.c}</td>`}<td class="r num"><b>${inr0(x.d+x.b)}</b></td></tr>`).join('')}</tbody><tfoot><tr><td>Total</td>${both?`<td class="r num">${inr0(sum(ms,'d'))}</td><td class="r num">${inr0(sum(ms,'b'))}</td>`:`<td class="r num">${sum(ms,'c')}</td>`}<td class="r num">${inr0(sum(P,'a'))}</td></tr></tfoot></table></div>`;
+  const days=`<h3 style="font-size:15px;margin:16px 0 6px">${m?`Date by date, ${mName(m)}`:cap<L.length?`Latest ${cap} entries`:'Every payment'}</h3>${cap<L.length?'<p class="hint" style="margin-bottom:6px">Tap a month above to see every day of it.</p>':''}
+  <div class="panel"><div class="list">${Object.entries(byD).map(([d,xs])=>(xs.length>1?`<div class="row static ir-d"><div class="t">${fmtD(d)}, day total</div><div class="amt"><b>${inr(sum(xs,'a'))}</b></div></div>`:'')+xs.map(row).join('')).join('')}</div></div>`;
+  return `<div class="filters" style="margin-bottom:10px"><label class="field" for="irSel" style="flex:1 1 180px"><span>Period</span><select id="irSel">${opt('',v.name,!m)}${ms.map(x=>opt(x.m,mName(x.m),x.m===m)).join('')}</select></label></div>
+  <div class="tiles" style="margin-bottom:12px">${tile('Received',inr0(tot),m?mName(m,'short'):v.name,'in')}${dl1?tile('Average a day',inr0(dn?sum(day,'a')/dn:0),`${dn} collection day${dn===1?'':'s'}`)+(best?tile('Best day',inr0(best[1]),fmtD(best[0])):''):tile('Payments',L.length,L.length?`last on ${fmtD(L[L.length-1].d)}`:'')}${rec?tile('Still to collect',inr0(rec),'bills in the app','out'):''}</div>
+  ${m?days+months:months+days}
+  ${dl&&L.length?`<div class="actions" style="margin-top:12px"><button class="btn" type="button" data-act="instPDF" data-id="${esc(k)}" data-m="${m}">PDF statement</button></div>`:''}`;
+}
+function openInst(k,m){const v=instView(),x=v&&v.P.find(r=>r.k===k);if(!x)return;m=m&&v.P.some(r=>r.k===k&&r.d.startsWith(m))?m:'';
+  openModal(instShort(x.n),instSheet(k,m),el=>{const s=el.querySelector('#irSel');if(s)s.onchange=()=>openInst(k,s.value)});$('#mBody').scrollTop=0}
+async function instPDF(k,m){const v=instView(),L=(v?v.P:[]).filter(x=>x.k===k&&(!m||x.d.startsWith(m)));if(!L.length)return;
+  const n=instShort(L[0].n),per=m?mName(m):v.name,M={};L.forEach(x=>{const y=x.d.slice(0,7);M[y]=(M[y]||0)+x.a});
+  await makePDF(`${profile().name||'SKYFLY Catering Service'} - received from ${n} - ${per}.pdf`.replace(/[\/\\:]/g,'-'),`Received from ${n}`,`${per}. As credited in the bank statements and entered in the books. Prepared ${fmtD(todayISO())}.`,[
+    {h:'Month by month',head:['Month','Received'],body:Object.entries(M).map(([y,a])=>[mName(y),rs(a)]),foot:['Total',rs(sum(L,'a'))],cols:{1:{halign:'right'}}},
+    {h:'Date by date',head:['Date','For','Reference','Received in','Amount'],body:L.map(x=>[fmtD(x.d),x.daily?'Daily collection':'Bill payment',x.ref,x.src,rs(x.a)]),foot:['Total','','','',rs(sum(L,'a'))],cols:{4:{halign:'right',cellWidth:80}}}])}
+/* the same figures for the assistant */
+function instAI(line){const A=instRows();if(!A.length)return [];const M={},D={},from=ymAdd(A[A.length-1].d.slice(0,7),-12);
+  A.forEach(x=>{const m=x.d.slice(0,7);if(m>=from){const t=M[m+'|'+x.k]=M[m+'|'+x.k]||{m,n:x.n,d:0,b:0};t[x.daily?'d':'b']+=x.a}if(x.daily)(D[x.d+'|'+x.k]=D[x.d+'|'+x.k]||{d:x.d,n:x.n,a:0}).a+=x.a});
+  const L=['\nRECEIVED_FROM_INSTITUTIONS month|institution|daily_collection|bill_payments|total'];
+  Object.values(M).sort((a,b)=>b.m.localeCompare(a.m)||b.d+b.b-a.d-a.b).forEach(t=>L.push(line(t.m,t.n,r2(t.d),r2(t.b),r2(t.d+t.b))));
+  const T=Object.values(D).sort((a,b)=>b.d.localeCompare(a.d)).slice(0,62);
+  if(T.length){L.push('\nDAILY_COLLECTION_BY_DAY date|institution|amount (latest days)');T.forEach(t=>L.push(line(t.d,t.n,r2(t.a))))}
+  return L}
 
 /* ---------- AI assistant context ---------- */
 function bankAI(){const st=bset();if(!st||!S.bankm.length)return [];const L=[];const y=bFY(),r=[`${y}-04-01`,`${y+1}-03-31`],d=plData(r),all=['0000','9999'];

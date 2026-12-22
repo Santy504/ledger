@@ -1,5 +1,5 @@
 // Catering Ledger offline support. Change VERSION whenever you upload new files.
-const VERSION = 'ledger-v18';
+const VERSION = 'ledger-v19';
 const FONTS = ['IBMPlexSans-latin-3', 'IBMPlexSans-latin-ext-2', 'HankenGrotesk-latin-1', 'HankenGrotesk-latin-ext-0', 'SplineSansMono-latin-5', 'SplineSansMono-latin-ext-4', 'ZillaSlab-latin-7', 'ZillaSlab-latin-9', 'ZillaSlab-latin-11', 'ZillaSlab-latin-ext-6', 'ZillaSlab-latin-ext-8', 'ZillaSlab-latin-ext-10'].map(f => './fonts/' + f + '.woff2');
 const SHELL = ['./index.html', './config.js', './runtime.js', './supabase.js', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './nav-kit.css', './nav-kit.js', ...FONTS];
 self.addEventListener('install', e => { e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting())); });
