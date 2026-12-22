@@ -4,7 +4,7 @@ on:
   push:
     branches: [check-ios-forms]
 permissions:
-  contents: read
+  contents: write
 jobs:
   check:
     runs-on: ${{ matrix.os }}
@@ -33,7 +33,12 @@ jobs:
           for t in ('before','after'):
               r=[x for x in R if x['tag']==t]; b=[x for x in r if x['problems']]
               print('==',t,len(r),'screens,',len(b),'with problems')
-              for x in b: print('  ',x['name']+':',' ; '.join(x['problems'][:5])[:400])"
-      - uses: actions/upload-artifact@v4
+              for x in b: print('  ',x['name']+':',' ; '.join(x['problems'][:5])[:400])" | tee out/summary.txt
+      - name: Save the results to a branch
         if: always()
-        with: { name: "shots-${{ matrix.os }}", path: ioscheck/out }
+        working-directory: ioscheck/out
+        run: |
+          sips -Z 1300 *.png >/dev/null 2>&1 || true
+          git init -q -b "check-ios-out-${{ matrix.os }}" && git add -A
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -q -m "Form check results (made-up data)"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD
