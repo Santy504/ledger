@@ -1,0 +1,110 @@
+{"tag": "before", "name": "page dash", "problems": ["page is 6 wider than the screen", "month picker leaves its button by 22"], "shot": false}
+{"tag": "before", "name": "page ask", "problems": ["page is 6 wider than the screen", "page slides sideways by 6", "month picker leaves its button by 22"], "shot": false}
+{"tag": "before", "name": "page bank", "problems": ["page is 6 wider than the screen", "page slides sideways by 6", "month picker leaves its button by 22"], "shot": false}
+{"tag": "before", "name": "page payees", "problems": ["page is 6 wider than the screen", "page slides sideways by 6", "month picker leaves its button by 22"], "shot": false}
+{"tag": "before", "name": "page reports", "problems": ["page is 6 wider than the screen", "page slides sideways by 6", "month picker leaves its button by 22"], "shot": false}
+{"tag": "before", "name": "page files", "problems": ["page is 6 wider than the screen", "page slides sideways by 6", "month picker leaves its button by 22", "tick box is 22x44: ff_read<input:checkbox>", "leaves its field by 22: ff_month<input:month>"], "shot": false}
+{"tag": "before", "name": "page gst", "problems": ["page is 6 wider than the screen", "page slides sideways by 6", "month picker leaves its button by 22"], "shot": false}
+{"tag": "before", "name": "page gst > Returns", "problems": ["page is 6 wider than the screen", "page slides sideways by 6", "month picker leaves its button by 22"]}
+{"tag": "before", "name": "page gst > Purchases with GST", "problems": ["page is 6 wider than the screen", "page slides sideways by 6", "month picker leaves its button by 22", "leaves its field by 22: gp_date<input:date>"]}
+{"tag": "before", "name": "page gst > Filing calendar", "problems": ["page is 6 wider than the screen", "page slides sideways by 6", "month picker leaves its button by 22"]}
+{"tag": "before", "name": "page gst > GST setup", "problems": ["page is 6 wider than the screen", "page slides sideways by 6", "month picker leaves its button by 22", "text cut by 10: gs_fil<select:select-one>", "text cut by 174: gs_sac<select:select-one>"]}
+{"tag": "before", "name": "page dues", "problems": ["page is 6 wider than the screen", "page slides sideways by 6", "month picker leaves its button by 22"], "shot": false}
+{"tag": "before", "name": "page dues > To collect", "problems": ["page is 6 wider than the screen", "page slides sideways by 6", "month picker leaves its button by 22"]}
+{"tag": "before", "name": "page dues > To pay", "problems": ["page is 6 wider than the screen", "page slides sideways by 6", "month picker leaves its button by 22"]}
+{"tag": "before", "name": "page orders", "problems": ["page is 6 wider than the screen", "page slides sideways by 6", "month picker leaves its button by 22", "leaves its field by 22: pickDate<input:date>", "overlap 14x3: pickDate<input:date> / Unit<span>", "overlap 14x40: pickDate<input:date> / pickUnit<select:select-one>"], "shot": false}
+{"tag": "before", "name": "page stock", "problems": ["page is 6 wider than the screen", "page slides sideways by 6", "month picker leaves its button by 22"], "shot": false}
+{"tag": "before", "name": "page stock > Received from suppliers", "problems": ["page is 6 wider than the screen", "page slides sideways by 6", "month picker leaves its button by 22"]}
+{"tag": "before", "name": "page stock > Sent to units", "problems": ["page is 6 wider than the screen", "page slides sideways by 6", "month picker leaves its button by 22"]}
+{"tag": "before", "name": "page stock > Store stock", "problems": ["page is 6 wider than the screen", "page slides sideways by 6", "month picker leaves its button by 22"]}
+{"tag": "before", "name": "page bills", "problems": ["page is 6 wider than the screen", "page slides sideways by 6", "month picker leaves its button by 22"], "shot": false}
+{"tag": "before", "name": "page bills > Dec 26", "problems": ["page is 6 wider than the screen", "page slides sideways by 6", "month picker leaves its button by 22"]}
+{"tag": "before", "name": "page bills > All unpaid", "problems": ["page is 6 wider than the screen", "page slides sideways by 6", "month picker leaves its button by 22"]}
+{"tag": "before", "name": "page txns", "problems": ["page is 6 wider than the screen", "page slides sideways by 6", "month picker leaves its button by 22"], "shot": false}
+{"tag": "before", "name": "page txns > All", "problems": ["page is 6 wider than the screen", "page slides sideways by 6", "month picker leaves its button by 22"]}
+{"tag": "before", "name": "page txns > Money in", "problems": ["page is 6 wider than the screen", "page slides sideways by 6", "month picker leaves its button by 22"]}
+{"tag": "before", "name": "page txns > Money out", "problems": ["page is 6 wider than the screen", "page slides sideways by 6", "month picker leaves its button by 22"]}
+{"tag": "before", "name": "page staff", "problems": ["page is 6 wider than the screen", "page slides sideways by 6", "month picker leaves its button by 22"], "shot": false}
+{"tag": "before", "name": "page masters", "problems": ["page is 6 wider than the screen", "page slides sideways by 6", "month picker leaves its button by 22"], "shot": false}
+{"tag": "before", "name": "page masters > Units", "problems": ["page is 6 wider than the screen", "page slides sideways by 6", "month picker leaves its button by 22"]}
+{"tag": "before", "name": "page masters > Institutions", "problems": ["page is 6 wider than the screen", "page slides sideways by 6", "month picker leaves its button by 22"]}
+{"tag": "before", "name": "page masters > Suppliers", "problems": ["page is 6 wider than the screen", "page slides sideways by 6", "month picker leaves its button by 22"]}
+{"tag": "before", "name": "page masters > Raw materials", "problems": ["page is 6 wider than the screen", "page slides sideways by 6", "month picker leaves its button by 22"]}
+{"tag": "before", "name": "page masters > Employees", "problems": ["page is 6 wider than the screen", "page slides sideways by 6", "month picker leaves its button by 22"]}
+{"tag": "before", "name": "page masters > Business", "problems": ["page is 6 wider than the screen", "page slides sideways by 6", "month picker leaves its button by 22", "leaves its field by 22: f_duesFrom<input:date>"]}
+{"tag": "before", "name": "page masters > Zoho Books", "problems": ["page is 6 wider than the screen", "page slides sideways by 6", "month picker leaves its button by 22"]}
+{"tag": "before", "name": "Add employee", "problems": ["leaves its field by 22: f_joined<input:date>", "overlap 10x40: f_joined<input:date> / f_active<select:select-one>", "heights 44.0 and 40.0: f_name<input:text> / f_unitId<select:select-one>", "heights 47.0 and 40.0: f_joined<input:date> / f_active<select:select-one>", "text cut by 57: f_unitId<select:select-one>", "form slides sideways by 28"], "shot": true}
+{"tag": "before", "name": "Add unit", "problems": ["heights 44.0 and 40.0: f_name<input:text> / f_instId<select:select-one>"], "shot": true}
+{"tag": "before", "name": "Add supplier", "problems": ["heights 44.0 and 40.0: f_name<input:text> / f_type<select:select-one>", "text cut by 19: f_type<select:select-one>"], "shot": true}
+{"tag": "before", "name": "Add institution", "problems": ["heights 44.0 and 40.0: f_name<input:text> / f_type<select:select-one>"], "shot": true}
+{"tag": "before", "name": "Add item", "problems": ["heights 44.0 and 40.0: f_name<input:text> / f_unit<select:select-one>"], "shot": true}
+{"tag": "before", "name": "Cash entry", "problems": ["off screen: t_date<input:date> 203-397 of 393", "leaves its field by 22: t_date<input:date>", "leaves its field by 22: t_sal<input:month>", "overlap 10x44: t_sal<input:month> / t_party<input:text>", "heights 44.0 and 47.0: t_amount<input:number> / t_date<input:date>", "heights 47.0 and 44.0: t_sal<input:month> / t_party<input:text>", "text cut by 61: t_unit<select:select-one>", "form slides sideways by 4"], "shot": true}
+{"tag": "before", "name": "Edit cash entry", "problems": ["off screen: t_date<input:date> 203-397 of 393", "leaves its field by 22: t_date<input:date>", "heights 44.0 and 47.0: t_amount<input:number> / t_date<input:date>", "text cut by 61: t_unit<select:select-one>", "text cut by 20: t_sup<select:select-one>", "form slides sideways by 4"], "shot": true}
+{"tag": "before", "name": "Daily order", "problems": ["tick box is 171x44: paid<input:checkbox>", "tick box is 171x44: paid<input:checkbox>", "leaves its field by 73: o_date<input:date>", "overlap 57x44: o_date<input:date> / dayStep<button:button>", "heights 47.0 and 40.0: o_date<input:date> / o_unit<select:select-one>", "heights 44.0 and 40.0: qty<input:number> / uom<select:select-one>", "heights 40.0 and 44.0: uom<select:select-one> / rate<input:number>", "heights 44.0 and 36.0: amount<input:number> / mode<select:select-one>", "heights 44.0 and 40.0: qty<input:number> / uom<select:select-one>", "heights 40.0 and 44.0: uom<select:select-one> / rate<input:number>", "heights 44.0 and 36.0: amount<input:number> / mode<select:select-one>", "text cut by 57: o_unit<select:select-one>", "form slides sideways by 28"], "shot": true}
+{"tag": "before", "name": "Stock received", "problems": ["leaves its field by 22: p_date<input:date>", "overlap 10x47: p_date<input:date> / p_due<input:date>", "off screen: p_due<input:date> 203-397 of 393", "leaves its field by 22: p_due<input:date>", "heights 40.0 and 44.0: p_sup<select:select-one> / p_no<input:text>", "form slides sideways by 4"], "shot": true}
+{"tag": "before", "name": "Edit supplier bill", "problems": ["leaves its field by 22: p_date<input:date>", "overlap 10x47: p_date<input:date> / p_due<input:date>", "off screen: p_due<input:date> 203-397 of 393", "leaves its field by 22: p_due<input:date>", "heights 40.0 and 44.0: p_sup<select:select-one> / p_no<input:text>", "form slides sideways by 4"], "shot": true}
+{"tag": "before", "name": "Send stock", "problems": ["off screen: m_date<input:date> 203-397 of 393", "leaves its field by 22: m_date<input:date>", "heights 40.0 and 47.0: m_unit<select:select-one> / m_date<input:date>", "heights 44.0 and 40.0: m_veh<input:text> / m_drv<select:select-one>", "heights 44.0 and 40.0: m_tc<input:number> / m_st<select:select-one>", "text cut by 57: m_unit<select:select-one>", "form slides sideways by 4"], "shot": true}
+{"tag": "before", "name": "Institution bill", "problems": ["off screen: s_date<input:date> 203-397 of 393", "leaves its field by 22: s_date<input:date>", "leaves its field by 22: s_from<input:date>", "overlap 10x47: s_from<input:date> / s_to<input:date>", "off screen: s_to<input:date> 203-397 of 393", "leaves its field by 22: s_to<input:date>", "leaves its field by 22: s_due<input:date>", "overlap 10x44: s_due<input:date> / s_gst<input:number>", "heights 44.0 and 47.0: s_no<input:text> / s_date<input:date>", "heights 47.0 and 44.0: s_due<input:date> / s_gst<input:number>", "form slides sideways by 4"], "shot": true}
+{"tag": "before", "name": "Edit institution bill", "problems": ["off screen: s_date<input:date> 203-397 of 393", "leaves its field by 22: s_date<input:date>", "leaves its field by 22: s_from<input:date>", "overlap 10x47: s_from<input:date> / s_to<input:date>", "off screen: s_to<input:date> 203-397 of 393", "leaves its field by 22: s_to<input:date>", "leaves its field by 22: s_due<input:date>", "overlap 10x44: s_due<input:date> / s_gst<input:number>", "heights 44.0 and 47.0: s_no<input:text> / s_date<input:date>", "heights 47.0 and 44.0: s_due<input:date> / s_gst<input:number>", "text cut by 57: s_unit<select:select-one>", "form slides sideways by 28"], "shot": true}
+{"tag": "before", "name": "Open supplier bill", "problems": ["off screen: bp_date<input:date> 203-397 of 393", "leaves its field by 22: bp_date<input:date>", "heights 44.0 and 47.0: bp_amt<input:number> / bp_date<input:date>", "heights 40.0 and 44.0: bp_mode<select:select-one> / bp_note<input:text>", "form slides sideways by 4"], "shot": true}
+{"tag": "before", "name": "Open institution bill", "problems": ["off screen: bp_date<input:date> 203-397 of 393", "leaves its field by 22: bp_date<input:date>", "heights 44.0 and 47.0: bp_amt<input:number> / bp_date<input:date>", "heights 40.0 and 44.0: bp_mode<select:select-one> / bp_note<input:text>", "form slides sideways by 4"], "shot": true}
+{"tag": "before", "name": "Day attendance", "problems": [], "shot": true}
+{"tag": "before", "name": "Pay salary", "problems": ["off screen: sp_date<input:date> 203-397 of 393", "leaves its field by 22: sp_date<input:date>", "heights 44.0 and 47.0: sp_amt<input:number> / sp_date<input:date>", "heights 40.0 and 44.0: sp_mode<select:select-one> / sp_note<input:text>", "form slides sideways by 4"], "shot": true}
+{"tag": "before", "name": "Staff advance", "problems": ["off screen: sp_date<input:date> 203-397 of 393", "leaves its field by 22: sp_date<input:date>", "heights 44.0 and 47.0: sp_amt<input:number> / sp_date<input:date>", "heights 40.0 and 44.0: sp_mode<select:select-one> / sp_note<input:text>", "form slides sideways by 4"], "shot": true}
+{"tag": "before", "name": "Supplier supplies", "problems": [], "shot": true}
+{"tag": "before", "name": "Pay supplier", "problems": ["off screen: vp_date<input:date> 203-397 of 393", "leaves its field by 22: vp_date<input:date>", "heights 44.0 and 47.0: vp_amt<input:number> / vp_date<input:date>", "heights 40.0 and 44.0: vp_mode<select:select-one> / vp_note<input:text>", "form slides sideways by 4"], "shot": true}
+{"tag": "after", "name": "page dash", "problems": [], "shot": false}
+{"tag": "after", "name": "page ask", "problems": [], "shot": false}
+{"tag": "after", "name": "page bank", "problems": [], "shot": false}
+{"tag": "after", "name": "page payees", "problems": [], "shot": false}
+{"tag": "after", "name": "page reports", "problems": [], "shot": false}
+{"tag": "after", "name": "page files", "problems": [], "shot": false}
+{"tag": "after", "name": "page gst", "problems": [], "shot": false}
+{"tag": "after", "name": "page gst > Returns", "problems": []}
+{"tag": "after", "name": "page gst > Purchases with GST", "problems": []}
+{"tag": "after", "name": "page gst > Filing calendar", "problems": []}
+{"tag": "after", "name": "page gst > GST setup", "problems": []}
+{"tag": "after", "name": "page dues", "problems": [], "shot": false}
+{"tag": "after", "name": "page dues > To collect", "problems": []}
+{"tag": "after", "name": "page dues > To pay", "problems": []}
+{"tag": "after", "name": "page orders", "problems": [], "shot": false}
+{"tag": "after", "name": "page stock", "problems": [], "shot": false}
+{"tag": "after", "name": "page stock > Received from suppliers", "problems": []}
+{"tag": "after", "name": "page stock > Sent to units", "problems": []}
+{"tag": "after", "name": "page stock > Store stock", "problems": []}
+{"tag": "after", "name": "page bills", "problems": [], "shot": false}
+{"tag": "after", "name": "page bills > Dec 26", "problems": []}
+{"tag": "after", "name": "page bills > All unpaid", "problems": []}
+{"tag": "after", "name": "page txns", "problems": [], "shot": false}
+{"tag": "after", "name": "page txns > All", "problems": []}
+{"tag": "after", "name": "page txns > Money in", "problems": []}
+{"tag": "after", "name": "page txns > Money out", "problems": []}
+{"tag": "after", "name": "page staff", "problems": [], "shot": false}
+{"tag": "after", "name": "page masters", "problems": [], "shot": false}
+{"tag": "after", "name": "page masters > Units", "problems": []}
+{"tag": "after", "name": "page masters > Institutions", "problems": []}
+{"tag": "after", "name": "page masters > Suppliers", "problems": []}
+{"tag": "after", "name": "page masters > Raw materials", "problems": []}
+{"tag": "after", "name": "page masters > Employees", "problems": []}
+{"tag": "after", "name": "page masters > Business", "problems": []}
+{"tag": "after", "name": "page masters > Zoho Books", "problems": []}
+{"tag": "after", "name": "Add employee", "problems": [], "shot": true}
+{"tag": "after", "name": "Add unit", "problems": [], "shot": true}
+{"tag": "after", "name": "Add supplier", "problems": [], "shot": true}
+{"tag": "after", "name": "Add institution", "problems": [], "shot": true}
+{"tag": "after", "name": "Add item", "problems": [], "shot": true}
+{"tag": "after", "name": "Cash entry", "problems": [], "shot": true}
+{"tag": "after", "name": "Edit cash entry", "problems": [], "shot": true}
+{"tag": "after", "name": "Daily order", "problems": [], "shot": true}
+{"tag": "after", "name": "Stock received", "problems": [], "shot": true}
+{"tag": "after", "name": "Edit supplier bill", "problems": [], "shot": true}
+{"tag": "after", "name": "Send stock", "problems": [], "shot": true}
+{"tag": "after", "name": "Institution bill", "problems": [], "shot": true}
+{"tag": "after", "name": "Edit institution bill", "problems": [], "shot": true}
+{"tag": "after", "name": "Open supplier bill", "problems": [], "shot": true}
+{"tag": "after", "name": "Open institution bill", "problems": [], "shot": true}
+{"tag": "after", "name": "Day attendance", "problems": [], "shot": true}
+{"tag": "after", "name": "Pay salary", "problems": [], "shot": true}
+{"tag": "after", "name": "Staff advance", "problems": [], "shot": true}
+{"tag": "after", "name": "Supplier supplies", "problems": [], "shot": true}
+{"tag": "after", "name": "Pay supplier", "problems": [], "shot": true}

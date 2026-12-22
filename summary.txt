@@ -1,0 +1,55 @@
+== before 55 screens, 53 with problems
+   page dash: page is 6 wider than the screen ; month picker leaves its button by 22
+   page ask: page is 6 wider than the screen ; page slides sideways by 6 ; month picker leaves its button by 22
+   page bank: page is 6 wider than the screen ; page slides sideways by 6 ; month picker leaves its button by 22
+   page payees: page is 6 wider than the screen ; page slides sideways by 6 ; month picker leaves its button by 22
+   page reports: page is 6 wider than the screen ; page slides sideways by 6 ; month picker leaves its button by 22
+   page files: page is 6 wider than the screen ; page slides sideways by 6 ; month picker leaves its button by 22 ; tick box is 22x44: ff_read<input:checkbox> ; leaves its field by 22: ff_month<input:month>
+   page gst: page is 6 wider than the screen ; page slides sideways by 6 ; month picker leaves its button by 22
+   page gst > Returns: page is 6 wider than the screen ; page slides sideways by 6 ; month picker leaves its button by 22
+   page gst > Purchases with GST: page is 6 wider than the screen ; page slides sideways by 6 ; month picker leaves its button by 22 ; leaves its field by 22: gp_date<input:date>
+   page gst > Filing calendar: page is 6 wider than the screen ; page slides sideways by 6 ; month picker leaves its button by 22
+   page gst > GST setup: page is 6 wider than the screen ; page slides sideways by 6 ; month picker leaves its button by 22 ; text cut by 10: gs_fil<select:select-one> ; text cut by 174: gs_sac<select:select-one>
+   page dues: page is 6 wider than the screen ; page slides sideways by 6 ; month picker leaves its button by 22
+   page dues > To collect: page is 6 wider than the screen ; page slides sideways by 6 ; month picker leaves its button by 22
+   page dues > To pay: page is 6 wider than the screen ; page slides sideways by 6 ; month picker leaves its button by 22
+   page orders: page is 6 wider than the screen ; page slides sideways by 6 ; month picker leaves its button by 22 ; leaves its field by 22: pickDate<input:date> ; overlap 14x3: pickDate<input:date> / Unit<span>
+   page stock: page is 6 wider than the screen ; page slides sideways by 6 ; month picker leaves its button by 22
+   page stock > Received from suppliers: page is 6 wider than the screen ; page slides sideways by 6 ; month picker leaves its button by 22
+   page stock > Sent to units: page is 6 wider than the screen ; page slides sideways by 6 ; month picker leaves its button by 22
+   page stock > Store stock: page is 6 wider than the screen ; page slides sideways by 6 ; month picker leaves its button by 22
+   page bills: page is 6 wider than the screen ; page slides sideways by 6 ; month picker leaves its button by 22
+   page bills > Dec 26: page is 6 wider than the screen ; page slides sideways by 6 ; month picker leaves its button by 22
+   page bills > All unpaid: page is 6 wider than the screen ; page slides sideways by 6 ; month picker leaves its button by 22
+   page txns: page is 6 wider than the screen ; page slides sideways by 6 ; month picker leaves its button by 22
+   page txns > All: page is 6 wider than the screen ; page slides sideways by 6 ; month picker leaves its button by 22
+   page txns > Money in: page is 6 wider than the screen ; page slides sideways by 6 ; month picker leaves its button by 22
+   page txns > Money out: page is 6 wider than the screen ; page slides sideways by 6 ; month picker leaves its button by 22
+   page staff: page is 6 wider than the screen ; page slides sideways by 6 ; month picker leaves its button by 22
+   page masters: page is 6 wider than the screen ; page slides sideways by 6 ; month picker leaves its button by 22
+   page masters > Units: page is 6 wider than the screen ; page slides sideways by 6 ; month picker leaves its button by 22
+   page masters > Institutions: page is 6 wider than the screen ; page slides sideways by 6 ; month picker leaves its button by 22
+   page masters > Suppliers: page is 6 wider than the screen ; page slides sideways by 6 ; month picker leaves its button by 22
+   page masters > Raw materials: page is 6 wider than the screen ; page slides sideways by 6 ; month picker leaves its button by 22
+   page masters > Employees: page is 6 wider than the screen ; page slides sideways by 6 ; month picker leaves its button by 22
+   page masters > Business: page is 6 wider than the screen ; page slides sideways by 6 ; month picker leaves its button by 22 ; leaves its field by 22: f_duesFrom<input:date>
+   page masters > Zoho Books: page is 6 wider than the screen ; page slides sideways by 6 ; month picker leaves its button by 22
+   Add employee: leaves its field by 22: f_joined<input:date> ; overlap 10x40: f_joined<input:date> / f_active<select:select-one> ; heights 44.0 and 40.0: f_name<input:text> / f_unitId<select:select-one> ; heights 47.0 and 40.0: f_joined<input:date> / f_active<select:select-one> ; text cut by 57: f_unitId<select:select-one>
+   Add unit: heights 44.0 and 40.0: f_name<input:text> / f_instId<select:select-one>
+   Add supplier: heights 44.0 and 40.0: f_name<input:text> / f_type<select:select-one> ; text cut by 19: f_type<select:select-one>
+   Add institution: heights 44.0 and 40.0: f_name<input:text> / f_type<select:select-one>
+   Add item: heights 44.0 and 40.0: f_name<input:text> / f_unit<select:select-one>
+   Cash entry: off screen: t_date<input:date> 203-397 of 393 ; leaves its field by 22: t_date<input:date> ; leaves its field by 22: t_sal<input:month> ; overlap 10x44: t_sal<input:month> / t_party<input:text> ; heights 44.0 and 47.0: t_amount<input:number> / t_date<input:date>
+   Edit cash entry: off screen: t_date<input:date> 203-397 of 393 ; leaves its field by 22: t_date<input:date> ; heights 44.0 and 47.0: t_amount<input:number> / t_date<input:date> ; text cut by 61: t_unit<select:select-one> ; text cut by 20: t_sup<select:select-one>
+   Daily order: tick box is 171x44: paid<input:checkbox> ; tick box is 171x44: paid<input:checkbox> ; leaves its field by 73: o_date<input:date> ; overlap 57x44: o_date<input:date> / dayStep<button:button> ; heights 47.0 and 40.0: o_date<input:date> / o_unit<select:select-one>
+   Stock received: leaves its field by 22: p_date<input:date> ; overlap 10x47: p_date<input:date> / p_due<input:date> ; off screen: p_due<input:date> 203-397 of 393 ; leaves its field by 22: p_due<input:date> ; heights 40.0 and 44.0: p_sup<select:select-one> / p_no<input:text>
+   Edit supplier bill: leaves its field by 22: p_date<input:date> ; overlap 10x47: p_date<input:date> / p_due<input:date> ; off screen: p_due<input:date> 203-397 of 393 ; leaves its field by 22: p_due<input:date> ; heights 40.0 and 44.0: p_sup<select:select-one> / p_no<input:text>
+   Send stock: off screen: m_date<input:date> 203-397 of 393 ; leaves its field by 22: m_date<input:date> ; heights 40.0 and 47.0: m_unit<select:select-one> / m_date<input:date> ; heights 44.0 and 40.0: m_veh<input:text> / m_drv<select:select-one> ; heights 44.0 and 40.0: m_tc<input:number> / m_st<select:select-one>
+   Institution bill: off screen: s_date<input:date> 203-397 of 393 ; leaves its field by 22: s_date<input:date> ; leaves its field by 22: s_from<input:date> ; overlap 10x47: s_from<input:date> / s_to<input:date> ; off screen: s_to<input:date> 203-397 of 393
+   Edit institution bill: off screen: s_date<input:date> 203-397 of 393 ; leaves its field by 22: s_date<input:date> ; leaves its field by 22: s_from<input:date> ; overlap 10x47: s_from<input:date> / s_to<input:date> ; off screen: s_to<input:date> 203-397 of 393
+   Open supplier bill: off screen: bp_date<input:date> 203-397 of 393 ; leaves its field by 22: bp_date<input:date> ; heights 44.0 and 47.0: bp_amt<input:number> / bp_date<input:date> ; heights 40.0 and 44.0: bp_mode<select:select-one> / bp_note<input:text> ; form slides sideways by 4
+   Open institution bill: off screen: bp_date<input:date> 203-397 of 393 ; leaves its field by 22: bp_date<input:date> ; heights 44.0 and 47.0: bp_amt<input:number> / bp_date<input:date> ; heights 40.0 and 44.0: bp_mode<select:select-one> / bp_note<input:text> ; form slides sideways by 4
+   Pay salary: off screen: sp_date<input:date> 203-397 of 393 ; leaves its field by 22: sp_date<input:date> ; heights 44.0 and 47.0: sp_amt<input:number> / sp_date<input:date> ; heights 40.0 and 44.0: sp_mode<select:select-one> / sp_note<input:text> ; form slides sideways by 4
+   Staff advance: off screen: sp_date<input:date> 203-397 of 393 ; leaves its field by 22: sp_date<input:date> ; heights 44.0 and 47.0: sp_amt<input:number> / sp_date<input:date> ; heights 40.0 and 44.0: sp_mode<select:select-one> / sp_note<input:text> ; form slides sideways by 4
+   Pay supplier: off screen: vp_date<input:date> 203-397 of 393 ; leaves its field by 22: vp_date<input:date> ; heights 44.0 and 47.0: vp_amt<input:number> / vp_date<input:date> ; heights 40.0 and 44.0: vp_mode<select:select-one> / vp_note<input:text> ; form slides sideways by 4
+== after 55 screens, 0 with problems
