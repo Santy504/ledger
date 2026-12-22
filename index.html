@@ -817,6 +817,87 @@ body.sync-warn #sync::before,:root[data-look="kanakku"] body.sync-warn #sync::be
 }
 @media (prefers-reduced-motion:reduce){.btn:active:not(:disabled),.qa:active,.hero button:active{transform:none}.mc-b i{transition:none}}
 </style>
+<style>
+/* ---- Liquid glass (Clean look): tab bar, New button and menu, All sections, top bar ----
+   Clear glass over the page: blurred colour behind, light caught on the rim, a soft sheen on top.
+   One glass layer per surface, so it stays smooth on a phone. Blur values are written out because older Safari ignores variables there. */
+:root:not([data-look="kanakku"]){
+  --glass:rgb(255 255 255 / .60);--g-ink:#0F172A;--g-muted:#334155;--g-tint:#1E3A8A;--g-on:rgb(30 58 138 / .13);--g-glow:rgb(255 255 255 / .75);
+  --g-sheen:linear-gradient(165deg,rgb(255 255 255 / .55),rgb(255 255 255 / .06) 38%,rgb(255 255 255 / .22));
+  --g-rim:inset 0 0 0 1px rgb(255 255 255 / .55),inset 1.5px 1.5px 1px -1px #fff,inset -1.5px -1.5px 1px -1px rgb(255 255 255 / .9),inset 0 -10px 18px -12px rgb(255 255 255 / .9);
+  --g-lift:0 0 0 .5px rgb(15 23 42 / .10),0 14px 38px rgb(15 23 42 / .20),0 2px 6px rgb(15 23 42 / .08);
+  --g-scrim:rgb(15 23 42 / .14);--g-spring:cubic-bezier(.3,1.28,.45,1)}
+@media (prefers-color-scheme:dark){:root:not([data-look="kanakku"]):not([data-theme="light"]){
+  --glass:rgb(38 50 82 / .52);--g-ink:#F4F7FC;--g-muted:#C5CFDF;--g-tint:#F2B93B;--g-on:rgb(255 255 255 / .15);--g-glow:rgb(255 255 255 / .26);
+  --g-sheen:linear-gradient(165deg,rgb(255 255 255 / .17),rgb(255 255 255 / .02) 36%,rgb(255 255 255 / .07));
+  --g-rim:inset 0 0 0 1px rgb(255 255 255 / .10),inset 1.5px 1.5px 1px -1px rgb(255 255 255 / .62),inset -1.5px -1.5px 1px -1px rgb(255 255 255 / .34),inset 0 -12px 20px -14px rgb(255 255 255 / .30);
+  --g-lift:0 16px 44px rgb(0 0 0 / .50),0 2px 8px rgb(0 0 0 / .30);--g-scrim:rgb(3 7 18 / .34)}}
+:root:not([data-look="kanakku"])[data-theme="dark"]{
+  --glass:rgb(38 50 82 / .52);--g-ink:#F4F7FC;--g-muted:#C5CFDF;--g-tint:#F2B93B;--g-on:rgb(255 255 255 / .15);--g-glow:rgb(255 255 255 / .26);
+  --g-sheen:linear-gradient(165deg,rgb(255 255 255 / .17),rgb(255 255 255 / .02) 36%,rgb(255 255 255 / .07));
+  --g-rim:inset 0 0 0 1px rgb(255 255 255 / .10),inset 1.5px 1.5px 1px -1px rgb(255 255 255 / .62),inset -1.5px -1.5px 1px -1px rgb(255 255 255 / .34),inset 0 -12px 20px -14px rgb(255 255 255 / .30);
+  --g-lift:0 16px 44px rgb(0 0 0 / .50),0 2px 8px rgb(0 0 0 / .30);--g-scrim:rgb(3 7 18 / .34)}
+
+/* the New button: gold glass */
+:root:not([data-look="kanakku"]) .nk-fab{background:linear-gradient(180deg,rgb(255 224 140 / .92),rgb(242 185 59 / .84) 45%,rgb(236 172 40 / .88));color:var(--gold-ink);
+  -webkit-backdrop-filter:blur(14px) saturate(1.8);backdrop-filter:blur(14px) saturate(1.8);
+  box-shadow:inset 0 0 0 1px rgb(255 255 255 / .28),inset 1.5px 1.5px 1px -1px rgb(255 255 255 / .95),inset -1.5px -1.5px 1px -1px rgb(255 255 255 / .65),inset 0 -10px 14px -10px rgb(255 255 255 / .55),0 12px 30px rgb(120 80 0 / .28),0 2px 6px rgb(2 6 23 / .20)}
+
+/* the New menu: one sheet of glass that grows out of the button */
+:root:not([data-look="kanakku"]) .nk-scrim,:root:not([data-look="kanakku"]) #navScrim{background:var(--g-scrim)}
+:root:not([data-look="kanakku"]) .nk-menu{width:min(292px,calc(100vw - 32px));gap:0;padding:8px;border-radius:32px;background:var(--g-sheen),var(--glass);
+  -webkit-backdrop-filter:blur(22px) saturate(1.9);backdrop-filter:blur(22px) saturate(1.9);box-shadow:var(--g-rim),var(--g-lift);scrollbar-width:none;
+  opacity:0;transform:scale(.24);transform-origin:calc(100% - 48px) calc(100% + 40px);transition:transform .2s cubic-bezier(.4,0,.8,.4),opacity .16s,visibility 0s .2s}
+:root:not([data-look="kanakku"]) body.nk-menu-open .nk-menu{opacity:1;transform:none;transition:transform .38s var(--g-spring),opacity .16s,visibility 0s}
+:root:not([data-look="kanakku"]) .nk-menu button{min-height:56px;padding:6px 14px 6px 8px;gap:10px;background:none;border:0;border-radius:24px;box-shadow:none;color:var(--g-ink);opacity:1;transform:none;transition:background-color .15s}
+:root:not([data-look="kanakku"]) .nk-menu button small{color:var(--g-muted)}
+:root:not([data-look="kanakku"]) .nk-menu .nk-mi{background:none;color:var(--g-tint)}
+:root:not([data-look="kanakku"]) .nk-menu .nk-mi svg{width:24px;height:24px}
+
+@media (max-width:1023.98px){
+  /* tab bar: clear glass, with a brighter drop of glass on the section you're in */
+  :root:not([data-look="kanakku"]) .bnav{background:var(--g-sheen),var(--glass);border:0;padding:6px;border-radius:32px;
+    -webkit-backdrop-filter:blur(20px) saturate(1.9);backdrop-filter:blur(20px) saturate(1.9);box-shadow:var(--g-rim),var(--g-lift)}
+  :root:not([data-look="kanakku"]) .bn{color:var(--g-muted);border-radius:26px}
+  :root:not([data-look="kanakku"]) .bn[aria-current="page"]{color:var(--g-ink)}
+  :root:not([data-look="kanakku"]) .bn[aria-current="page"] .ni{color:var(--g-tint)}
+  :root:not([data-look="kanakku"]) .bn-ind{top:6px;bottom:6px;left:6px;width:calc((100% - 12px) / var(--n,5));border-radius:26px;background:var(--g-on);
+    box-shadow:inset 1px 1px 1px -.5px var(--g-glow),inset -1px -1px 1px -.5px var(--g-glow);transition:transform .42s cubic-bezier(.3,1.14,.4,1),opacity .2s}
+  /* All sections: a floating sheet of glass that grows out of More */
+  :root:not([data-look="kanakku"]) .tabs{left:calc(10px + env(safe-area-inset-left,0px));right:calc(10px + env(safe-area-inset-right,0px));bottom:calc(var(--nk-bar-h) + var(--nk-bottom) + 10px);
+    max-height:calc(100dvh - var(--nk-bar-h) - var(--nk-bottom) - 86px - env(safe-area-inset-top,0px));padding:8px 10px 14px;border-radius:34px;scrollbar-width:none;
+    background:var(--g-sheen),var(--glass);-webkit-backdrop-filter:blur(26px) saturate(1.9);backdrop-filter:blur(26px) saturate(1.9);box-shadow:var(--g-rim),var(--g-lift);
+    opacity:0;transform:scale(.2);transform-origin:calc(100% - 34px) calc(100% + 40px);transition:transform .22s cubic-bezier(.4,0,.8,.4),opacity .18s,visibility 0s .22s}
+  :root:not([data-look="kanakku"]) .tabs::-webkit-scrollbar{display:none}
+  :root:not([data-look="kanakku"]) body.nav-open .tabs{opacity:1;transform:none;transition:transform .4s var(--g-spring),opacity .16s,visibility 0s}
+  :root:not([data-look="kanakku"]) .nav-h{position:static;background:none;padding:4px 0 0 12px;color:var(--g-ink)}
+  :root:not([data-look="kanakku"]) .nav-h b{font-size:18px}
+  :root:not([data-look="kanakku"]) .nav-x{color:var(--g-ink);background:var(--g-on);box-shadow:inset 1px 1px 1px -.5px var(--g-glow),inset -1px -1px 1px -.5px var(--g-glow)}
+  :root:not([data-look="kanakku"]) .tabs .nav-gl{color:var(--g-muted);padding-top:10px}
+  :root:not([data-look="kanakku"]) .tabs .navi{color:var(--g-ink);border-radius:20px}
+  :root:not([data-look="kanakku"]) .tabs .navi:hover{background:var(--g-on)}
+  :root:not([data-look="kanakku"]) .tabs .navi .ni{color:var(--g-muted)}
+  :root:not([data-look="kanakku"]) .tabs .navi[aria-current="page"]{background:var(--g-on);color:var(--g-ink);box-shadow:inset 1px 1px 1px -.5px var(--g-glow),inset -1px -1px 1px -.5px var(--g-glow)}
+  :root:not([data-look="kanakku"]) .tabs .navi[aria-current="page"] .ni{color:var(--g-tint)}
+  /* top bar: the page shows softly through it as you scroll; one layer covers the status bar too */
+  :root:not([data-look="kanakku"]) body::before{display:none}
+  :root:not([data-look="kanakku"]) .top{background:none;border-bottom:0}
+  :root:not([data-look="kanakku"]) .top::before{content:"";position:absolute;z-index:-1;inset:calc(-1 * env(safe-area-inset-top,0px)) 0 0;background:color-mix(in srgb,var(--bg) 74%,transparent);
+    -webkit-backdrop-filter:blur(20px) saturate(1.8);backdrop-filter:blur(20px) saturate(1.8);box-shadow:0 .5px 0 var(--line)}
+  :root:not([data-look="kanakku"]) .month{background:var(--g-sheen),var(--glass);border-radius:22px;padding:0 14px 0 13px;box-shadow:var(--g-rim),0 0 0 .5px rgb(15 23 42 / .10),0 3px 10px rgb(15 23 42 / .08)}
+}
+/* a press lights the glass from under the finger */
+:root:not([data-look="kanakku"]) :is(.nk-menu button,.bn,.tabs .navi):active{background:radial-gradient(circle 90px at var(--px,50%) var(--py,50%),var(--g-glow),transparent)}
+/* solid surfaces where glass isn't wanted or can't be drawn */
+@media (prefers-reduced-transparency:reduce){:root:not([data-look="kanakku"]){--glass:var(--surface)!important;--g-sheen:none!important}:root:not([data-look="kanakku"]) .top::before{background:var(--surface)}}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){:root:not([data-look="kanakku"]){--glass:var(--surface)!important;--g-sheen:none!important}:root:not([data-look="kanakku"]) .top::before{background:var(--surface)}}
+@media (prefers-reduced-motion:reduce){:root:not([data-look="kanakku"]) :is(.nk-menu,.tabs,.bn-ind),:root:not([data-look="kanakku"]) body:is(.nk-menu-open,.nav-open) :is(.nk-menu,.tabs){transition:none!important}}
+
+/* totals: the double rule sits above the total, where a rounded card can't cut it off */
+.panel>.tbl-wrap:last-child>table:not(.att) tfoot :is(td,tr){border-bottom:0!important}
+.panel>.tbl-wrap:last-child>table:not(.att):not(.tc) tfoot td{border-top:3px double var(--ink)}
+@media (max-width:700px){.panel>.tbl-wrap:last-child>table.tc tfoot tr{border-top:3px double var(--ink)}}
+</style>
 <script src="config.js"></script>
 <script src="supabase.js"></script>
 <script src="runtime.js"></script><script src="nav-kit.js"></script>
@@ -1016,10 +1097,11 @@ function polish(root){if(!root)return;
     t.querySelectorAll('thead,tbody,tfoot').forEach(x=>x.setAttribute('role','rowgroup'));
     t.querySelectorAll('th').forEach(x=>x.setAttribute('role','columnheader'));
     const named=H.findIndex(h=>h&&!/^(date|bill no\.?|source|days)$/i.test(h));
-    t.querySelectorAll('tbody tr,tfoot tr').forEach(tr=>{tr.setAttribute('role','row');
+    let main=-1;t.querySelectorAll('tbody tr,tfoot tr').forEach(tr=>{tr.setAttribute('role','row');
       let i=0;const C=[...tr.cells].map(td=>{const c={td,h:H[i]||'',i,txt:td.textContent.trim()};i+=td.colSpan;td.setAttribute('role','cell');return c});
       const nums=C.filter(c=>c.td.classList.contains('num')&&c.td.classList.contains('r'));
-      const key=nums.find(c=>c.td.querySelector('b')&&c.txt)||nums.filter(c=>c.txt&&!/^days$/i.test(c.h)).pop();
+      const key=nums.find(c=>c.td.querySelector('b')&&c.txt)||(tr.parentElement.tagName==='TFOOT'&&nums.find(c=>c.i===main&&c.txt))||nums.filter(c=>c.txt&&!/^days$/i.test(c.h)).pop();
+      if(key&&key.td.querySelector('b'))main=key.i;
       const title=C.find(c=>c.i===named&&c.txt&&c!==key)||C.find(c=>c.txt&&!nums.includes(c))||C.find(c=>c!==key);
       if(!title)return;
       const rest=C.filter(c=>c!==title&&c!==key&&!isNil(c.txt)&&!(key&&c.txt===key.txt&&/amount$/i.test(c.h))).map(c=>c.td.querySelector('button')?c.td.innerHTML:
@@ -1032,6 +1114,8 @@ function polish(root){if(!root)return;
   // a chosen option that sits off the side of its strip slides into view
   root.querySelectorAll('.seg [aria-pressed="true"]').forEach(b=>{const s=b.parentElement;if(s.scrollWidth<=s.clientWidth+2)return;s.classList.add('sc');s.scrollLeft=b.offsetLeft-s.offsetLeft-(s.clientWidth-b.offsetWidth)/2});
 }
+document.addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('.nk-menu button,.bn,.tabs .navi');if(!b)return;
+  const r=b.getBoundingClientRect();b.style.setProperty('--px',(e.clientX-r.left)+'px');b.style.setProperty('--py',(e.clientY-r.top)+'px')},{passive:true});
 const viewIn=()=>{const m=$('#main');if(!m||!m.animate||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
   m.animate([{opacity:.25,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{duration:200,easing:'cubic-bezier(.2,.8,.2,1)'})};
 document.addEventListener('click',e=>{const a=e.target.closest('[data-act]');if(!a)return;const {act,v}=a.dataset;
