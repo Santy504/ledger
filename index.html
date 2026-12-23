@@ -789,6 +789,20 @@ tr[aria-current="true"] td{background:color-mix(in srgb,var(--accent) 12%,transp
 .sheet{overflow-x:hidden}
 @media (prefers-reduced-motion:reduce){.ir-b span,.ir .seg button,.ir-tabs button{transition:none}.ir-b button:active span{transform:none}}
 
+/* Every unit: billed, received, spent */
+.un-r{grid-template-columns:38px minmax(0,1fr)!important;align-items:start;padding-block:12px}
+.un{display:grid;gap:5px;min-width:0}.un .t{margin-bottom:1px}
+.un-b{display:grid;grid-template-columns:60px minmax(0,1fr) minmax(88px,auto);gap:8px;align-items:center;font-size:13.5px;line-height:1.35}
+.un-b em{font-style:normal;color:var(--muted)}
+.un-b>span{height:8px;border-radius:4px;background:var(--sunk);overflow:hidden}
+.un-b i{display:block;height:100%;border-radius:0 4px 4px 0;transform-origin:0 50%;background:var(--accent)}
+.un-b.in i{background:var(--money-in)}.un-b.out i{background:var(--money-out)}
+.un-b b{font-weight:600;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums lining-nums}
+.un-o{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.un-o .btn{min-height:48px;justify-content:flex-start;text-align:left;white-space:normal;height:auto}
+.un-o .btn[aria-pressed="true"]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);font-weight:600}
+@media (max-width:359px){.un-b{grid-template-columns:54px minmax(0,1fr) auto;gap:6px}}
+
 /* money in and out by month */
 .mc{padding:4px 16px 14px}
 .mc-r{display:flex;flex-wrap:wrap;gap:2px 16px;align-items:baseline;font-size:13.5px;color:var(--muted);padding:10px 0 12px;min-height:44px}
@@ -1259,7 +1273,7 @@ function vDash(){
   const catRows=Object.entries(cats).sort((a,b)=>b[1]-a[1]);
   const modes=MODES.map(m=>[m,sum(cashEntries().filter(t=>t.mode===m),t=>t.dir==='in'?num(t.amount):-num(t.amount))]);
   const low=S.items.filter(i=>num(i.minStock)>0&&storeStock(i.id).h<num(i.minStock));
-  return head('Overview',mName(month),csvBtn('summary'))+heroCard(inT,outT)+instPanel()+quickRow()+
+  return head('Overview',mName(month),csvBtn('summary'))+heroCard(inT,outT)+instPanel()+unitPanel()+quickRow()+
   `<div class="grid2">${payCard()}<div class="panel"><h3>All bank money in and out <small>with transfers</small></h3>${chart6()}</div></div>
   <div class="tiles">
     ${tile('Billed to institutions',inr0(sum(sales,'total')),`${sales.length} bill${sales.length===1?'':'s'} this month`,'','bills')}
@@ -1269,7 +1283,7 @@ function vDash(){
     ${tile('Daily orders',inr0(sum(R,'amount')),`${inr0(sum(R.filter(r=>!r.paid),'amount'))} not paid yet`,'','orders')}
     ${tile('Salary still to pay',inr0(sum(sal,'bal')),mName(month,'short'),'','staff')}
   </div>
-  <div class="panel"><h3>Unit-wise for ${mName(month,'short')} <small>cost = daily orders + stock sent + other spends + salary earned</small></h3>
+  <div class="panel"><h3>Used by each unit in ${mName(month,'short')} <small>daily orders, stock sent, other spends and salary earned</small></h3>
   ${units.length?`<div class="tbl-wrap"><table><thead><tr><th>Unit</th><th class="r">Daily orders</th><th class="r">of which due</th><th class="r">Stock sent</th><th class="r">Other spends</th><th class="r">Salary</th><th class="r">Total cost</th><th class="r">Billed</th></tr></thead><tbody>
   ${UR.map(x=>`<tr><td>${esc(x.u.name)}</td><td class="r num">${inr(x.ord)}</td><td class="r num ${x.due?'out-c':''}">${inr(x.due)}</td><td class="r num">${inr(x.mv)}</td><td class="r num">${inr(x.oth)}</td><td class="r num">${inr(x.salE)}</td><td class="r num"><b>${inr(x.cost)}</b></td><td class="r num">${inr(x.billed)}</td></tr>`).join('')}</tbody>
   <tfoot><tr><td>All units</td><td class="r num">${inr(sum(UR,'ord'))}</td><td class="r num">${inr(sum(UR,'due'))}</td><td class="r num">${inr(sum(UR,'mv'))}</td><td class="r num">${inr(sum(UR,'oth'))}</td><td class="r num">${inr(sum(UR,'salE'))}</td><td class="r num">${inr(sum(UR,'cost'))}</td><td class="r num">${inr(sum(UR,'billed'))}</td></tr></tfoot></table></div>`:emptyBox('No units yet','Add your units under Setup → Units.')}</div>
@@ -1889,7 +1903,7 @@ document.addEventListener('click',async e=>{
     case 'newMove':if(!S.units.length){toast('Add your units under Setup first.',true);break}openModal('Send stock to unit',moveForm({unitId:UI.unit}),mountMove());break;
     case 'editMove':{const m=byId('moves',id);if(m)openModal('Stock sent to unit',moveForm(m),mountMove(m));break}
     case 'delMove':if(arm(a))guard(async()=>{const tx=S.txns.find(t=>t.moveId===id);if(tx)await del('txns',tx.id);await del('moves',id);closeModal()},'Deleted');break;
-    case 'newSale':if(!S.institutions.length){toast('Add an institution under Setup first.',true);break}openModal('New bill to institution',saleForm(),mountSale());break;
+    case 'newSale':if(!S.institutions.length){toast('Add an institution under Setup first.',true);break}openModal('New bill to institution',saleForm({partyId:a.dataset.i||'',unitId:a.dataset.u||''}),mountSale());break;
     case 'editSale':{const b=byId('bills',id);openModal('Edit bill',saleForm(b),mountSale(b));break}
     case 'openBill':{const b=byId('bills',id);if(b)openModal(b.kind==='sale'?'Institution bill':'Supplier bill',billDetail(b),mountBill(b));break}
     case 'delBill':if(arm(a))guard(async()=>{for(const t of S.txns.filter(t=>t.billId===id))await del('txns',t.id);await del('bills',id);closeModal()},'Bill deleted');break;
@@ -1904,7 +1918,12 @@ document.addEventListener('click',async e=>{
     case 'allPresent':{const d=+todayISO().slice(8);activeEmps(UI.unit).forEach(e=>{if(dayStr(month,e.id)[d-1]==='-')setDay(month,e.id,d,'P')});render();toast('Marked present for today');break}
     case 'pay':{const em=byId('employees',a.dataset.e),cat=a.dataset.c;openModal(cat==='Salary'?'Pay salary':'Give advance',payForm(em,cat),el=>{const f=el.querySelector('#spf');f.onsubmit=ev=>{ev.preventDefault();const o=readForm(f);guard(async()=>{await put('txns',null,{dir:'out',category:cat,party:em.name,empId:em.id,unitId:em.unitId||'',salMonth:month,amount:num(o.amount),date:o.date,mode:o.mode,note:o.note});closeModal()},'Recorded')}});break}
     case 'supOpen':openSup(id);break;
-    case 'irP':UI.irP=v;UI.irM='';irShow(`[data-act="irP"][data-v="${v}"]`);break;
+    case 'irP':UI.irP=v;UI.irM='';irShow(`[data-act="irP"][data-v="${v}"]`);unShow();break;
+    case 'unitOpen':if(!a.closest('#modal'))UI.unQ='';openUnit(id);break;
+    case 'unitList':openUnitList(id,a.dataset.by,v);break;
+    case 'unitMark':openMark(id);break;
+    case 'unitSet':a.disabled=true;markUnit(id,v,a.dataset.from);break;
+    case 'unitPDF':unitPDF(id);break;
     case 'irM':UI.irM=UI.irM===v?'':v;irShow(`.ir-b [data-v="${v}"]`);break;
     case 'irS':UI.irS=v;irShow(`.ir-tabs [data-v="${v}"]`);break;
     case 'irW':UI.irW=v;irShow(`.ir-w [data-v="${v}"]`);break;
@@ -2294,6 +2313,7 @@ function aiContext(){
   orderRows().filter(r=>inMonth(r.date)).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,120).forEach(r=>L.push(line(r.date,r.unitName,r.item,r.supplierName||'local',r.qty,r.uom,r.rate,r.amount,r.paid?'yes':liveDue(r.date)?'no':'settled')));
   L.push(...supplyAI(line));
   L.push(...instAI(line));
+  L.push(...unitAI(line));
   L.push('\nCASH_BOOK_THIS_MONTH date|in/out|category|party|unit|mode|amount|tds|note');
   ce.sort(byDate).slice(0,120).forEach(t=>L.push(line(t.date,t.dir,t.category,t.party,unitName(t.unitId),t.mode,t.amount,t.tds||'',t.note)));
   L.push('\nINSTITUTION_BILLS_THIS_MONTH bill_no|date|institution|unit|period|total|pending');
@@ -2312,6 +2332,7 @@ How to answer:
 - "How much did a vendor supply", for a unit, a month or a day: use DAILY_ORDERS_THIS_MONTH, SUPPLY_BY_MONTH and EARLIER_SUPPLY_BY_DAY, and give each unit separately. To see it in the app: Dues › To pay, tap the vendor.
 - "How much did we get" from an institution, for a month or the year: use RECEIVED_FROM_INSTITUTIONS (bank statements plus receipts typed in the app). Money from PhonePe Limited (PHONEPE LIMITED, PhonePe settlements) is the daily collection of the unit it is tagged to: MVC, the Veterinary College canteen. For one day use DAILY_COLLECTION_BY_DAY; dates are the day the money reached the bank. To see it in the app: Overview, "Received and sent", tap the institution.
 - "How much did we pay" or "where did the money go", for a month or the year: use PAYMENTS_SENT (payments to others, less refunds). It leaves out money moved to the owner's account, deposits and cash drawn, because that is spent again from there; "People not sorted yet" are bank payments whose purpose is still unknown, so say that. For one person or vendor use PAYEES_ALL_TIME or PAYEES_YOU_MENTIONED. In the app: Overview, "Received and sent", Sent.
+- "How much did we spend on" a unit, "how much did we bill" a unit, or profit of a unit: use UNIT_TOTALS. spent_marked is only what is known to be for that unit, so say it is a minimum and give the "Not marked to a unit" figure; never present received less spent as the unit's profit while that is large. "no bills entered" means no institution bill is in the books, not that nothing was billed. When the person says which unit a vendor or person is for ("Ravi Stores is for the college", "salary is for all units"), use classify_payee with "unit_id" ("*" for all units).
 - Entries marked "(example)" are sample data the owner hasn't removed yet; mention that if it matters.
 
 Recording entries:
@@ -2365,7 +2386,7 @@ When the person describes a situation:
 - Match bank events to the lines in BANK_LINES_* (use the line id) and to payees in PAYEES_* (use the payee id).
 
 More action shapes:
-{"type":"classify_payee","payee_id","role":"${ROLES.map(r=>r[0]).join('|')}","category":"<bank category code>","name":"<optional better name>"}  — says who a bank payee is; their category applies to all their bank entries.
+{"type":"classify_payee","payee_id","role":"${ROLES.map(r=>r[0]).join('|')}","category":"<bank category code>","name":"<optional better name>","unit_id":"<optional: the unit everything paid to them is for, or * when all units share it>"}  — says who a bank payee is and which unit they are for; it applies to all their bank entries, except ones marked one by one.
 {"type":"classify_bank_line","line_id","category":"<bank category code, leave out to keep it>","unit_id":"<optional>","purpose":"<optional: what this one payment was for, 2 to 6 words>"}  — sorts one bank line only, or notes what it was for.
 Bank category codes: ${Object.entries(BC).map(([k,v])=>k+'='+v[0]).join('; ')}.
 
@@ -2501,9 +2522,9 @@ function aiDescribe(a){const P=[],need=[];
     case 'attendance':{(a.marks||[]).forEach(m=>{if(!byId('employees',m.employee_id))need.push('Employee not found')});if(!a.date)need.push('Date missing');
       const L={P:'Present',A:'Absent',H:'Half day',L:'Leave',W:'Off'};return {title:`Attendance · ${fmtD(a.date)}`,amount:null,lines:(a.marks||[]).map(m=>`${nm('employees',m.employee_id)||'?'}: ${L[m.code]||m.code}`),need}}
     case 'salary_payment':{const e=req('employees',a.employee_id,'Employee');return {title:`${a.kind==='Staff advance'?'Advance':'Salary'} · ${e} · ${a.month?mName(a.month,'short'):''}`,amount:num(a.amount),lines:[`${fmtD(a.date)} · ${a.mode||'Cash'}${a.note?' · '+a.note:''}`],need}}
-    case 'classify_payee':{const p=bk().G[a.payee_id];if(!p)need.push('Payee not found');if(a.role&&!ROLE_L[a.role])need.push('Unknown role');if(a.category&&!BC[a.category])need.push('Unknown category');if(!a.role&&!a.category)need.push('Nothing to change');
+    case 'classify_payee':{const p=bk().G[a.payee_id];if(!p)need.push('Payee not found');if(a.role&&!ROLE_L[a.role])need.push('Unknown role');if(a.category&&!BC[a.category])need.push('Unknown category');if(a.unit_id&&a.unit_id!=='*'&&!byId('units',a.unit_id))need.push('Unit not found');if(!a.role&&!a.category&&a.unit_id==null)need.push('Nothing to change');
       const st=p?(payeeStats(['0000','9999'])[p.id]||{out:0,in:0,n:0}):{out:0,in:0,n:0};
-      return {title:`Sort bank payee · ${p?p.name:'?'}${a.name&&p&&a.name!==p.name?' → '+a.name:''}`,amount:null,lines:[[a.role?ROLE_L[a.role]||a.role:'',a.category?bcl(a.category):''].filter(Boolean).join(' · '),`Applies to ${st.n} bank entr${st.n===1?'y':'ies'} (paid ${inr(st.out)}, received ${inr(st.in)})`,p?`Now: ${ROLE_L[p.role]||p.role} · ${bcl(p.cat)}`:''],need}}
+      return {title:`Sort bank payee · ${p?p.name:'?'}${a.name&&p&&a.name!==p.name?' → '+a.name:''}`,amount:null,lines:[[a.role?ROLE_L[a.role]||a.role:'',a.category?bcl(a.category):'',a.unit_id==null?'':a.unit_id==='*'?'Shared by all units':a.unit_id?'For '+unitName(a.unit_id):'No unit'].filter(Boolean).join(' · '),`Applies to ${st.n} bank entr${st.n===1?'y':'ies'} (paid ${inr(st.out)}, received ${inr(st.in)})`,p?`Now: ${ROLE_L[p.role]||p.role} · ${bcl(p.cat)}`:''],need}}
     case 'classify_bank_line':{const l=bk().lines.find(x=>x.k===a.line_id),pu=purposeFix(a.purpose);if(!l)need.push('Bank entry not found');if(a.category?!BC[a.category]:!pu)need.push('Unknown category');if(a.unit_id&&!byId('units',a.unit_id))need.push('Unit not found');
       return {title:`Bank entry · ${l?l.p.name+' · '+fmtD(l.d):'?'}`,amount:l?(l.out||l.in):null,lines:[pu?`For: ${pu}`:'',a.category||a.unit_id?`${l?(l.out?'Paid out':'Received')+' · now '+bcl(l.cat):''}${a.category?' → '+bcl(a.category):''}${a.unit_id?' · '+(unitName(a.unit_id)||''):''}`:''].filter(Boolean),need}}
     case 'add_master':{const M=MASTER[a.kind];if(!M)need.push('Unknown list');const f=a.fields||{};if(!f.name)need.push('Name missing');
@@ -2541,7 +2562,7 @@ async function aiApply(a){
     case 'salary_payment':{const e=byId('employees',a.employee_id),cat=a.kind==='Staff advance'?'Staff advance':'Salary';
       return put('txns',null,{dir:'out',category:cat,party:e.name,empId:e.id,unitId:e.unitId||'',salMonth:a.month||d.slice(0,7),amount:n(a.amount),date:d,mode,note:a.note||''});}
     case 'classify_payee':{const p=bk().G[a.payee_id],role=ROLE_L[a.role]?a.role:p.role,cat=BC[a.category]?a.category:p.cat,st=payeeStats(['0000','9999'])[p.id]||{out:0,in:0};
-      const name=String(a.name||p.name).trim()||p.name,patch={name,role,cat,catSet:true};
+      const name=String(a.name||p.name).trim()||p.name,patch={name,role,cat,catSet:true,...(a.unit_id!=null?{unit:a.unit_id==='*'||byId('units',a.unit_id)?a.unit_id:''}:{})};
       if(role==='vendor'&&!p.sid&&st.out>0)patch.sid=await put('suppliers',null,{name,type:'Other',phone:'',gst:'',bank:(p.idents||[]).join(', ').slice(0,200),src:'bank'});
       if(role==='institution'&&!p.iid&&st.in>0)patch.iid=await put('institutions',null,{name,type:'Other',dept:'',contact:'',phone:'',address:'',gst:'',src:'bank'});
       const ps=byId('payeesets',p.set)||{g:{}};await db.collection('payeesets').doc(p.set).update({g:{...(ps.g||{}),[p.id]:{...((ps.g||{})[p.id]||{}),...patch}}});return p.id;}
@@ -2848,7 +2869,7 @@ function bk(){
     let cat=l.c;const ov=m.ov&&m.ov[l.k];
     if(ov)cat=ov;
     else if(p.catSet&&p.cat){const k=kindOf(p.cat);if(!(k==='exp'&&!l.w)&&!(k==='inc'&&!l.p))cat=p.cat}
-    L.push({...l,mid:m.id,acct:m.acct||'yes',cat,kind:kindOf(cat),unit:(m.uo&&m.uo[l.k]!=null?m.uo[l.k]:l.u)||'',pu:(m.pu&&m.pu[l.k])||'',p,out:num(l.w),in:num(l.p)});
+    L.push({...l,mid:m.id,acct:m.acct||'yes',cat,kind:kindOf(cat),...lineUnit(m,l,p),pu:(m.pu&&m.pu[l.k])||'',p,out:num(l.w),in:num(l.p)});
   }
   L.sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0);
   BKc={m:S.bankm,p:S.payeesets,lines:L,G};return BKc;
@@ -2913,6 +2934,8 @@ async function saveLine(l,{cat,unit,pu,all}){
 /* the sheet a payment was opened from, so saving or Back returns to the same place in it */
 let lineBack=null;
 const lineReturn=()=>{const b=lineBack;lineBack=null;if(!b)return closeModal();b.f();const s=$('#mBody').closest('.sheet');if(s)s.scrollTop=b.y};
+/* the unit of a payment: chosen on it, else named in its remark, else the one chosen for the person or shop ('*' = shared by all units) */
+function lineUnit(m,l,p){const own=m.uo&&m.uo[l.k]!=null?m.uo[l.k]:l.u||null;if(own!=null)return {unit:own};const u=p.unit||'';return u==='*'?{unit:'',sh:true}:{unit:u,soft:!!u}}
 function openLine(k,from){
   const l=bk().lines.find(x=>x.k===k);if(!l)return;const dir=l.out?'out':'in',P=purposes(l);
   lineBack=from&&UI.sheet?{f:UI.sheet,t:$('#mTitle').textContent,y:$('#mBody').closest('.sheet').scrollTop}:null;
@@ -2986,7 +3009,8 @@ function openPayee(gid){
   <form id="pyf"><div class="fgrid">
    <label class="field" for="py_name"><span>Name</span><input id="py_name" value="${esc(p.name)}" required></label>
    <label class="field" for="py_role"><span>Who is this?</span><select id="py_role">${ROLES.map(([v,lab])=>opt(v,lab,p.role===v)).join('')}</select></label>
-   <label class="field" for="py_cat"><span>Category for their payments</span>${catSelect('py_cat',p.cat,out>=inn?'out':'in')}</label></div>
+   <label class="field" for="py_cat"><span>Category for their payments</span>${catSelect('py_cat',p.cat,out>=inn?'out':'in')}</label>
+   ${out>=inn?`<label class="field" for="py_unit"><span>Unit their payments are for</span><select id="py_unit">${unitOpts(p.unit||'','Not marked')}${opt('*','Shared by all units',p.unit==='*')}</select></label>`:''}</div>
    <p class="hint">Saving applies the category to every entry with ${esc(p.name)}, except ones you changed one by one in Bank.${(p.idents||[]).length?' Paid to: '+esc(p.idents.join(', ')):''}</p>
    <div class="actions"><button class="btn primary" type="submit">Save</button>${(sp=>sp?`<button class="btn" type="button" data-act="supOpen" data-id="${sp.id}">Daily supply by unit</button>`:'')(supOfPayee(p))}${dl?`<button class="btn" type="button" data-act="bkPayeePDF" data-id="${esc(gid)}">PDF statement</button><button class="btn" type="button" data-act="bkPayeeCSV" data-id="${esc(gid)}">CSV</button>`:''}</div></form>
   ${docsFor.length?`<h3 style="font-size:15px;margin:16px 0 6px">Filed documents</h3><div class="panel"><div class="list">${docsFor.map(docRow).join('')}</div></div>`:''}
@@ -2995,7 +3019,7 @@ function openPayee(gid){
   <h3 style="font-size:15px;margin:16px 0 6px">Every entry</h3>
   <div class="panel"><div class="list">${L.slice(0,300).map(bRow).join('')}</div></div>`,el=>{
     el.querySelector('#pyf').onsubmit=e=>{e.preventDefault();const name=el.querySelector('#py_name').value.trim()||p.name,role=el.querySelector('#py_role').value,cat=el.querySelector('#py_cat').value;
-      guard(async()=>{const patch={name,role,cat,catSet:true};
+      const pu=el.querySelector('#py_unit');guard(async()=>{const patch={name,role,cat,catSet:true,...(pu?{unit:pu.value}:{})};
         if(role==='vendor'&&!p.sid&&out>0)patch.sid=await put('suppliers',null,{name,type:'Other',phone:'',gst:'',bank:(p.idents||[]).join(', ').slice(0,200),src:'bank'});
         if(role==='institution'&&!p.iid&&inn>0)patch.iid=await put('institutions',null,{name,type:'Other',dept:'',contact:'',phone:'',address:'',gst:'',src:'bank'});
         if(p.sid&&name!==p.name){const s=byId('suppliers',p.sid);if(s)await put('suppliers',s.id,{...s,name})}
@@ -3182,10 +3206,9 @@ function vReports(){
   if(B.rep==='cats'){const {L,ms}=monthsIn(r);const cs=Object.keys(BC).filter(c=>BC[c][1]==='exp');
     const rows=cs.map(c=>[bcl(c),...ms.map(m=>sum(L.filter(l=>l.cat===c&&l.d.startsWith(m)),l=>l.out-l.in))]).filter(x=>x.slice(1).some(v=>v)).map(x=>[...x,sum(x.slice(1),v=>v)]).sort((a,b)=>b[b.length-1]-a[a.length-1]);
     body=`<div class="panel"><h3>Expenses by category <small>${esc(r[2])}</small></h3>${repTable(['Category',...ms.map(m=>mName(m,'short')),'Total'],rows.map(x=>[esc(x[0]),...x.slice(1).map(v=>v?inr(v):'')]),['Total',...ms.map((m,i)=>inr(sum(rows,i+1))),inr(sum(rows,ms.length+1))],[0,...ms.map(()=>1),1])}</div>`}
-  if(B.rep==='units'){const L=bk().lines.filter(l=>inR(l.d,r));const us=[...sorted('units').map(u=>[u.id,u.name]),['','Not tagged to a unit']];
-    const rows=us.map(([id,n])=>{const x=L.filter(l=>(l.unit||'')===id);return [n,sum(x.filter(l=>l.kind==='inc'),'in'),sum(x.filter(l=>l.kind==='exp'),'out'),sum(x.filter(l=>l.kind==='rev'),'out')]}).filter(x=>x[1]||x[2]||x[3]);
-    body=`<div class="panel"><h3>By unit <small>from the unit named in each payment's remark; tap a bank line to change it</small></h3>${repTable(['Unit','Income','Expenses','To review'],rows.map(x=>[esc(x[0]),inr(x[1]),inr(x[2]),inr(x[3])]),null,[0,1,1,1])}</div>
-    <p class="hint">Most bank payments don't name a unit, so unit figures are a floor, not the full cost. Daily orders and stock moves in this app give the fuller unit picture on Overview.</p>`}
+  if(B.rep==='units'){const w=unitCalc(x=>inR(x.d,r)),X=unitRows(w);
+    body=`<div class="panel"><h3>By unit <small>${esc(r[2])}</small></h3>${repTable(['Unit','Billed','Received','Spent'],X.map(x=>[esc(x[0]),x[1]?inr(x[1]):'',x[2]?inr(x[2]):'',x[3]?inr(x[3]):'']),['Total',...[1,2,3].map(i=>inr(sum(X,x=>x[i]||0)))],[0,1,1,1])}</div>
+    <p class="hint">Loans and deposits are left out. Milk and stock are counted where they were delivered. Mark the rest to a unit from Overview, “Not marked to a unit yet”.</p>`}
   if(B.rep==='owner'){const {L,ms}=monthsIn(r);const rows=ms.map(m=>{const x=L.filter(l=>l.kind==='own'&&l.d.startsWith(m));return [mName(m,'short'),sum(x,'in'),sum(x,'out')]});
     body=`<div class="panel"><h3>Owner account <small>money you and your family brought in, and drawings or transfers to your own accounts</small></h3>${repTable(['Month','Brought in','Taken out','Net'],rows.map(x=>[x[0],inr(x[1]),inr(x[2]),inr(x[1]-x[2])]),['Total',inr(sum(rows,1)),inr(sum(rows,2)),inr(sum(rows,1)-sum(rows,2))],[0,1,1,1])}</div>`}
   if(B.rep==='review'){const st=payeeStats(r),{G}=bk();const P=Object.values(G).filter(p=>p.role==='person'&&st[p.id]).sort((a,b)=>(st[b.id].out+st[b.id].in)-(st[a.id].out+st[a.id].in));
@@ -3288,8 +3311,8 @@ async function reportPDF(k){if(ACC_REPS.includes(k))return acctPDF(k);
     return makePDF(fn(k==='inst'?'Institution receipts':'Expenses by category'),k==='inst'?'Received from institutions':'Expenses by category',`${per} · ${stmtNote()}`,doc)}
   if(k==='owner'){const {L,ms}=monthsIn(r);const rows=ms.map(m=>{const x=L.filter(l=>l.kind==='own'&&l.d.startsWith(m));return [mName(m,'short'),sum(x,'in'),sum(x,'out')]});
     return makePDF(fn('Owner account'),'Owner account',`${per} · ${stmtNote()}`,[{head:['Month','Brought in','Taken out','Net'],body:rows.map(x=>[x[0],rs(x[1]),rs(x[2]),rs(x[1]-x[2])]),foot:['Total',rs(sum(rows,1)),rs(sum(rows,2)),rs(sum(rows,1)-sum(rows,2))],cols:R}])}
-  if(k==='units'){const L=bk().lines.filter(l=>inR(l.d,r));const rows=[...sorted('units').map(u=>[u.id,u.name]),['','Not tagged']].map(([id,n])=>{const x=L.filter(l=>(l.unit||'')===id);return [n,sum(x.filter(l=>l.kind==='inc'),'in'),sum(x.filter(l=>l.kind==='exp'),'out'),sum(x.filter(l=>l.kind==='rev'),'out')]});
-    return makePDF(fn('By unit'),'By unit',`${per} · ${stmtNote()}`,[{head:['Unit','Income','Expenses','To review'],body:rows.map(x=>[x[0],rs(x[1]),rs(x[2]),rs(x[3])]),cols:R}])}
+  if(k==='units'){const X=unitRows(unitCalc(x=>inR(x.d,r)));
+    return makePDF(fn('By unit'),'By unit',`${per} · ${stmtNote()}`,[{head:['Unit','Billed','Received','Spent'],body:X.map(x=>[x[0],rs(x[1]||0),rs(x[2]||0),rs(x[3]||0)]),foot:['Total',...[1,2,3].map(i=>rs(sum(X,x=>x[i]||0)))],cols:R}])}
   if(k==='review'){const st=payeeStats(r),{G}=bk();const P=Object.values(G).filter(p=>p.role==='person'&&st[p.id]).sort((a,b)=>st[b.id].out-st[a.id].out);
     return makePDF(fn('People to review'),'Payments to people not yet sorted',`${per} · ${stmtNote()}`,[{head:['Name','UPI / account','Entries','Paid','Received'],body:P.map(p=>[p.name,(p.idents||[])[0]||'',st[p.id].n,rs(st[p.id].out),rs(st[p.id].in)]),foot:['Total','',sum(P,p=>st[p.id].n),rs(sum(P,p=>st[p.id].out)),rs(sum(P,p=>st[p.id].in))],cols:{2:{halign:'right'},3:{halign:'right'},4:{halign:'right'}}}])}
 }
@@ -3373,12 +3396,12 @@ function instRows(){
     if(OTHER_IN.includes(l.cat)&&l.in)moved.push({d:l.d,a:l.in,c:l.cat+':in'});
     if(l.kind!=='inc')continue;const a=r2(l.in-l.out);if(!a)continue;
     const i=(l.p.iid&&byId('institutions',l.p.iid))||ofUnit(l.unit);if(!i&&l.cat==='inc_other')continue;
-    R.push({k:i?i.id:'p:'+l.p.id,n:instShort(i?i.name:l.p.name),d:l.d,a,daily:l.cat==='inc_canteen',c:l.cat==='inc_canteen'?'Daily collection':'Bill payment',act:'bkLine',id:l.k,p:l.pu,ref:l.r||'',src:bankN(l)});
+    R.push({k:i?i.id:'p:'+l.p.id,n:instShort(i?i.name:l.p.name),d:l.d,a,daily:l.cat==='inc_canteen',c:l.cat==='inc_canteen'?'Daily collection':'Bill payment',act:'bkLine',id:l.k,p:l.pu,ref:l.r||'',src:bankN(l),u:l.unit||(i&&unitOf(i.id))||''});
   }
   for(const t of appEntries(['0000','9999'])){
     if(t.dir!=='in'||t.category==='Other income')continue;
     const b=t.billId&&byId('bills',t.billId),i=(b&&byId('institutions',b.partyId))||S.institutions.find(x=>x.name===t.party)||ofUnit(t.unitId),daily=t.category==='Canteen sales';
-    R.push({k:i?i.id:'x:'+(t.party||t.category),n:instShort(i?i.name:t.party||t.category),d:t.date,a:num(t.amount),daily,c:daily?'Daily collection':'Bill payment',act:'editTx',id:t.id,ref:t.note||'',src:t.mode||'Cash'});
+    R.push({k:i?i.id:'x:'+(t.party||t.category),n:instShort(i?i.name:t.party||t.category),d:t.date,a:num(t.amount),daily,c:daily?'Daily collection':'Bill payment',act:'editTx',id:t.id,ref:t.note||'',src:t.mode||'Cash',u:t.unitId||(b&&b.unitId)||(i&&unitOf(i.id))||''});
   }
   const Q=R.filter(x=>x.d).sort(byDay);Q.moved=moved;return Q;
 }
@@ -3388,12 +3411,12 @@ function sentRows(){
     if(MOVED.includes(l.cat)){if(l.out)moved.push({d:l.d,a:l.out,c:l.cat});continue}
     const a=l.kind==='exp'?r2(l.out-l.in):l.kind==='rev'||l.cat==='loan_out'||l.cat==='deposit_out'?l.out:0;if(!a)continue;
     const s=l.p.sid&&byId('suppliers',l.p.sid),g=SGC[l.cat]||(l.kind==='exp'?'run':'rev');
-    R.push({k:s?'s:'+s.id:l.p.id,n:s?s.name:l.p.name,sid:s?s.id:'',gid:l.p.id,d:l.d,a,g,p:l.pu,pk:l.pu.toLowerCase(),c:CATS_S[l.cat]||bcl(l.cat),act:'bkLine',id:l.k,ref:l.r||'',src:bankN(l)});
+    R.push({k:s?'s:'+s.id:l.p.id,n:s?s.name:l.p.name,sid:s?s.id:'',gid:l.p.id,d:l.d,a,g,p:l.pu,pk:l.pu.toLowerCase(),c:CATS_S[l.cat]||bcl(l.cat),act:'bkLine',id:l.k,ref:l.r||'',src:bankN(l),u:l.unit,soft:l.soft,sh:l.sh});
   }
   for(const t of appEntries(['0000','9999'])){
     if(t.dir!=='out')continue;const s=(t.supplierId&&byId('suppliers',t.supplierId))||S.suppliers.find(x=>x.name===t.party),c=t.category||'Other expense';
     const g=/^Salary|^Staff advance/.test(c)?'staff':c==='Gas / fuel'||(s&&s.type==='Gas')?'gas':/^(Supplier payment|Local purchase|Vegetables|Daily order)/.test(c)?'food':'run';
-    R.push({k:s?'s:'+s.id:'x:'+(t.party||c),n:s?s.name:t.party||c,sid:s?s.id:'',gid:'',d:t.date,a:num(t.amount),g,c:c.replace('Daily order · ',''),act:t.orderId?'openOrder':'editTx',id:t.orderId||t.id,ref:t.note||'',src:t.mode||'Cash'});
+    R.push({k:s?'s:'+s.id:'x:'+(t.party||c),n:s?s.name:t.party||c,sid:s?s.id:'',gid:'',d:t.date,a:num(t.amount),g,c:c.replace('Daily order · ',''),act:t.orderId?'openOrder':'editTx',id:t.orderId||t.id,ref:t.note||'',src:t.mode||'Cash',...(u=>u?{u}:(p=>p==='*'?{u:'',sh:true}:{u:p,soft:!!p})((s&&(payeesOf('s:'+s.id)[0]||{}).unit)||''))(t.unitId||((t.billId&&byId('bills',t.billId))||{}).unitId||'')});
   }
   R.moved=moved;return R;
 }
@@ -3408,6 +3431,7 @@ const sortBy=(X,get)=>{const V=X.map(x=>({x,...get(x)})),odd=n=>/^\p{L}/u.test(n
   V.sort(UI.sort==='name'?(p,q)=>odd(p.n)-odd(q.n)||p.n.localeCompare(q.n,'en',{sensitivity:'base',numeric:true})||amt(p,q):UI.sort==='date'?(p,q)=>String(q.d||'').localeCompare(String(p.d||''))||amt(p,q):amt);return V.map(v=>v.x)};
 const sortSel=()=>`<label class="so"><span>Sort by</span><select data-sort>${SORTS.map(([v,l])=>opt(v,l,(UI.sort||'amt')===v)).join('')}</select></label>`;
 document.addEventListener('change',e=>{const s=e.target;if(!s.matches||!s.matches('select[data-sort]'))return;UI.sort=s.value;const m=$('#mBody'),y=$('#modal').hidden?0:m.closest('.sheet').scrollTop;
+  if(!$('#modal').hidden&&m.querySelector('#unSel')){UI.sheet();$('#mBody').closest('.sheet').scrollTop=y}else
   if(y||!$('#modal').hidden){const p=m.querySelector('#irSel');openGroup(UI.irG,p?p.value:'');m.closest&&($('#mBody').closest('.sheet').scrollTop=y)}else if(view==='dash')irShow();else render();
   if(matchMedia('(pointer:fine)').matches){const t=document.querySelector(($('#modal').hidden?'#main':'#mBody')+' select[data-sort]');if(t)t.focus({preventScroll:true})}});
 /* the period on screen: a financial year or everything, and one month of it when a column is tapped. Both sides share it. */
@@ -3552,6 +3576,7 @@ function imMount(){
     else{A.forEach(a=>a.pause());wait.set(el,[key,A])}};
   part('head',p.querySelector('.ir-tabs'),()=>imHead(p));part('chart',p.querySelector('.ir-b'),()=>imChart(p));
   p.querySelectorAll('.ir-l>.row').forEach(r=>part([side,who,r.dataset.id].join('|'),r,()=>imRow(r,dir)));
+  document.querySelectorAll('#unP .row').forEach(r=>part('un'+r.dataset.id,r,()=>[im(r,[{opacity:0,transform:'translateY(18px)'},{opacity:1,transform:'none'}],560),...[...r.querySelectorAll('.un-b i')].map((b,i)=>im(b,[{transform:'scaleX(0)'},{transform:'none'}],900,140+i*90))]));
   if(!wait.size)return;
   IM.io=new IntersectionObserver(E=>{let i=0;E.filter(e=>e.isIntersecting).forEach(e=>{const w=wait.get(e.target);if(!w)return;wait.delete(e.target);IM.io.unobserve(e.target);
     const lag=e.target.classList.contains('row')?i++*55:0;IM.seen.set(w[0],performance.now()+lag);
@@ -3593,6 +3618,103 @@ function imSheet(w,at){const same=w&&w.at===at,back=w&&!same&&w.at[0]==='p'&&at[
   b.querySelectorAll('.tile .val').forEach((e,i)=>imRoll(e,same&&w.v[i]||'',w?(fresh?60+i*70:0):180+i*80));
   b.querySelectorAll('.bar>i').forEach((e,i)=>im(e,[{transform:'scaleX(0)'},{transform:'none'}],760,(w?fresh?120:0:260)+i*55));
   if(fresh)[...b.querySelectorAll('.list>.row,tbody>tr')].filter(r=>r.getBoundingClientRect().top<innerHeight).slice(0,14).forEach((r,i)=>im(r,[{opacity:0,transform:'translateY(14px)'},{opacity:1,transform:'none'}],420,(w?70:170)+i*32))}
+
+/* ---------- Every unit: billed, received, spent ----------
+   Built from the Sent figure above, without loans and deposits, so nothing is counted twice:
+   1. a payment marked to a unit counts there;
+   2. goods that came to a unit (daily orders, supplier bills) count there when they come to more than the payments marked for that supplier and unit;
+      the difference is taken out of the supplier's unmarked payments, and what is more than those is stock not paid for yet;
+   3. what is left of a supplier goes to the unit chosen for that supplier, or stays "not marked". */
+const unitOf=iid=>(S.units.find(u=>iid&&u.instId===iid)||{}).id||'';
+const TYPE_C={'Milk & curd':'milk','Chicken & meat':'meat','Vegetables':'veg','Gas':'gas'},typeC=s=>TYPE_C[s&&s.type]||'provisions';
+function goodsRows(){const R=[],push=(s,n,x)=>{const c=typeC(s);R.push({k:s?'s:'+s.id:'x:'+n,n:s?s.name:n,g:SGC[c]||'food',c:CATS_S[c],goods:true,...x})};
+  for(const o of S.orders){const by={};for(const r of o.rows||[]){const a=num(r.amount);if(!a||!o.unitId)continue;const k=r.supplierId||r.supplierName||'';(by[k]=by[k]||{r,a:0,t:[]}).a+=a;by[k].t.push(String(r.item||'').split(' · ')[0]+(num(r.qty)?' '+num(r.qty):''))}
+    for(const x of Object.values(by))push(byId('suppliers',x.r.supplierId),x.r.supplierName||'Daily orders',{u:o.unitId,d:o.date,a:r2(x.a),act:'openOrder',id:o.id,ref:x.t.join(', '),src:'daily order'})}
+  for(const b of S.bills)if(b.kind==='purchase'&&b.unitId&&num(b.total))push(byId('suppliers',b.partyId),b.partyName,{u:b.unitId,d:b.date,a:num(b.total),act:'openBill',id:b.id,ref:(b.lines||[]).map(l=>`${l.name} ${num(l.qty)}`).join(', '),src:'bill '+(b.no||'')});
+  return R.filter(x=>x.d)}
+function unitCalc(cut){
+  const I=instRows().filter(cut),O=sentRows().filter(cut),Gd=goodsRows().filter(cut),B=S.bills.filter(b=>b.kind==='sale'&&b.date&&cut({d:b.date})),U=new Map(),none=[],shared=[],T=x=>r2(sum(x,'a'));
+  const get=(id,n,inst)=>{let u=U.get(id);if(!u)U.set(id,u={id,n,inst,in:[],out:[],dep:[],bills:[]});return u};
+  S.units.forEach(u=>get(u.id,u.name,u.instId));
+  I.forEach(x=>(U.get(x.u)||get('i:'+x.k,x.n,x.k)).in.push(x));
+  B.forEach(b=>{const id=b.unitId||unitOf(b.partyId);(U.get(id)||get('i:'+b.partyId,instShort(b.partyName),b.partyId)).bills.push(b)});
+  const P=new Map(),at=k=>{let g=P.get(k);if(!g)P.set(k,g={hard:{},goods:{},rest:[]});return g};
+  for(const x of O){if(x.g==='loan'){if(x.c===CATS_S.deposit_out&&U.has(x.u))U.get(x.u).dep.push(x);continue}const g=at(x.k);if(U.has(x.u)&&!x.soft)(g.hard[x.u]=g.hard[x.u]||[]).push(x);else g.rest.push(x)}
+  for(const x of Gd)if(U.has(x.u)&&U.get(x.u).inst){const g=at(x.k);(g.goods[x.u]=g.goods[x.u]||[]).push(x)}
+  for(const g of P.values()){let cover=0;
+    for(const u of new Set([...Object.keys(g.hard),...Object.keys(g.goods)])){const p=g.hard[u]||[],q=g.goods[u]||[],more=T(q)-T(p);if(q.length&&more>=-.5){U.get(u).out.push(...q);cover+=Math.max(0,more)}else U.get(u).out.push(...p)}
+    if(!g.rest.length)continue;const left=T(g.rest)-cover,x=g.rest[g.rest.length-1],R=cover>.5?[...g.rest,{...x,a:-r2(Math.min(cover,T(g.rest))),part:true,c:'Counted under the units it came to',act:''}]:g.rest;if(Math.abs(left)<.5||(left<0&&cover>0))continue;
+    (x.sh?shared:x.soft&&U.has(x.u)?U.get(x.u).out:none).push(...R)}
+  const L=[...U.values()].map(u=>({...u,got:T(u.in),spent:T(u.out),dept:T(u.dep),billed:r2(sum(u.bills,'total'))})).filter(u=>u.in.length||u.out.length||u.dep.length||u.bills.length).sort((a,b)=>b.got-a.got||b.spent-a.spent);
+  return {L,none,shared,noneT:T(none),sharedT:T(shared),billed:sum(L,'billed'),got:T(I)}}
+function unitView(){const v=moneyView();if(!v)return null;return {...unitCalc(x=>v.all||fyOf(x.d)===v.y),v}}
+const UQ_='<path d="M12 21.5s-7.5-6-7.5-11.5a7.5 7.5 0 0 1 15 0c0 5.5-7.5 11.5-7.5 11.5z"/><path d="M10.2 8.2a2 2 0 1 1 2.8 2c-.6.3-1 .7-1 1.4M12 14v.01"/>',USH_='<circle cx="12" cy="6" r="2.5"/><circle cx="5.5" cy="18" r="2.5"/><circle cx="18.5" cy="18" r="2.5"/><path d="M12 8.5V12M12 12l-5 3.800M12 12l5 3.800"/>';
+const unIc=(ic,w)=>`<span class="av ir-ic${w?' w':''}" aria-hidden="true">${svgI(ic)}</span>`;
+/* the three biggest names in a list of payments */
+const topNames=(R,n=3)=>{const G=mGroups(R,'k');return G.slice(0,n).map(g=>instShort(g.n)).join(', ')+(G.length>n?` and ${(G.length-n).toLocaleString('en-IN')} more`:'')};
+function unitPanel(){const w=unitView();if(!w||!w.L.length)return '';const max=Math.max(...w.L.flatMap(u=>[u.got,u.spent,u.billed]),1);
+  const bar=(l,a,c)=>`<span class="un-b ${c}"><em>${l}</em><span><i style="width:${a>0?Math.max(1,a/max*100).toFixed(1):0}%"></i></span><b>${inr0(a)}</b></span>`;
+  return `<section class="panel" id="unP" aria-label="Billed, received and spent for each unit"><h3>Unit by unit <small>${w.v.name}</small></h3><div class="list">
+   ${w.L.map(u=>`<button class="row has-av un-r" data-act="unitOpen" data-id="${esc(u.id)}">${avatar(u.n)}<div class="un"><div class="t">${esc(u.n)}</div>${u.billed?bar('Billed',u.billed,'bl'):''}${u.got?bar('Received',u.got,'in'):''}${u.spent||u.id[1]!==':'?bar('Spent',u.spent,'out'):''}${u.dept?`<div class="s">Deposit with them ${inr0(u.dept)}</div>`:''}</div></button>`).join('')}
+   ${w.shared.length?`<button class="row has-av" data-act="unitOpen" data-id="*">${unIc(USH_)}<div><div class="t">Shared by all units</div><div class="s">${esc(topNames(w.shared))}</div></div><div class="amt">${inr0(w.sharedT)}</div></button>`:''}
+   ${w.noneT>=.5?`<button class="row has-av" data-act="unitOpen" data-id="-">${unIc(UQ_,1)}<div><div class="t">Not marked to a unit yet</div><div class="s">${esc(topNames(w.none))}. Tap to mark them.</div></div><div class="amt">${inr0(w.noneT)}</div></button>`:''}</div>
+   <p class="hint ir-n">${w.noneT>=.5?`Most payments don’t say which unit they were for, so each unit really cost more than shown. `:''}${w.billed?'':`No bills to institutions are entered for ${w.v.name}, so only what you received is shown. `}Milk and stock are counted where they were delivered.</p></section>`}
+const unShow=()=>{const q=$('#unP');if(!q)return;const W={},key=b=>b.closest('.row').dataset.id+b.parentElement.parentElement.className;q.querySelectorAll('.un-b i').forEach(i=>W[key(i)]=i.offsetWidth);q.outerHTML=unitPanel();
+  if(!imOff())document.querySelectorAll('#unP .un-b i').forEach(i=>{const w=i.offsetWidth;if(w)im(i,[{transform:`scaleX(${((W[key(i)]||0)/w).toFixed(4)})`},{transform:'none'}],720)})};
+/* one place to open these sheets */
+function unSheet(at,title,html,mount){const w=imSheetWas();openModal(title,html,mount);sheetTop();imSheet(w,at)}
+const unYears=v=>`<div class="filters" style="margin-bottom:10px"><label class="field" for="unSel" style="flex:1 1 180px"><span>Period</span><select id="unSel">${[...v.ys].reverse().map(y=>opt(String(y),fyL(y),!v.all&&y===v.y)).join('')}${opt('all','All dates',v.all)}</select></label></div>`;
+const unPick=(el,f)=>{const e=el.querySelector('#unSel');if(e)e.onchange=()=>{UI.irP=e.value;UI.irM='';if(view==='dash'){irShow();unShow()}f()}};
+const unBack=(id,t)=>`<button class="ir-x ir-bk" type="button" data-act="unitOpen" data-id="${esc(id)}">${CHEV}${esc(t)}</button>`;
+const unName=(w,id)=>id==='-'?'Not marked to a unit':id==='*'?'Shared by all units':(w.L.find(u=>u.id===id)||byId('units',id)||{}).n||unitName(id);
+function openUnit(id){const w=unitView();if(!w)return;UI.sheet=()=>openUnit(id);
+  if(id==='-'||id==='*')return openUnmarked(w,id);
+  const u=w.L.find(x=>x.id===id)||{id,n:unitName(id),in:[],out:[],dep:[],bills:[],got:0,spent:0,dept:0,billed:0},C=mGroups(u.out,'c'),W=sortBy(mGroups(u.out,'k'),g=>({a:g.a,n:g.n,d:g.last.d})),M={},mm=(d,k,a)=>{const m=d.slice(0,7);(M[m]=M[m]||{m,b:0,i:0,o:0})[k]+=a};
+  u.in.forEach(x=>mm(x.d,'i',x.a));u.out.forEach(x=>mm(x.d,'o',x.a));u.bills.forEach(b=>mm(b.date,'b',num(b.total)));const ms=Object.values(M).sort((a,b)=>b.m.localeCompare(a.m)),bl=u.bills.length,due=sum(u.bills,b=>Math.max(0,billBal(b)));
+  const cnt=g=>plur(g.c,g.last.goods?'delivery':'payment',g.last.goods?'deliveries':'payments');
+  unSheet('gu'+id,u.n,`${unYears(w.v)}
+   <div class="tiles" style="margin-bottom:12px">${tile('Billed',bl?inr0(u.billed):'None yet',bl?plur(bl,'bill'):'no bills entered')}${tile('Received',inr0(u.got),u.in.length?`last on ${dayY(u.in[u.in.length-1].d)}`:w.v.name,'in')}${tile('Spent',inr0(u.spent),'marked to this unit','out')}${due?tile('Still to collect',inr0(due),'on the bills entered'):''}${u.dept?tile('Deposit with them',inr0(u.dept),'comes back to you'):''}</div>
+   ${H3('What you spent on')}${C.length?`<div class="panel"><div class="list">${C.map(c=>`<button class="row" data-act="unitList" data-id="${esc(id)}" data-v="${esc(c.k)}" data-by="c"><div><div class="t">${esc(c.k)}</div><div class="s">${esc(topNames(u.out.filter(x=>x.c===c.k),2))}</div><div class="bar"><i style="width:${Math.max(1,c.a/C[0].a*100).toFixed(1)}%;background:var(--money-out)"></i></div></div><div class="amt">${inr0(c.a)}<div class="s" style="font-weight:400">${shareT(c.a,u.spent)}</div></div></button>`).join('')}</div></div>`:`<div class="panel">${emptyBox('Nothing marked to this unit','Payments from the bank rarely name a unit. Mark who you pay for it, and their payments show here.')}</div>`}
+   ${w.noneT>=.5?`<p class="hint" style="margin-top:8px">${inr0(w.noneT)} of your spending isn’t marked to any unit yet. <button class="ir-x" type="button" data-act="unitOpen" data-id="-">Mark it</button></p>`:''}
+   ${W.length?H3('Who got it',1)+(W.length>1?sortSel():'')+`<div class="panel"><div class="list">${W.slice(0,40).map(g=>`<button class="row has-av" data-act="unitList" data-id="${esc(id)}" data-v="${esc(g.k)}" data-by="k">${avatar(g.n)}<div><div class="t">${esc(g.n)}</div><div class="s">${cnt(g)}, last\u00a0${dayM(g.last.d)}</div></div><div class="amt">${inr0(g.a)}</div></button>`).join('')}</div></div>`:''}
+   ${ms.length?H3('Month by month',1)+`<div class="tbl-wrap"><table><thead><tr><th>Month</th>${bl?'<th class="r">Billed</th>':''}<th class="r">Received</th><th class="r">Spent</th></tr></thead><tbody>${ms.map(x=>`<tr><td>${mName(x.m,'short')}</td>${bl?`<td class="r num">${x.b?inr0(x.b):''}</td>`:''}<td class="r num">${x.i?inr0(x.i):''}</td><td class="r num">${x.o?inr0(x.o):''}</td></tr>`).join('')}</tbody><tfoot><tr><td>Total</td>${bl?`<td class="r num">${inr0(u.billed)}</td>`:''}<td class="r num">${inr0(u.got)}</td><td class="r num">${inr0(u.spent)}</td></tr></tfoot></table></div>`:''}
+   ${H3('Bills you raised',1)}<div class="panel">${bl?`<div class="list">${[...u.bills].sort((a,b)=>b.date.localeCompare(a.date)).map(b=>`<button class="row" data-act="openBill" data-id="${b.id}"><div><div class="t">${esc(b.no||'Bill')}</div><div class="s">${dayY(b.date)}${b.period?', '+esc(b.period):''}, ${esc(billState(b)[0].toLowerCase())}</div></div><div class="amt">${inr0(num(b.total))}</div></button>`).join('')}</div>`:emptyBox('No bills entered yet','Add the bills you raised to see billed against received.')}</div>
+   <div class="actions" style="margin-top:12px"><button class="btn" type="button" data-act="newSale" data-i="${esc(u.inst||'')}" data-u="${byId('units',id)?esc(id):''}">New bill</button>${u.in.length&&u.inst?`<button class="btn" type="button" data-act="instOpen" data-id="${esc(u.in[0].k)}" data-m="">Every payment received</button>`:''}${dl?`<button class="btn" type="button" data-act="unitPDF" data-id="${esc(id)}">PDF</button>`:''}</div>`,el=>unPick(el,()=>openUnit(id)))}
+/* the payments and deliveries behind one line of a unit */
+function openUnitList(id,by,key){const w=unitView(),u=w&&w.L.find(x=>x.id===id),L=u?u.out.filter(x=>x[by]===key):[];if(!L.length)return openUnit(id);UI.sheet=()=>openUnitList(id,by,key);
+  const X=[...L].sort(byDay).reverse(),n=by==='c'?key:X[0].n,cap=X.length>200?200:X.length;
+  unSheet('pu'+id+key,n,`${unBack(id,u.n)}<div class="tiles" style="margin-bottom:12px">${tile('Spent',inr0(sum(L,'a')),w.v.name,'out')}${tile('Entries',L.length.toLocaleString('en-IN'),`last on ${dayY(X[0].d)}`)}</div>
+   <div class="panel"><div class="list">${X.slice(0,cap).map(x=>`<${x.act?'button':'div'} class="row${x.act?'':' static'}"${x.act?` data-act="${x.act}" data-id="${esc(x.id)}"`:''}><div><div class="t">${by==='c'?esc(x.n):dayY(x.d)}</div>${x.p?`<div class="s pu">${esc(x.p)}</div>`:''}<div class="s">${by==='c'?dayY(x.d)+', ':''}${esc(x.goods?x.ref:x.part?x.c:(by==='c'?'':x.c+', ')+x.src)}</div></div><div class="amt">${inr(x.a)}</div></${x.act?'button':'div'}>`).join('')}</div></div>${cap<X.length?`<p class="hint">The latest ${cap} of ${X.length.toLocaleString('en-IN')}. The PDF has them all.</p>`:''}`)}
+/* spending with no unit: one tap on a name marks everything paid to them */
+function openUnmarked(w,id){const R=id==='*'?w.shared:w.none,tot=id==='*'?w.sharedT:w.noneT,W=sortBy(mGroups(R,'k'),g=>({a:g.a,n:g.n,d:g.last.d})),q0=UI.unQ||'';
+  const list=q=>{const X=q?W.filter(g=>g.n.toLowerCase().includes(q.toLowerCase())):W;return (X.length?X.slice(0,40).map(g=>`<button class="row has-av" data-act="unitMark" data-id="${esc(g.k)}">${avatar(g.n)}<div><div class="t">${esc(g.n)}</div><div class="s">${esc(g.last.part?R.find(x=>x.k===g.k).c:g.last.c)}, last\u00a0${dayM(g.last.d)}</div></div><div class="amt">${inr0(g.a)}<div class="s" style="font-weight:400">${shareT(g.a,tot)}</div></div></button>`).join(''):emptyBox(W.length?'No one by that name':'All marked',W.length?'Check the spelling, or clear the search.':'Every payment in this period has a unit.'))+(X.length>40?`<p class="hint" style="padding:12px 16px">The first 40 of ${X.length.toLocaleString('en-IN')}. Search a name to find anyone else.</p>`:'')};
+  unSheet('gu'+id,unName(w,id),`${unYears(w.v)}<div class="tiles" style="margin-bottom:12px">${tile(id==='*'?'Shared':'Not marked',inr0(tot),w.v.name,'out')}${tile('People and shops',W.length.toLocaleString('en-IN'),'')}</div>
+   <p class="hint" style="margin-bottom:10px">${id==='*'?'These cost every unit something, so they are kept apart. Tap a name to move it to one unit.':'Tap a name and choose the unit. It applies to everything you paid them, and to new payments too.'}</p>
+   ${W.length>12?`<label class="field" for="unQ" style="margin-bottom:8px"><span>Find a name</span><input id="unQ" type="search" autocomplete="off" value="${esc(q0)}"></label>`:''}${W.length>1?sortSel():''}<div class="panel"><div class="list" id="unWho">${list(W.length>12?q0:'')}</div></div>`,
+   el=>{unPick(el,()=>openUnit(id));const i=el.querySelector('#unQ');if(i)i.oninput=()=>{UI.unQ=i.value.trim();el.querySelector('#unWho').innerHTML=list(UI.unQ)}})}
+const payeesOf=k=>k.startsWith('s:')?Object.values(bk().G).filter(p=>p.sid===k.slice(2)):[bk().G[k]].filter(Boolean);
+function openMark(k){const w=unitView(),R=w?[...w.none,...w.shared].filter(x=>x.k===k):[],P=payeesOf(k);UI.sheet=()=>openMark(k);if(!R.length)return openUnit('-');if(!P.length)return openMoney('out',k,'');   // cash book entries: the unit is on each entry
+  const from=w.shared.some(x=>x.k===k)?'*':'-',cur=P.every(p=>p.unit===P[0].unit)?P[0].unit||'':'',pays=R.filter(x=>!x.part);
+  unSheet('pm'+k,R[0].n,`${unBack(from,unName(w,from))}<p style="margin:0 0 4px"><b>${inr0(sum(R,'a'))}</b> in ${plur(pays.length,'payment')}, ${w.v.name}. ${pays.length?`Last on ${dayY(pays[pays.length-1].d)}, ${esc(pays[pays.length-1].c.toLowerCase())}.`:''}</p>
+   ${H3('Which unit is this for?',1)}<div class="un-o">${[...sorted('units').map(u=>[u.id,u.name]),['*','Shared by all units'],...(cur?[['','Not sure, leave it unmarked']]:[])].map(([v,l])=>`<button class="btn" type="button" data-act="unitSet" data-id="${esc(k)}" data-v="${v}" data-from="${from}" aria-pressed="${!!cur&&cur===v}">${esc(l)}</button>`).join('')}</div>
+   <p class="hint" style="margin-top:10px">A payment you already marked one by one stays as it is.</p>
+   <div class="actions" style="margin-top:4px"><button class="btn" type="button" data-act="sentOpen" data-id="${esc(k)}" data-m="">See the payments</button></div>`)}
+async function setPayeeUnit(P,unit){const by={};P.forEach(p=>(by[p.set]=by[p.set]||{})[p.id]={unit});for(const [s,g] of Object.entries(by))await db.collection('payeesets').doc(s).update({g});
+  S.payeesets=S.payeesets.map(d=>by[d.id]?{...d,g:{...d.g,...Object.fromEntries(Object.keys(by[d.id]).map(i=>[i,{...d.g[i],unit}]))}}:d)}
+const markUnit=(k,unit,from)=>guard(async()=>{await setPayeeUnit(payeesOf(k),unit);openUnit(from||'-')},unit==='*'?'Marked as shared':unit?`Marked to ${instShort(unitName(unit))}`:'Left unmarked');
+async function unitPDF(id){const w=unitView(),u=w&&w.L.find(x=>x.id===id);if(!u)return;const C=mGroups(u.out,'c'),W=mGroups(u.out,'k'),r={halign:'right'};
+  await makePDF(`${profile().name||'SKYFLY Catering Service'} - ${instShort(u.n)} - ${w.v.name}.pdf`.replace(/[\/\\:]/g,'-'),u.n,`${w.v.name}. Billed ${u.bills.length?rs(u.billed):'not entered'}. Received ${rs(u.got)}. Spent, as marked so far, ${rs(u.spent)}.${w.noneT>=.5?` ${rs(w.noneT)} of all spending is not marked to any unit.`:''} Prepared ${fmtD(todayISO())}.`,[
+    ...(C.length?[{h:'What it was spent on',head:['For','Amount'],body:C.map(c=>[c.k,rs(c.a)]),foot:['Total',rs(u.spent)],cols:{1:r}},{h:'Who got it',head:['Paid to','For','Entries','Amount'],body:W.map(g=>[g.n,g.last.c,g.c,rs(g.a)]),foot:['Total','','',rs(u.spent)],cols:{3:r}}]:[]),
+    ...(u.bills.length?[{h:'Bills raised',head:['Date','Bill no','Period','Amount'],body:u.bills.map(b=>[fmtD(b.date),b.no||'',b.period||'',rs(num(b.total))]),foot:['Total','','',rs(u.billed)],cols:{3:r}}]:[]),
+    ...(u.in.length?[{h:'Received',head:['Date','For','Reference','Amount'],body:u.in.map(x=>[fmtD(x.d),x.c,x.ref,rs(x.a)]),foot:['Total','','',rs(u.got)],cols:{3:r}}]:[]),
+    ...(u.out.length?[{h:'Every payment and delivery',head:['Date','To','For','Amount'],body:[...u.out].sort(byDay).map(x=>[fmtD(x.d),x.n,x.goods?x.ref:x.p||x.c,rs(x.a)]),foot:['Total','','',rs(u.spent)],cols:{3:r}}]:[])])}
+/* the same figures for the assistant */
+function unitAI(line){const L=[],ys=[...new Set([...instRows(),...sentRows()].map(x=>fyOf(x.d)))].sort().slice(-2).reverse();if(!ys.length)return L;L.push('\nUNIT_TOTALS year|unit|unit_id|billed|received|spent_marked|deposit_with_them|spent_on');
+  for(const y of ys){const w=unitCalc(x=>fyOf(x.d)===y);w.L.forEach(u=>L.push(line(fyL(y),u.n,u.id,u.bills.length?u.billed:'no bills entered',u.got,u.spent,u.dept||'',mGroups(u.out,'c').slice(0,6).map(c=>c.k+' '+Math.round(c.a)).join('; '))));
+    if(w.sharedT)L.push(line(fyL(y),'Shared by all units','*','','',w.sharedT,'',topNames(w.shared,8)));if(w.noneT)L.push(line(fyL(y),'Not marked to a unit','','','',w.noneT,'',mGroups(w.none,'k').slice(0,12).map(g=>g.n+' '+Math.round(g.a)).join('; ')))}
+  return L}
+/* rows of the By unit report: unit, billed, received, spent */
+const unitRows=w=>[...w.L.map(u=>[u.n,u.billed,u.got,u.spent]).filter(x=>x[1]||x[2]||x[3]),...(w.sharedT?[['Shared by all units',0,0,w.sharedT]]:[]),...(w.noneT?[['Not marked to a unit',0,0,w.noneT]]:[])];
 
 /* ---------- AI assistant context ---------- */
 function bankAI(){const st=bset();if(!st||!S.bankm.length)return [];const L=[];const y=bFY(),r=[`${y}-04-01`,`${y+1}-03-31`],d=plData(r),all=['0000','9999'];
