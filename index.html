@@ -803,6 +803,7 @@ tr[aria-current="true"] td{background:color-mix(in srgb,var(--accent) 12%,transp
 .un-o .btn[aria-pressed="true"]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);font-weight:600}
 @media (max-width:359px){.un-b{grid-template-columns:54px minmax(0,1fr) auto;gap:6px}}
 
+.jn{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px 0;font-weight:500}.jn span{min-width:0;overflow-wrap:anywhere}.jn .btn{min-height:44px;flex:none}#py_samec .btn{min-height:44px}
 /* money in and out by month */
 .mc{padding:4px 16px 14px}
 .mc-r{display:flex;flex-wrap:wrap;gap:2px 16px;align-items:baseline;font-size:13.5px;color:var(--muted);padding:10px 0 12px;min-height:44px}
@@ -2332,6 +2333,7 @@ How to answer:
 - "How much did a vendor supply", for a unit, a month or a day: use DAILY_ORDERS_THIS_MONTH, SUPPLY_BY_MONTH and EARLIER_SUPPLY_BY_DAY, and give each unit separately. To see it in the app: Dues › To pay, tap the vendor.
 - "How much did we get" from an institution, for a month or the year: use RECEIVED_FROM_INSTITUTIONS (bank statements plus receipts typed in the app). Money from PhonePe Limited (PHONEPE LIMITED, PhonePe settlements) is the daily collection of the unit it is tagged to: MVC, the Veterinary College canteen. For one day use DAILY_COLLECTION_BY_DAY; dates are the day the money reached the bank. To see it in the app: Overview, "Received and sent", tap the institution.
 - "How much did we pay" or "where did the money go", for a month or the year: use PAYMENTS_SENT (payments to others, less refunds). It leaves out money moved to the owner's account, deposits and cash drawn, because that is spent again from there; "People not sorted yet" are bank payments whose purpose is still unknown, so say that. For one person or vendor use PAYEES_ALL_TIME or PAYEES_YOU_MENTIONED. In the app: Overview, "Received and sent", Sent.
+- When the person says two names are the same ("Ravi Stores and Ravi UPI are same"), use classify_payee once with payee_id = the extra name and same_as = the main name (the proper business name, or the one with bills and orders). It joins all payments and can be undone on that name's page.
 - "How much did we spend on" a unit, "how much did we bill" a unit, or profit of a unit: use UNIT_TOTALS. spent_marked is only what is known to be for that unit, so say it is a minimum and give the "Not marked to a unit" figure; never present received less spent as the unit's profit while that is large. "no bills entered" means no institution bill is in the books, not that nothing was billed. When the person says which unit a vendor or person is for ("Ravi Stores is for the college", "salary is for all units"), use classify_payee with "unit_id" ("*" for all units).
 - Entries marked "(example)" are sample data the owner hasn't removed yet; mention that if it matters.
 
@@ -2386,7 +2388,7 @@ When the person describes a situation:
 - Match bank events to the lines in BANK_LINES_* (use the line id) and to payees in PAYEES_* (use the payee id).
 
 More action shapes:
-{"type":"classify_payee","payee_id","role":"${ROLES.map(r=>r[0]).join('|')}","category":"<bank category code>","name":"<optional better name>","unit_id":"<optional: the unit everything paid to them is for, or * when all units share it>"}  — says who a bank payee is and which unit they are for; it applies to all their bank entries, except ones marked one by one.
+{"type":"classify_payee","payee_id","role":"${ROLES.map(r=>r[0]).join('|')}","category":"<bank category code>","name":"<optional better name>","unit_id":"<optional: the unit everything paid to them is for, or * when all units share it>","same_as":"<optional: payee_id of the main name when this is the same person or shop under another name>"}  — says who a bank payee is and which unit they are for; it applies to all their bank entries, except ones marked one by one.
 {"type":"classify_bank_line","line_id","category":"<bank category code, leave out to keep it>","unit_id":"<optional>","purpose":"<optional: what this one payment was for, 2 to 6 words>"}  — sorts one bank line only, or notes what it was for.
 Bank category codes: ${Object.entries(BC).map(([k,v])=>k+'='+v[0]).join('; ')}.
 
@@ -2522,8 +2524,9 @@ function aiDescribe(a){const P=[],need=[];
     case 'attendance':{(a.marks||[]).forEach(m=>{if(!byId('employees',m.employee_id))need.push('Employee not found')});if(!a.date)need.push('Date missing');
       const L={P:'Present',A:'Absent',H:'Half day',L:'Leave',W:'Off'};return {title:`Attendance · ${fmtD(a.date)}`,amount:null,lines:(a.marks||[]).map(m=>`${nm('employees',m.employee_id)||'?'}: ${L[m.code]||m.code}`),need}}
     case 'salary_payment':{const e=req('employees',a.employee_id,'Employee');return {title:`${a.kind==='Staff advance'?'Advance':'Salary'} · ${e} · ${a.month?mName(a.month,'short'):''}`,amount:num(a.amount),lines:[`${fmtD(a.date)} · ${a.mode||'Cash'}${a.note?' · '+a.note:''}`],need}}
-    case 'classify_payee':{const p=bk().G[a.payee_id];if(!p)need.push('Payee not found');if(a.role&&!ROLE_L[a.role])need.push('Unknown role');if(a.category&&!BC[a.category])need.push('Unknown category');if(a.unit_id&&a.unit_id!=='*'&&!byId('units',a.unit_id))need.push('Unit not found');if(!a.role&&!a.category&&a.unit_id==null)need.push('Nothing to change');
+    case 'classify_payee':{const p=bk().G[a.payee_id];if(!p)need.push('Payee not found');if(a.role&&!ROLE_L[a.role])need.push('Unknown role');if(a.category&&!BC[a.category])need.push('Unknown category');if(a.unit_id&&a.unit_id!=='*'&&!byId('units',a.unit_id))need.push('Unit not found');if(!a.role&&!a.category&&a.unit_id==null&&!a.same_as)need.push('Nothing to change');const same=a.same_as&&bk().G[a.same_as];if(a.same_as&&(!same||same===p))need.push('The other name was not found');
       const st=p?(payeeStats(['0000','9999'])[p.id]||{out:0,in:0,n:0}):{out:0,in:0,n:0};
+      if(same&&p)return {title:`Join two names · ${same.name}`,amount:null,lines:[`${p.name} is the same as ${same.name}`,`${st.n} bank entr${st.n===1?'y':'ies'} move under ${same.name} (paid ${inr(st.out)}, received ${inr(st.in)})`],need};
       return {title:`Sort bank payee · ${p?p.name:'?'}${a.name&&p&&a.name!==p.name?' → '+a.name:''}`,amount:null,lines:[[a.role?ROLE_L[a.role]||a.role:'',a.category?bcl(a.category):'',a.unit_id==null?'':a.unit_id==='*'?'Shared by all units':a.unit_id?'For '+unitName(a.unit_id):'No unit'].filter(Boolean).join(' · '),`Applies to ${st.n} bank entr${st.n===1?'y':'ies'} (paid ${inr(st.out)}, received ${inr(st.in)})`,p?`Now: ${ROLE_L[p.role]||p.role} · ${bcl(p.cat)}`:''],need}}
     case 'classify_bank_line':{const l=bk().lines.find(x=>x.k===a.line_id),pu=purposeFix(a.purpose);if(!l)need.push('Bank entry not found');if(a.category?!BC[a.category]:!pu)need.push('Unknown category');if(a.unit_id&&!byId('units',a.unit_id))need.push('Unit not found');
       return {title:`Bank entry · ${l?l.p.name+' · '+fmtD(l.d):'?'}`,amount:l?(l.out||l.in):null,lines:[pu?`For: ${pu}`:'',a.category||a.unit_id?`${l?(l.out?'Paid out':'Received')+' · now '+bcl(l.cat):''}${a.category?' → '+bcl(a.category):''}${a.unit_id?' · '+(unitName(a.unit_id)||''):''}`:''].filter(Boolean),need}}
@@ -2561,7 +2564,8 @@ async function aiApply(a){
     case 'attendance':{const ym=d.slice(0,7),day=+d.slice(8);for(const m of a.marks||[])if(byId('employees',m.employee_id)&&CODES.includes(m.code))setDay(ym,m.employee_id,day,m.code);flushAtt(ym);return;}
     case 'salary_payment':{const e=byId('employees',a.employee_id),cat=a.kind==='Staff advance'?'Staff advance':'Salary';
       return put('txns',null,{dir:'out',category:cat,party:e.name,empId:e.id,unitId:e.unitId||'',salMonth:a.month||d.slice(0,7),amount:n(a.amount),date:d,mode,note:a.note||''});}
-    case 'classify_payee':{const p=bk().G[a.payee_id],role=ROLE_L[a.role]?a.role:p.role,cat=BC[a.category]?a.category:p.cat,st=payeeStats(['0000','9999'])[p.id]||{out:0,in:0};
+    case 'classify_payee':{if(a.same_as){await joinPayee(bk().G[a.payee_id],bk().G[a.same_as]);return a.same_as}
+      const p=bk().G[a.payee_id],role=ROLE_L[a.role]?a.role:p.role,cat=BC[a.category]?a.category:p.cat,st=payeeStats(['0000','9999'])[p.id]||{out:0,in:0};
       const name=String(a.name||p.name).trim()||p.name,patch={name,role,cat,catSet:true,...(a.unit_id!=null?{unit:a.unit_id==='*'||byId('units',a.unit_id)?a.unit_id:''}:{})};
       if(role==='vendor'&&!p.sid&&st.out>0)patch.sid=await put('suppliers',null,{name,type:'Other',phone:'',gst:'',bank:(p.idents||[]).join(', ').slice(0,200),src:'bank'});
       if(role==='institution'&&!p.iid&&st.in>0)patch.iid=await put('institutions',null,{name,type:'Other',dept:'',contact:'',phone:'',address:'',gst:'',src:'bank'});
@@ -2829,7 +2833,7 @@ async function aiBoot(c){
 
 /* ---------- Bank statement, vendors & payees, reports and filing ----------
    bankm/<YYYY-MM>: {lines:[{k,d,r,t,g,c,b,ch,w|p,u,m}], ov:{k:cat}, uo:{k:unit}, pu:{k:what it was for}} — statement lines, oldest first
-   payeesets/<ps#>: {g:{<gid>:{name,role,cat,catSet,keys,idents,sid,iid,set}}} — who each counterparty is
+   payeesets/<ps#>: {g:{<gid>:{name,role,cat,catSet,keys,idents,sid,iid,set,unit,into:<gid of the same person's main name>}}} — who each counterparty is
    docs/<id>: {name,type,gid,month,note,assetId,ct,size,at} — filed documents (bills, statements, papers)
    settings/bank: statement period, opening and closing balance */
 const BC={
@@ -2859,20 +2863,24 @@ const inr0=n=>(num(n)<0?'−':'')+'₹'+Math.round(Math.abs(num(n))).toLocaleStr
 const rs=n=>(n<0?'-':'')+'Rs '+Math.abs(n).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
 
 /* -- flattened bank lines with each payee's current role and category -- */
-let BKc={m:null,p:null,lines:[],G:{}};
+let BKc={m:null,p:null,lines:[],G:{},A:{}};
 function bk(){
   if(BKc.m===S.bankm&&BKc.p===S.payeesets)return BKc;
   const G={};for(const d of S.payeesets)for(const [gid,r] of Object.entries(d.g||{}))G[gid]={...r,id:gid,set:d.id};
+  /* a name joined to another one is shown as that one: A says which */
+  const A={};for(const id in G){let t=id,n=0;while(G[t].into&&G[G[t].into]&&n++<9)t=G[t].into;if(t!==id&&n<9)A[id]=t}
+  for(const id in A){const p=G[id],q=G[A[id]];q.idents=[...new Set([...(q.idents||[]),...(p.idents||[])])];(q.also=q.also||[]).push({id,name:p.name,set:p.set})}
+  for(const id in A)delete G[id];
   const L=[];
   for(const m of [...S.bankm].sort((a,b)=>a.id<b.id?-1:1))for(const l of (m.lines||[])){
-    const p=G[l.g]||{id:l.g,name:'Unknown payee',role:'person',cat:'person'};
+    const g=A[l.g]||l.g,p=G[g]||{id:g,name:'Unknown payee',role:'person',cat:'person'};
     let cat=l.c;const ov=m.ov&&m.ov[l.k];
     if(ov)cat=ov;
     else if(p.catSet&&p.cat){const k=kindOf(p.cat);if(!(k==='exp'&&!l.w)&&!(k==='inc'&&!l.p))cat=p.cat}
-    L.push({...l,mid:m.id,acct:m.acct||'yes',cat,kind:kindOf(cat),...lineUnit(m,l,p),pu:(m.pu&&m.pu[l.k])||'',p,out:num(l.w),in:num(l.p)});
+    L.push({...l,g,mid:m.id,acct:m.acct||'yes',cat,kind:kindOf(cat),...lineUnit(m,l,p),pu:(m.pu&&m.pu[l.k])||'',p,out:num(l.w),in:num(l.p)});
   }
   L.sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0);
-  BKc={m:S.bankm,p:S.payeesets,lines:L,G};return BKc;
+  BKc={m:S.bankm,p:S.payeesets,lines:L,G,A};return BKc;
 }
 function accts(){const y=bset(),o=S.settings.find(s=>s.id==='bank_sbi');const A=[];if(y)A.push({...y,id:'yes',short:'Yes Bank'});if(o)A.push({...o,id:'sbi',short:'SBI (owner)'});return A}
 function balOn(d,before){let t=0;const L=bk().lines;for(const a of accts()){const x=L.filter(l=>l.acct===a.id);if(!x.length)continue;let v=null;
@@ -2999,18 +3007,18 @@ function vPayees(){
     <div class="amt">${x.out?`<span class="out-c">${inr(x.out)}</span>`:''}${x.in?`<div class="in-c">+${inr(x.in)}</div>`:''}</div></button>`}).join(''):emptyBox('No one here in this period','')}</div></div>`;
 }
 const nameKey=x=>String(x||'').toLowerCase().replace(/\(.*?\)/g,'').replace(/[^a-z0-9]/g,'');
-function supOfPayee(p){const k=nameKey(p.name);if(k.length<4)return null;return S.suppliers.find(s=>{const n=nameKey(s.name);return n.length>=4&&(n===k||k.includes(n)||n.includes(k))})||null}
+function supOfPayee(p){const own=p.sid&&byId('suppliers',p.sid);if(own)return own;const k=nameKey(p.name);if(k.length<4)return null;return S.suppliers.find(s=>{const n=nameKey(s.name);return n.length>=4&&(n===k||k.includes(n)||n.includes(k))})||null}
 function openPayee(gid){
   const {G,lines}=bk(),p=G[gid];if(!p)return;UI.sheet=()=>openPayee(gid);
   const L=lines.filter(l=>l.g===gid).reverse(),out=sum(L,'out'),inn=sum(L,'in');
   const months={};L.forEach(l=>{const m=l.d.slice(0,7);months[m]=months[m]||{out:0,in:0};months[m].out+=l.out;months[m].in+=l.in});
-  const docsFor=S.docs.filter(d=>d.gid===gid);
+  const docsFor=S.docs.filter(d=>d.gid&&(payee(d.gid)||{}).id===gid);
   openModal(p.name,`<div class="tiles" style="margin-bottom:12px">${tile('Paid',inr0(out),'','out')}${tile('Received',inr0(inn),'','in')}${tile('Entries',L.length,L.length?fmtD(L[L.length-1].d)+' to '+fmtD(L[0].d):'')}</div>
   <form id="pyf"><div class="fgrid">
    <label class="field" for="py_name"><span>Name</span><input id="py_name" value="${esc(p.name)}" required></label>
    <label class="field" for="py_role"><span>Who is this?</span><select id="py_role">${ROLES.map(([v,lab])=>opt(v,lab,p.role===v)).join('')}</select></label>
    <label class="field" for="py_cat"><span>Category for their payments</span>${catSelect('py_cat',p.cat,out>=inn?'out':'in')}</label>
-   ${out>=inn?`<label class="field" for="py_unit"><span>Unit their payments are for</span><select id="py_unit">${unitOpts(p.unit||'','Not marked')}${opt('*','Shared by all units',p.unit==='*')}</select></label>`:''}</div>
+   ${out>=inn?`<label class="field" for="py_unit"><span>Unit their payments are for</span><select id="py_unit">${unitOpts(p.unit||'','Not marked')}${opt('*','Shared by all units',p.unit==='*')}</select></label>`:''}${joinField(p)}</div>
    <p class="hint">Saving applies the category to every entry with ${esc(p.name)}, except ones you changed one by one in Bank.${(p.idents||[]).length?' Paid to: '+esc(p.idents.join(', ')):''}</p>
    <div class="actions"><button class="btn primary" type="submit">Save</button>${(sp=>sp?`<button class="btn" type="button" data-act="supOpen" data-id="${sp.id}">Daily supply by unit</button>`:'')(supOfPayee(p))}${dl?`<button class="btn" type="button" data-act="bkPayeePDF" data-id="${esc(gid)}">PDF statement</button><button class="btn" type="button" data-act="bkPayeeCSV" data-id="${esc(gid)}">CSV</button>`:''}</div></form>
   ${docsFor.length?`<h3 style="font-size:15px;margin:16px 0 6px">Filed documents</h3><div class="panel"><div class="list">${docsFor.map(docRow).join('')}</div></div>`:''}
@@ -3018,13 +3026,43 @@ function openPayee(gid){
   <div class="tbl-wrap"><table><thead><tr><th>Month</th><th class="r">Paid</th><th class="r">Received</th></tr></thead><tbody>${Object.entries(months).map(([m,v])=>`<tr><td>${mName(m,'short')}</td><td class="r num">${v.out?inr(v.out):''}</td><td class="r num">${v.in?inr(v.in):''}</td></tr>`).join('')}</tbody></table></div>
   <h3 style="font-size:15px;margin:16px 0 6px">Every entry</h3>
   <div class="panel"><div class="list">${L.slice(0,300).map(bRow).join('')}</div></div>`,el=>{
-    el.querySelector('#pyf').onsubmit=e=>{e.preventDefault();const name=el.querySelector('#py_name').value.trim()||p.name,role=el.querySelector('#py_role').value,cat=el.querySelector('#py_cat').value;
+    mountJoin(el,p);el.querySelector('#pyf').onsubmit=e=>{e.preventDefault();if(saveJoin(el,p))return;const name=el.querySelector('#py_name').value.trim()||p.name,role=el.querySelector('#py_role').value,cat=el.querySelector('#py_cat').value;
       const pu=el.querySelector('#py_unit');guard(async()=>{const patch={name,role,cat,catSet:true,...(pu?{unit:pu.value}:{})};
         if(role==='vendor'&&!p.sid&&out>0)patch.sid=await put('suppliers',null,{name,type:'Other',phone:'',gst:'',bank:(p.idents||[]).join(', ').slice(0,200),src:'bank'});
         if(role==='institution'&&!p.iid&&inn>0)patch.iid=await put('institutions',null,{name,type:'Other',dept:'',contact:'',phone:'',address:'',gst:'',src:'bank'});
         if(p.sid&&name!==p.name){const s=byId('suppliers',p.sid);if(s)await put('suppliers',s.id,{...s,name})}
         await db.collection('payeesets').doc(p.set).update({g:{[gid]:patch}});closeModal()},'Saved')}});
 }
+
+/* ---------- Two names, one person or shop ----------
+   The bank shows the same shop under a name for each account. {into: other} on the extra name moves its payments, files and accounts
+   under the main one, everywhere, while the bank lines stay as they were: taking {into} off separates them again. */
+const payee=id=>{const b=bk();return b.G[b.A[id]||id]};
+const supUsed=id=>num((byId('suppliers',id)||{}).openDue)||S.bills.some(b=>b.partyId===id)||S.txns.some(t=>t.supplierId===id)||S.orders.some(o=>(o.rows||[]).some(r=>r.supplierId===id));
+async function patchPayees(X){const by={};X.forEach(([p,v])=>{const g=by[p.set]=by[p.set]||{};g[p.id]={...g[p.id],...v}});for(const [s,g] of Object.entries(by))await db.collection('payeesets').doc(s).update({g});
+  S.payeesets=S.payeesets.map(d=>by[d.id]?{...d,g:{...d.g,...Object.fromEntries(Object.entries(by[d.id]).map(([i,v])=>[i,{...d.g[i],...v}]))}}:d)}
+/* the supplier with bills or orders stays; the other one holds only its bank account, which moves over */
+async function joinPayee(p,q){
+  if(!p||!q||p.id===q.id)throw Error('Choose two different names');
+  const a=byId('suppliers',p.sid),b=byId('suppliers',q.sid),two=a&&b&&a.id!==b.id;
+  if(two&&supUsed(a.id)&&supUsed(b.id))throw Error('Both have bills or orders in the app, so they can’t be joined yet');
+  const keep=two&&supUsed(a.id)?a:b||a,drop=two?(keep===a?b:a):null,v={};
+  if(keep&&q.sid!==keep.id)v.sid=keep.id;if(!q.iid&&p.iid)v.iid=p.iid;if(!q.unit&&p.unit)v.unit=p.unit;
+  if(q.role==='person'&&p.role!=='person')Object.assign(v,{role:p.role,cat:p.cat,catSet:true});
+  await patchPayees([[p,{into:q.id,...(drop&&p.sid===drop.id?{sid:''}:{})}],...(Object.keys(v).length?[[q,v]]:[])]);
+  if(!drop)return;const bank=[...new Set([keep.bank,drop.bank].filter(Boolean))].join('; '),{id,...K}=keep;
+  await put('suppliers',id,{...K,name:b.name,bank,phone:K.phone||drop.phone||'',gst:K.gst||drop.gst||''});await del('suppliers',drop.id)}
+const splitPayee=(q,id)=>guard(async()=>{const x=(q.also||[]).find(x=>x.id===id);if(!x)return;await patchPayees([[x,{into:''}]]);openPayee(q.id)},'Separated');
+/* the part of the name page where they are joined */
+const joinField=p=>`${(p.also||[]).length?`<div class="wide"><p class="hint" style="margin:0 0 6px">Joined here:</p>${p.also.map(x=>`<div class="jn"><span>${esc(x.name)}</span><button class="btn sm" type="button" data-act="bkSplit" data-id="${esc(p.id)}" data-v="${esc(x.id)}">Separate</button></div>`).join('')}</div>`:''}
+   <div class="wide pu-w" style="margin-top:0"><label class="field" for="py_same"><span>Same as another name?</span><input id="py_same" autocomplete="off" enterkeyhint="done" aria-describedby="py_sameh"></label>
+   <div class="ai-chips" id="py_samec" role="group" aria-label="Matching names" hidden></div><p class="hint" id="py_sameh">If the bank shows this person or shop under two names, type the main name and tap it. Their payments are then counted together.</p></div>`;
+function mountJoin(el,p){const i=el.querySelector('#py_same'),c=el.querySelector('#py_samec'),st=payeeStats(['0000','9999']),N=Object.values(bk().G).filter(x=>x.id!==p.id&&st[x.id]).sort((a,b)=>st[b.id].out+st[b.id].in-st[a.id].out-st[a.id].in);
+  i.oninput=()=>{const q=i.value.trim().toLowerCase();i.dataset.id='';const X=q.length>1?N.filter(x=>x.name.toLowerCase().includes(q)).slice(0,6):[];c.innerHTML=X.map(x=>`<button class="btn sm" type="button" data-j="${esc(x.id)}">${esc(x.name)}, ${inr0(Math.max(st[x.id].out,st[x.id].in))}</button>`).join('');c.hidden=!X.length};
+  c.onclick=e=>{const b=e.target.closest('[data-j]');if(!b)return;const x=bk().G[b.dataset.j];i.value=x.name;i.dataset.id=x.id;c.innerHTML='';c.hidden=true;el.querySelector('#py_sameh').textContent=`Save puts everything paid to ${p.name} under ${x.name}.`}}
+/* true when a second name was given: join instead of the ordinary save */
+function saveJoin(el,p){const i=el.querySelector('#py_same');if(!i.value.trim())return false;if(!i.dataset.id){toast('Tap the matching name under the box, or clear the box.',true);i.focus();return true}
+  const q=bk().G[i.dataset.id];guard(async()=>{await joinPayee(p,q);openPayee(q.id)},`Joined with ${q.name}`);return true}
 
 /* ---------- Reports ---------- */
 function appEntries(r){const st=bset(),to=st?st.to:'';
@@ -3329,12 +3367,12 @@ async function auditorPack(){const r=bRange(),d=plData(r),per=r[2].replace(/\s/g
 /* ---------- Files (filing) ---------- */
 let AS=null;
 const inBooks=d=>(d.billIds||[]).filter(id=>byId('bills',id)).length+(d.txnIds||[]).filter(id=>byId('txns',id)).length;
-function docRow(d){const p=d.gid&&bk().G[d.gid];return `<div class="row static"><div><div class="t">${esc(d.name||'Document')}</div><div class="s">${esc([d.type,d.month?mName(d.month,'short'):'',p?p.name:'',d.note,d.size?Math.round(d.size/1024)+' KB':''].filter(Boolean).join(' · '))}</div></div>
+function docRow(d){const p=d.gid&&payee(d.gid);return `<div class="row static"><div><div class="t">${esc(d.name||'Document')}</div><div class="s">${esc([d.type,d.month?mName(d.month,'short'):'',p?p.name:'',d.note,d.size?Math.round(d.size/1024)+' KB':''].filter(Boolean).join(' · '))}</div></div>
   <div class="actions" style="flex-wrap:nowrap">${inBooks(d)?`<span class="pill good">In books · ${inBooks(d)}</span>`:(['Supplier bill','Expense bill / receipt','Payment receipt'].includes(d.type)&&d.assetId&&canRead()?`<button class="btn sm" data-act="docRead" data-id="${esc(d.id)}">Read & add to books</button>`:'')}${d.assetId?`<a class="btn sm" href="/_blob/${esc(d.assetId)}" target="_blank" rel="noopener">Open</a>`:''}${AS?`<button class="btn sm danger" data-act="bkDocDel" data-id="${esc(d.id)}">Delete</button>`:''}</div></div>`}
 function vFiles(){
   let D=[...S.docs].sort((a,b)=>(b.month||'').localeCompare(a.month||'')||(b.at||'').localeCompare(a.at||''));
   if(B.ftype)D=D.filter(d=>d.type===B.ftype);
-  if(B.fq){const q=B.fq.toLowerCase();D=D.filter(d=>[d.name,d.note,d.type,(bk().G[d.gid]||{}).name].join(' ').toLowerCase().includes(q))}
+  if(B.fq){const q=B.fq.toLowerCase();D=D.filter(d=>[d.name,d.note,d.type,(payee(d.gid)||{}).name].join(' ').toLowerCase().includes(q))}
   const by={};D.forEach(d=>{const m=d.month||'Undated';(by[m]=by[m]||[]).push(d)});
   const vend=Object.values(bk().G).filter(p=>['vendor','institution','staff'].includes(p.role)).sort((a,b)=>a.name.localeCompare(b.name));
   return head('Files','Bills, invoices, statements and papers, filed by month and vendor')+
@@ -3699,8 +3737,7 @@ function openMark(k){const w=unitView(),R=w?[...w.none,...w.shared].filter(x=>x.
    ${H3('Which unit is this for?',1)}<div class="un-o">${[...sorted('units').map(u=>[u.id,u.name]),['*','Shared by all units'],...(cur?[['','Not sure, leave it unmarked']]:[])].map(([v,l])=>`<button class="btn" type="button" data-act="unitSet" data-id="${esc(k)}" data-v="${v}" data-from="${from}" aria-pressed="${!!cur&&cur===v}">${esc(l)}</button>`).join('')}</div>
    <p class="hint" style="margin-top:10px">A payment you already marked one by one stays as it is.</p>
    <div class="actions" style="margin-top:4px"><button class="btn" type="button" data-act="sentOpen" data-id="${esc(k)}" data-m="">See the payments</button></div>`)}
-async function setPayeeUnit(P,unit){const by={};P.forEach(p=>(by[p.set]=by[p.set]||{})[p.id]={unit});for(const [s,g] of Object.entries(by))await db.collection('payeesets').doc(s).update({g});
-  S.payeesets=S.payeesets.map(d=>by[d.id]?{...d,g:{...d.g,...Object.fromEntries(Object.keys(by[d.id]).map(i=>[i,{...d.g[i],unit}]))}}:d)}
+const setPayeeUnit=(P,unit)=>patchPayees(P.map(p=>[p,{unit}]));
 const markUnit=(k,unit,from)=>guard(async()=>{await setPayeeUnit(payeesOf(k),unit);openUnit(from||'-')},unit==='*'?'Marked as shared':unit?`Marked to ${instShort(unitName(unit))}`:'Left unmarked');
 async function unitPDF(id){const w=unitView(),u=w&&w.L.find(x=>x.id===id);if(!u)return;const C=mGroups(u.out,'c'),W=mGroups(u.out,'k'),r={halign:'right'};
   await makePDF(`${profile().name||'SKYFLY Catering Service'} - ${instShort(u.n)} - ${w.v.name}.pdf`.replace(/[\/\\:]/g,'-'),u.n,`${w.v.name}. Billed ${u.bills.length?rs(u.billed):'not entered'}. Received ${rs(u.got)}. Spent, as marked so far, ${rs(u.spent)}.${w.noneT>=.5?` ${rs(w.noneT)} of all spending is not marked to any unit.`:''} Prepared ${fmtD(todayISO())}.`,[
@@ -3743,6 +3780,7 @@ document.addEventListener('click',async e=>{const a=e.target.closest('[data-act]
     case 'bkLine':openLine(id,!!a.closest('#modal'));break;
     case 'bkBack':lineReturn();break;
     case 'bkPayee':openPayee(id);break;
+    case 'bkSplit':a.disabled=true;splitPayee(bk().G[id],v);break;
     case 'bkRole':B.role=v;B.pq='';render();break;
     case 'bkGoReview':closeModal();B.role='person';B.pq='';go('payees');break;
     case 'bkPayeePDF':payeePDF(id);break;
