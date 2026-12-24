@@ -804,6 +804,21 @@ tr[aria-current="true"] td{background:color-mix(in srgb,var(--accent) 12%,transp
 @media (max-width:359px){.un-b{grid-template-columns:54px minmax(0,1fr) auto;gap:6px}}
 
 .jn{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px 0;font-weight:500}.jn span{min-width:0;overflow-wrap:anywhere}.jn .btn{min-height:44px;flex:none}#py_samec .btn{min-height:44px}
+/* institution bills: summary with credited yes or no */
+.bs-h{padding:14px}.bs-h .lb{color:var(--muted);font-size:13px}.bs-h .big{font-size:28px;font-weight:700;line-height:1.2;font-variant-numeric:tabular-nums}
+.bs-bar{height:8px;border-radius:99px;background:var(--warn-bg);overflow:hidden;margin:12px 0 8px}.bs-bar i{display:block;height:100%;width:100%;background:var(--good);transform-origin:left;transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+.bs-k{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:13.5px}.bs-k b{font-variant-numeric:tabular-nums}
+.bs-r{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;border-bottom:1px solid var(--line)}.bs-r:last-child{border-bottom:0}
+.bs-o{display:block;width:100%;min-width:0;border:0;background:none;color:inherit;font:inherit;text-align:left;padding:11px 8px 11px 14px;cursor:pointer}
+.bs-o .n{display:block;font-weight:700;font-variant-numeric:tabular-nums}.bs-o .n span{font-weight:400;font-size:12.5px;color:var(--muted);margin-left:6px}.bs-o .t{display:block;font-weight:500;overflow-wrap:anywhere;line-height:1.35;margin-top:1px}.bs-o .s{display:block;font-size:12.5px;color:var(--muted);margin-top:3px}
+.bs-c{display:grid;justify-items:end;gap:6px;padding:11px 14px 11px 4px}.bs-c>b{font-variant-numeric:tabular-nums}
+.yn{display:inline-flex;gap:2px;padding:2px;border-radius:12px;background:var(--sunk)}.yn button{min-width:46px;min-height:44px;padding:0 10px;border:0;border-radius:10px;background:none;color:var(--muted);font:inherit;font-weight:600;cursor:pointer}
+.yn button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgb(0 0 0 / .14)}.yn button[data-v="1"][aria-pressed="true"]{background:var(--good-bg);color:var(--good);box-shadow:inset 0 0 0 1.5px var(--good)}
+.yn button:focus-visible,.bs-o:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.bs-t{display:grid;grid-template-columns:1fr auto;gap:4px 12px;padding:12px 14px;border-top:1px solid var(--line);font-size:13.5px;font-variant-numeric:tabular-nums}.bs-t dt{color:var(--muted)}.bs-t dd{margin:0;text-align:right}.bs-t .g{font-weight:700;color:var(--ink);font-size:15px}
+.cr-b{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:12px;padding:12px 14px;border:1px solid var(--line);border-radius:12px}.cr-b .hint{flex-basis:100%;margin:0}
+body.on-bsum .nk-fab{display:none}
+@media (prefers-reduced-motion:reduce){.bs-bar i{transition:none}}
 /* money in and out by month */
 .mc{padding:4px 16px 14px}
 .mc-r{display:flex;flex-wrap:wrap;gap:2px 16px;align-items:baseline;font-size:13.5px;color:var(--muted);padding:10px 0 12px;min-height:44px}
@@ -1028,7 +1043,7 @@ const COLS=['institutions','units','suppliers','items','employees','bills','move
 const S={}; COLS.forEach(c=>S[c]=[]);
 const got=new Set();
 let db=null, dl=null, view='dash';
-const UI={billFilter:'month',billInst:'',master:'units',txDir:'all',txCat:'',txUnit:'',unit:'',stock:'in',dues:'collect',dueInst:''};
+const UI={billFilter:'sum',billCr:'all',billInst:'',master:'units',txDir:'all',txCat:'',txUnit:'',unit:'',stock:'in',dues:'collect',dueInst:''};
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const num=v=>{const n=parseFloat(v);return isFinite(n)?n:0};
@@ -1072,11 +1087,14 @@ const NUMERIC=['rate','minStock','wage','amount','transportCost','gst','openDue'
 const oldDue=s=>duesFrom()?num(s.openDue):0;
 
 /* ---------- derived ---------- */
-const paidOn=id=>sum(S.txns.filter(t=>t.billId===id),t=>num(t.amount)+num(t.tds));
+const txPaid=id=>sum(S.txns.filter(t=>t.billId===id),t=>num(t.amount)+num(t.tds));
+const crLeft=b=>b&&b.credited?Math.max(0,r2(num(b.total)-txPaid(b.id))):0;   // the part settled by the Credited mark
+const paidOn=id=>r2(txPaid(id)+crLeft(byId('bills',id)));
+const bDay=b=>b.date||b.to||'';
 const billBal=b=>r2(num(b.total)-paidOn(b.id));
 function billState(b){
   const bal=billBal(b),p=paidOn(b.id);
-  if(bal<=0) return ['Paid','good'];
+  if(bal<=0) return [b.credited?'Credited':'Paid','good'];
   const od=b.dueDate&&b.dueDate<todayISO();
   if(p>0) return [od?'Part paid · overdue':'Part paid',od?'bad':'warn'];
   return [od?'Overdue':'Due',od?'bad':'warn'];
@@ -1176,7 +1194,7 @@ function render(){
   const hasEx=COLS.some(c=>S[c].some(x=>x.example));
   const b=$('#banner'); b.hidden=!hasEx;
   if(hasEx) b.innerHTML=`<span>These books hold <b>example entries</b> so you can see how each part works. Remove them before you start your real accounts.</span><button class="btn sm" data-act="clearEx">Remove examples</button>`;
-  document.body.classList.toggle('on-ask',view==='ask');
+  document.body.classList.toggle('on-ask',view==='ask');document.body.classList.toggle('on-bsum',view==='bills'&&UI.billFilter==='sum');
   const V={dash:vDash,ask:vAsk,bank:vBank,payees:vPayees,reports:vReports,files:vFiles,gst:vGST,dues:vDues,orders:vOrders,stock:vStock,bills:vBills,txns:vTxns,staff:vStaff,masters:vMasters}[view];
   $('#main').innerHTML=db?V():`<div class="panel"><div class="empty"><b>Opening your books…</b>Sign in to see them.</div></div>`;
   polish($('#main'));
@@ -1254,7 +1272,7 @@ document.addEventListener('pointerover',e=>{if(e.pointerType!=='mouse')return;co
 
 /* ---------- Overview ---------- */
 function vDash(){
-  const sales=S.bills.filter(b=>b.kind==='sale'&&inMonth(b.date));
+  const sales=S.bills.filter(b=>b.kind==='sale'&&inMonth(bDay(b)));
   const E=cashEntries().filter(t=>inMonth(t.date));
   const inT=sum(E.filter(t=>t.dir==='in'),'amount'), outT=sum(E.filter(t=>t.dir==='out'),'amount');
   const rec=sum(S.bills.filter(b=>b.kind==='sale'),b=>Math.max(0,billBal(b)));
@@ -1324,7 +1342,7 @@ function vDues(){
   if(UI.dues==='collect'){
     const allB=S.bills.filter(b=>b.kind==='sale'&&billBal(b)>0);
     let B=UI.dueInst?allB.filter(b=>b.partyId===UI.dueInst):allB;
-    B.sort((a,b)=>(a.date||'').localeCompare(b.date||''));
+    B.sort((a,b)=>bDay(a).localeCompare(bDay(b))||noCmp(a,b));
     const per={};allB.forEach(b=>{per[b.partyId]=per[b.partyId]||{n:b.partyName,c:0,v:0};per[b.partyId].c++;per[b.partyId].v+=billBal(b)});
     const age=d=>d>90?'bad':d>30?'warn':'plain';
     return head('Dues','Every rupee still pending, both ways',csvBtn('dues'))+tabs+
@@ -1332,7 +1350,7 @@ function vDues(){
     <div class="panel"><h3>By institution <small>tap to see its bills</small></h3>${Object.keys(per).length?`<div class="tbl-wrap"><table><thead><tr><th>Institution</th><th class="r">Bills pending</th><th class="r">Amount pending</th></tr></thead><tbody>${Object.entries(per).sort((a,b)=>b[1].v-a[1].v).map(([id,x])=>`<tr class="click" data-act="dueInst" data-v="${id}"><td>${esc(x.n)}</td><td class="r num">${x.c}</td><td class="r num">${inr(x.v)}</td></tr>`).join('')}</tbody></table></div>`:emptyBox('Nothing pending','Every institution bill is fully paid.')}</div>
     <div class="panel"><h3>Bill-wise pending ${UI.dueInst?`<small>${esc((byId('institutions',UI.dueInst)||{}).name)} · <button class="btn sm" data-act="dueInst" data-v="">Show all</button></small>`:'<small>oldest first · tap a bill to record payment</small>'}</h3>
     ${B.length?`<div class="tbl-wrap"><table><thead><tr><th>Bill no.</th><th>Date</th><th>Institution</th><th>Unit</th><th>Period</th><th class="r">Bill amount</th><th class="r">Received</th><th class="r">Pending</th><th class="r">Days</th></tr></thead><tbody>
-    ${B.map(b=>{const d=daysSince(b.date);return `<tr class="click" data-act="openBill" data-id="${b.id}"><td class="num">${esc(b.no)}</td><td>${fmtD(b.date)}</td><td>${esc(b.partyName)}</td><td>${esc(b.unitName||'')}</td><td>${esc(b.period||'')}</td><td class="r num">${inr(b.total)}</td><td class="r num">${inr(paidOn(b.id))}</td><td class="r num out-c"><b>${inr(billBal(b))}</b></td><td class="r"><span class="pill ${age(d)}">${d}d</span></td></tr>`}).join('')}</tbody>
+    ${B.map(b=>{const d=daysSince(bDay(b));return `<tr class="click" data-act="openBill" data-id="${b.id}"><td class="num">${esc(b.no)}</td><td>${fmtD(b.date)}</td><td>${esc(b.partyName)}</td><td>${esc(b.unitName||'')}</td><td>${esc(b.period||'')}</td><td class="r num">${inr(b.total)}</td><td class="r num">${inr(paidOn(b.id))}</td><td class="r num out-c"><b>${inr(billBal(b))}</b></td><td class="r"><span class="pill ${age(d)}">${d}d</span></td></tr>`}).join('')}</tbody>
     <tfoot><tr><td colspan="5">Total</td><td class="r num">${inr(sum(B,'total'))}</td><td class="r num">${inr(sum(B,b=>paidOn(b.id)))}</td><td class="r num">${inr(sum(B,billBal))}</td><td></td></tr></tfoot></table></div>`:emptyBox('Nothing pending','')}</div>`;
   }
   const SU=sorted('suppliers').map(s=>({s,...supDue(s)})).filter(x=>x.total!==0||x.ord>0||x.billDue>0);
@@ -1464,18 +1482,55 @@ function vStock(){
 /* ---------- Institution bills ---------- */
 function billRow(b){
   const [s,c]=billState(b);
-  return `<button class="row" data-act="openBill" data-id="${b.id}"><div><div class="t">${esc(b.partyName)} <span class="muted mono" style="font-weight:400">${esc(b.no||'')}</span></div><div class="s">${fmtD(b.date)}${b.unitName?' · '+esc(b.unitName):''}${b.period?' · '+esc(b.period):''} · <span class="pill ${c}">${s}</span>${zBadge('bills',b)}</div></div><div class="amt">${inr(b.total)}${billBal(b)>0&&billBal(b)<num(b.total)?`<div class="s">${inr(billBal(b))} left</div>`:''}</div></button>`;
+  return `<button class="row" data-act="openBill" data-id="${b.id}"><div><div class="t">${esc(b.partyName)} <span class="muted mono" style="font-weight:400">${esc(b.no||'')}</span></div><div class="s">${b.date?fmtD(b.date):'No bill date'}${b.unitName?' · '+esc(b.unitName):''}${b.period?' · '+esc(b.period):''} · <span class="pill ${c}">${s}</span>${zBadge('bills',b)}</div></div><div class="amt">${inr(b.total)}${billBal(b)>0&&billBal(b)<num(b.total)?`<div class="s">${inr(billBal(b))} left</div>`:''}</div></button>`;
 }
+/* ---------- institution bills: summary, credited yes or no ---------- */
+/* tax as printed on the bill when it was entered with it; ex is the part with no GST (water bottles) */
+const billTax=b=>{const sub=num(b.subtotal)||num(b.total),ex=num(b.exempt),pr=b.cgst!=null,tax=pr?r2(num(b.cgst)+num(b.sgst)):r2(num(b.total)-sub);
+  return {sub,ex,tax,cgst:pr?num(b.cgst):r2(tax/2),sgst:pr?num(b.sgst):r2(tax-r2(tax/2)),round:pr?r2(num(b.total)-sub-tax):0}};
+const inrP=n=>Number.isInteger(r2(n))?inr(n):(n<0?'−':'')+'₹'+Math.abs(n).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
+const billDesc=b=>(b.lines||[]).map(l=>l.desc||'').filter(Boolean).join(', ');
+function billDays(b){const f=b.from,t=b.to||f;if(!f)return b.period||'';if(f===t)return dayY(f);
+  if(f.slice(0,7)===t.slice(0,7))return `${+f.slice(8)} to ${dayY(t)}`;return `${f.slice(0,4)===t.slice(0,4)?dayM(f):dayY(f)} to ${dayY(t)}`}
+const noCmp=(a,b)=>String(a.no||'').localeCompare(String(b.no||''),'en',{numeric:true})||bDay(a).localeCompare(bDay(b));
+const isCr=b=>billBal(b)<=0;
+const ynBtns=b=>`<div class="yn" role="group" aria-label="Bill ${esc(b.no||'')} credited">${[['0','No'],['1','Yes']].map(([v,l])=>`<button type="button" data-act="billCr" data-id="${esc(b.id)}" data-v="${v}" aria-pressed="${isCr(b)===(v==='1')}">${l}</button>`).join('')}</div>`;
+/* paid by payments recorded against it: nothing to switch here */
+const crCtl=b=>!b.credited&&isCr(b)?'<span class="pill good">Paid</span>':ynBtns(b);
+function sumBills(){const all=S.bills.filter(b=>b.kind==='sale'&&(!UI.billInst||b.partyId===UI.billInst)).sort(noCmp),f=UI.billCr||'all',L=f==='all'?all:all.filter(b=>isCr(b)===(f==='yes')),G=new Map();
+  L.forEach(b=>{const k=b.partyId||b.partyName;if(!G.has(k))G.set(k,{n:b.partyName,L:[]});G.get(k).L.push(b)});
+  return {all,L,f,G:[...G.values()].sort((a,b)=>b.L.length-a.L.length||a.n.localeCompare(b.n))}}
+const billTot=L=>{const T=L.map(billTax);return {sub:sum(T,'sub'),cgst:sum(T,'cgst'),sgst:sum(T,'sgst'),total:sum(L,'total'),got:sum(L,b=>Math.min(num(b.total),paidOn(b.id))),bal:sum(L,b=>Math.max(0,billBal(b)))}};
+const noRange=L=>{const a=L[0].no||'',z=L[L.length-1].no||'';return L.length>1&&/^\d+$/.test(a)&&/^\d+$/.test(z)?`${a} to ${z}`:''};
+function vBillSum(){const {all,L,f,G}=sumBills(),t=billTot(all),y=all.filter(isCr).length,nd=all.filter(b=>!b.date);
+  if(!all.length)return `<div class="panel">${emptyBox('No bills yet','Tap “New bill” to enter a bill you raised. Each one gets a Yes or No for credited here.')}</div>`;
+  return `<section class="panel bs-h" aria-label="Summary of bills"><div class="lb">Still to be credited</div><div class="big">${inr0(t.bal)}</div><div class="bs-bar" aria-hidden="true"><i style="transform:scaleX(${t.total?(t.got/t.total).toFixed(4):0})"></i></div>
+   <div class="bs-k"><span>Credited <b>${inr0(t.got)}</b> (${y} of ${all.length} bills)</span><span>All bills <b>${inr0(t.total)}</b></span></div></section>
+  <div class="filters">${seg('billCrF',f,[['all',`All ${all.length}`],['no',`Not credited ${all.length-y}`],['yes',`Credited ${y}`]])}</div>
+  ${nd.length?`<p class="hint">${nd.length===1?`Bill ${esc(nd[0].no||'')} has`:`${nd.length} bills${noRange(nd)?` (${esc(noRange(nd))})`:''} have`} no bill date, so ${nd.length===1?'it is':'they are'} not in any GST return yet. Tap a bill, then Edit, to add the date.</p>`:''}
+  ${G.map(g=>{const s=billTot(g.L);return `<section class="panel"><h3>${esc(g.n)} <small>${g.L.length} bill${g.L.length===1?'':'s'}${noRange(g.L)?`, ${esc(noRange(g.L))}`:''}</small></h3><div>
+   ${g.L.map(b=>{const x=billTax(b),p=paidOn(b.id);return `<div class="bs-r"><button class="bs-o" data-act="openBill" data-id="${esc(b.id)}"><span class="n">${esc(b.no||'No number')} <span>${b.date?dayY(b.date):'No bill date'}</span></span><span class="t">${esc(billDesc(b))}</span><span class="s">${billDays(b)?`Programme ${esc(billDays(b))}<br>`:''}${inrP(x.sub)}${x.tax?` + GST ${inrP(x.tax)}`:''}${p>0&&!isCr(b)?`<br>${inr(p)} received, ${inr(billBal(b))} left`:''}</span></button><div class="bs-c"><b>${inr(b.total)}</b>${crCtl(b)}</div></div>`}).join('')}</div>
+   <dl class="bs-t"><dt>Amount</dt><dd>${inrP(s.sub)}</dd><dt>CGST</dt><dd>${inrP(s.cgst)}</dd><dt>SGST</dt><dd>${inrP(s.sgst)}</dd><dt class="g">Total</dt><dd class="g">${inr(s.total)}</dd></dl></section>`}).join('')||`<div class="panel">${emptyBox(f==='yes'?'No bill is marked credited yet':'Every bill is credited',f==='yes'?'Tap Yes on a bill when its money reaches your bank.':'')}</div>`}`}
+async function setCredited(b,on,date){if(!b)return;const {id,...d}=b;if(on){d.credited=true;d.creditedOn=date||b.creditedOn||todayISO()}else{delete d.credited;delete d.creditedOn}await put('bills',id,d);S.bills=S.bills.map(x=>x.id===id?{...d,id}:x)}
+function crBox(b){if(!b.credited&&isCr(b))return '';
+  return `<div class="cr-b"><b>Credited in the bank?</b>${ynBtns(b)}${b.credited?`<label class="field" for="cr_on" style="flex-basis:100%"><span>Credited on</span><input id="cr_on" type="date" value="${esc(b.creditedOn||'')}" max="${todayISO()}"></label><p class="hint">This starts as the day you marked it. Change it to the day the money came.</p>`:`<p class="hint">Tap Yes when the full bill is settled, even if TDS was cut. To note the exact amount and TDS, use the form below.</p>`}</div>`}
+async function billSumPDF(){const {L,G,f}=sumBills();if(!L.length){toast('No bills to print here.',true);return}const t=billTot(L),rt={halign:'right'};
+  await makePDF(`Bills summary ${todayISO()}.pdf`,'Summary of bills',`${profile().name||'SKYFLY Catering Service'} · as on ${fmtD(todayISO())}${f==='all'?'':f==='yes'?' · credited bills only':' · bills not credited yet'}`,[
+    ...G.map(g=>{const s=billTot(g.L);return {h:g.n,sub:`${g.L.length} bill${g.L.length===1?'':'s'}${noRange(g.L)?', '+noRange(g.L):''}`,head:['Bill no','Bill date','Programme / supply','Programme dates','Amount','CGST','SGST','Total','Credited'],
+      body:g.L.map(b=>{const x=billTax(b),p=paidOn(b.id);return [b.no||'',fmtD(b.date),billDesc(b),billDays(b),rs(x.sub),rs(x.cgst),rs(x.sgst),rs(num(b.total)),isCr(b)?'Yes':p>0?'Part':'No']}),
+      foot:['Total','','','',rs(s.sub),rs(s.cgst),rs(s.sgst),rs(s.total),''],cols:{0:{cellWidth:38},1:{cellWidth:50},2:{cellWidth:'auto'},3:{cellWidth:68},4:{...rt,cellWidth:52},5:{...rt,cellWidth:44},6:{...rt,cellWidth:44},7:{...rt,cellWidth:54},8:{cellWidth:40,halign:'center'}}}}),
+    {note:`All ${L.length} bills: ${rs(t.total)}. Credited: ${rs(t.got)}. Still to be credited: ${rs(t.bal)}.`}])}
+const billByNo=(no,inst)=>S.bills.find(b=>b.kind==='sale'&&String(b.no||'').trim().toLowerCase()===String(no).trim().toLowerCase()&&(!inst||b.partyId===inst));
 function vBills(){
   let B=S.bills.filter(b=>b.kind==='sale');
   if(UI.billInst)B=B.filter(b=>b.partyId===UI.billInst);
-  const out=sum(B,b=>Math.max(0,billBal(b)));
-  B=UI.billFilter==='month'?B.filter(b=>inMonth(b.date)):B.filter(b=>billBal(b)>0);
-  B.sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(b.no||'').localeCompare(a.no||''));
-  return head('Institution bills','Bills you raise to institutions with your bill numbers, and what they have paid',csvBtn('bills')+`<button class="btn primary" data-act="newSale">New bill</button>`)+
-  `<div class="filters">${seg('billFilter',UI.billFilter,[['month',mName(month,'short')],['open','All unpaid']])}<select id="billInst" aria-label="Institution"><option value="">All institutions</option>${sorted('institutions').map(i=>opt(i.id,i.name,UI.billInst===i.id)).join('')}</select></div>
+  const out=sum(B,b=>Math.max(0,billBal(b))),isSum=UI.billFilter==='sum';
+  B=UI.billFilter==='month'?B.filter(b=>inMonth(bDay(b))):B.filter(b=>billBal(b)>0);
+  B.sort((a,b)=>bDay(b).localeCompare(bDay(a))||noCmp(b,a));
+  return head('Institution bills','Bills you raise to institutions with your bill numbers, and which ones are credited',(isSum&&dl?`<button class="btn" data-act="billPDF">Summary PDF</button>`:'')+csvBtn('bills')+`<button class="btn primary" data-act="newSale">New bill</button>`)+
+  `<div class="filters">${seg('billFilter',UI.billFilter,[['sum','Summary'],['month',mName(month,'short')],['open','All unpaid']])}<select id="billInst" aria-label="Institution"><option value="">All institutions</option>${sorted('institutions').map(i=>opt(i.id,i.name,UI.billInst===i.id)).join('')}</select></div>`+(isSum?vBillSum():`
   <div class="tiles">${tile('Still to collect',inr0(out),'All months','in','dues')}${tile('Bills in this list',B.length)}${tile('Value of this list',inr0(sum(B,'total')))}${tile('Received on this list',inr0(sum(B,b=>paidOn(b.id))))}</div>
-  <div class="panel"><div class="list">${B.length?B.map(billRow).join(''):emptyBox(UI.billFilter==='open'?'Nothing unpaid':'No bills in this month','Tap “New bill” and enter the bill number, institution, unit, period and amount as on your bill.')}</div></div>`;
+  <div class="panel"><div class="list">${B.length?B.map(billRow).join(''):emptyBox(UI.billFilter==='open'?'Nothing unpaid':'No bills in this month','Tap “New bill” and enter the bill number, institution, unit, period and amount as on your bill.')}</div></div>`);
 }
 
 /* ---------- Cash book ---------- */
@@ -1680,17 +1735,17 @@ function mountMove(m={}){return el=>{
 
 /* ---------- institution bill ---------- */
 function sLine(l={}){return `<div class="line"><input data-l="desc" placeholder="Description" aria-label="Description" value="${esc(l.desc||'')}"><input data-l="qty" type="number" step="any" min="0" inputmode="decimal" placeholder="Qty" aria-label="Quantity" value="${l.qty??''}"><input data-l="rate" type="number" step="any" min="0" inputmode="decimal" placeholder="Rate" aria-label="Rate" value="${l.rate??''}"><div class="amt" data-l="amt">${inr(num(l.qty)*num(l.rate))}</div><button type="button" class="icon-btn" data-act="rmLine" aria-label="Remove line">×</button></div>`}
-function nextBillNo(){const nos=S.bills.filter(b=>b.kind==='sale').sort((a,b)=>(b.date||'').localeCompare(a.date||''));const last=nos[0]&&nos[0].no;if(last){const m=last.match(/^(.*?)(\d+)(\D*)$/);if(m)return m[1]+String(+m[2]+1).padStart(m[2].length,'0')+m[3]}return ''}
+function nextBillNo(){const nos=S.bills.filter(b=>b.kind==='sale').sort((a,b)=>(b.date||'').localeCompare(a.date||'')||noCmp(b,a));const last=nos[0]&&nos[0].no;if(last){const m=last.match(/^(.*?)(\d+)(\D*)$/);if(m)return m[1]+String(+m[2]+1).padStart(m[2].length,'0')+m[3]}return ''}
 function saleForm(b={}){
   const isNew=!b.id;
   return `<form id="sf"><div class="fgrid">
    <label class="field" for="s_no"><span>Bill no. *</span><input id="s_no" name="no" required value="${esc(b.no||nextBillNo())}"></label>
-   <label class="field" for="s_date"><span>Bill date</span><input id="s_date" name="date" type="date" required value="${b.date||todayISO()}"></label>
+   <label class="field" for="s_date"><span>Bill date</span><input id="s_date" name="date" type="date" ${isNew||b.date?'required':''} value="${b.date||(isNew?todayISO():'')}"></label>
    <label class="field" for="s_inst"><span>Institution *</span><select id="s_inst" name="partyId" required><option value="">Choose</option>${sorted('institutions').map(i=>opt(i.id,i.name,b.partyId===i.id)).join('')}</select></label>
    <label class="field" for="s_unit"><span>Unit</span><select id="s_unit" name="unitId">${unitOpts(b.unitId,'—')}</select></label>
-   <label class="field" for="s_from"><span>Period from</span><input id="s_from" name="from" type="date" value="${b.from||month+'-01'}"></label>
-   <label class="field" for="s_to"><span>to</span><input id="s_to" name="to" type="date" value="${b.to||month+'-'+pad(dim(month))}"></label>
-   <label class="field" for="s_due"><span>Payment expected by</span><input id="s_due" name="dueDate" type="date" value="${b.dueDate||addDays(todayISO(),30)}"></label>
+   <label class="field" for="s_from"><span>Period from</span><input id="s_from" name="from" type="date" value="${b.from||(isNew?month+'-01':'')}"></label>
+   <label class="field" for="s_to"><span>to</span><input id="s_to" name="to" type="date" value="${b.to||(isNew?month+'-'+pad(dim(month)):'')}"></label>
+   <label class="field" for="s_due"><span>Payment expected by</span><input id="s_due" name="dueDate" type="date" value="${b.dueDate||(isNew?addDays(todayISO(),30):'')}"></label>
    <label class="field" for="s_gst"><span>GST %</span><input id="s_gst" name="gst" type="number" step="any" min="0" value="${b.gst??(isNew?gcfg().rate:0)}"></label></div>
    <p class="hint" id="dupNo" hidden></p>
    <div class="lines" id="lines"><div class="line lhead"><span>Description</span><span>Qty</span><span>Rate ₹</span><span style="text-align:right">Amount</span><span></span></div>${(b.lines&&b.lines.length?b.lines:[{desc:'Meals supplied'}]).map(sLine).join('')}</div>
@@ -1702,15 +1757,16 @@ function saleForm(b={}){
 function mountSale(b={}){return el=>{
   const f=el.querySelector('#sf'),box=f.querySelector('#lines');
   const read=()=>[...box.querySelectorAll('.line:not(.lhead)')].map(r=>{const g=k=>r.querySelector(`[data-l=${k}]`);const qty=num(g('qty').value),rate=num(g('rate').value);return {desc:g('desc').value.trim(),qty,rate,amt:r2(qty*rate)}}).filter(l=>l.amt>0);
-  const calc=()=>{const sub=lineCalc(box),t=r2(sub*(1+num(f.gst.value)/100));f.querySelector('#sTotal').textContent=inr(t);f.querySelector('#sSub').textContent=num(f.gst.value)?`· ${inr(sub)} + GST`:'';return {sub:r2(sub),t}};
+  const calc=()=>{const sub=lineCalc(box),same=!!b.id&&r2(sub)===num(b.subtotal)&&num(f.gst.value)===num(b.gst),t=same?num(b.total):r2(sub+Math.max(0,sub-num(b.exempt))*num(f.gst.value)/100);f.querySelector('#sTotal').textContent=inr(t);f.querySelector('#sSub').textContent=num(f.gst.value)?`· ${inr(sub)} + GST`:'';return {sub:r2(sub),t,same}};
   const dup=()=>{const no=f.no.value.trim(),d=S.bills.find(x=>x.kind==='sale'&&x.no===no&&x.id!==b.id);const h=f.querySelector('#dupNo');h.hidden=!d;if(d)h.textContent=`Bill no. ${no} is already used for ${d.partyName} on ${fmtD(d.date)}.`};
   f.addEventListener('input',e=>{if(e.target.name==='no')dup();calc()});
   f.addEventListener('change',e=>{if(e.target.name==='partyId'){const u=S.units.find(u=>u.instId===e.target.value);if(u&&!f.unitId.value)f.unitId.value=u.id}});
   el.addEventListener('click',e=>{const a=e.target.closest('[data-act]');if(!a)return;if(a.dataset.act==='addSLine')box.insertAdjacentHTML('beforeend',sLine());if(a.dataset.act==='rmLine'){a.closest('.line').remove();calc()}});
   calc();dup();
-  f.onsubmit=e=>{e.preventDefault();const lines=read();const {sub,t}=calc();if(!t){toast('Enter at least one line with qty and rate.',true);return}
+  f.onsubmit=e=>{e.preventDefault();const lines=read();const {sub,t,same}=calc();if(!t){toast('Enter at least one line with qty and rate.',true);return}
     const o=readForm(f),inst=byId('institutions',o.partyId)||{};
-    const data={kind:'sale',no:o.no,date:o.date,partyId:o.partyId,partyName:inst.name||'',unitId:o.unitId,unitName:unitName(o.unitId),from:o.from,to:o.to,period:(o.from&&o.to)?fmtD(o.from)+' to '+fmtD(o.to):'',dueDate:o.dueDate,gst:num(o.gst),lines,subtotal:sub,total:t,note:o.note};
+    const {id:_i,zoho:_z,...was}=b.id?b:{};if(!same){delete was.cgst;delete was.sgst}
+    const data={...was,kind:'sale',no:o.no,date:o.date,partyId:o.partyId,partyName:inst.name||'',unitId:o.unitId,unitName:unitName(o.unitId),from:o.from,to:o.to,period:(o.from&&o.to)?fmtD(o.from)+' to '+fmtD(o.to):'',dueDate:o.dueDate,gst:num(o.gst),lines,subtotal:sub,total:t,note:o.note};
     guard(async()=>{await put('bills',b.id,data);closeModal()},b.id?'Bill updated':'Bill saved');
   };
 }}
@@ -1719,14 +1775,15 @@ function mountSale(b={}){return el=>{
 function billDetail(b){
   const pays=S.txns.filter(t=>t.billId===b.id).sort(byDate);const [s,c]=billState(b);const bal=billBal(b);
   const isSale=b.kind==='sale';
-  return `<dl class="kv"><dt>${isSale?'Institution':'Supplier'}</dt><dd>${esc(b.partyName)}</dd>${b.unitName?`<dt>Unit</dt><dd>${esc(b.unitName)}</dd>`:''}<dt>Bill no.</dt><dd class="mono">${esc(b.no||'—')}</dd><dt>Date</dt><dd>${fmtD(b.date)}${b.dueDate?' · due '+fmtD(b.dueDate):''} · ${daysSince(b.date)} days old</dd>${b.period?`<dt>Period</dt><dd>${esc(b.period)}</dd>`:''}<dt>Status</dt><dd><span class="pill ${c}">${s}</span></dd></dl>
+  return `<dl class="kv"><dt>${isSale?'Institution':'Supplier'}</dt><dd>${esc(b.partyName)}</dd>${b.unitName?`<dt>Unit</dt><dd>${esc(b.unitName)}</dd>`:''}<dt>Bill no.</dt><dd class="mono">${esc(b.no||'—')}</dd><dt>Date</dt><dd>${b.date?fmtD(b.date):'No bill date'}${b.dueDate?' · due '+fmtD(b.dueDate):''} · ${daysSince(bDay(b))} days old</dd>${b.period?`<dt>Period</dt><dd>${esc(b.period)}</dd>`:''}<dt>Status</dt><dd><span class="pill ${c}">${s}</span></dd></dl>
+  ${isSale?crBox(b):''}
   <div class="tbl-wrap" style="margin-top:12px"><table><thead><tr><th>${isSale?'Description':'Item'}</th><th class="r">Qty</th><th class="r">Rate</th><th class="r">Amount</th></tr></thead><tbody>
   ${(b.lines||[]).map(l=>`<tr><td>${esc(l.desc||l.name)}</td><td class="r num">${l.qty} ${esc(l.unit||'')}</td><td class="r num">${inr(l.rate)}</td><td class="r num">${inr(l.amt)}</td></tr>`).join('')}
   ${num(b.extra)?`<tr><td>Other charges</td><td></td><td></td><td class="r num">${inr(b.extra)}</td></tr>`:''}
-  ${num(b.gst)?`<tr><td>GST ${b.gst}%</td><td></td><td></td><td class="r num">${inr(num(b.total)-num(b.subtotal))}</td></tr>`:''}
+  ${isSale&&b.cgst!=null?[['CGST',billTax(b).cgst],['SGST',billTax(b).sgst],['Round off',billTax(b).round]].filter(x=>x[1]).map(x=>`<tr><td>${x[0]}</td><td></td><td></td><td class="r num">${inrP(x[1])}</td></tr>`).join(''):num(b.gst)?`<tr><td>GST ${b.gst}%</td><td></td><td></td><td class="r num">${inr(num(b.total)-num(b.subtotal))}</td></tr>`:''}
   </tbody><tfoot><tr><td>Total</td><td></td><td></td><td class="r num">${inr(b.total)}</td></tr><tr><td>${isSale?'Received':'Paid'}</td><td></td><td></td><td class="r num">${inr(paidOn(b.id))}</td></tr><tr><td>Pending</td><td></td><td></td><td class="r num ${bal>0?'out-c':''}">${inr(bal)}</td></tr></tfoot></table></div>
   <h3 style="font-size:15px;margin:16px 0 6px">${isSale?'Payments received':'Payments made'}</h3>
-  <div class="panel"><div class="list">${pays.length?pays.map(txRow).join(''):emptyBox('No payments yet','')}</div></div>
+  <div class="panel"><div class="list">${pays.length?pays.map(txRow).join(''):b.credited?emptyBox('Marked credited in full',''):emptyBox('No payments yet','')}</div></div>
   ${bal>0?`<form id="payf" style="margin-top:14px"><div class="fgrid">
     <label class="field" for="bp_amt"><span>${isSale?'Amount received':'Amount paid'} (₹)</span><input id="bp_amt" name="amount" type="number" step="any" min="0" required value="${bal}"></label>
     <label class="field" for="bp_date"><span>Date</span><input id="bp_date" name="date" type="date" value="${todayISO()}"></label>
@@ -1740,7 +1797,8 @@ function billDetail(b){
     <button class="btn" data-act="${isSale?'editSale':'editPurchase'}" data-id="${b.id}">Edit</button>
     <button class="btn danger" data-act="delBill" data-id="${b.id}">Delete bill${pays.length?' and its payments':''}</button></div>`;
 }
-function mountBill(b){return el=>{const f=el.querySelector('#payf');if(!f)return;f.onsubmit=e=>{e.preventDefault();const o=readForm(f);const isSale=b.kind==='sale';const tds=num(f.tds?f.tds.value:0);
+function mountBill(b){return el=>{const co=el.querySelector('#cr_on');if(co)co.onchange=()=>{if(co.value)guard(()=>setCredited(byId('bills',b.id),true,co.value),'Date saved')};
+  const f=el.querySelector('#payf');if(!f)return;f.onsubmit=e=>{e.preventDefault();const o=readForm(f);const isSale=b.kind==='sale';const tds=num(f.tds?f.tds.value:0);
   guard(async()=>{
     if(num(o.amount)>0||tds>0)await put('txns',null,{dir:isSale?'in':'out',category:isSale?'Bill payment':'Supplier payment',party:b.partyName,supplierId:isSale?'':b.partyId,unitId:b.unitId||'',amount:num(o.amount),tds:isSale?tds:0,date:o.date,mode:o.mode,note:o.note||('Bill '+(b.no||'')),billId:b.id});
     closeModal()},'Payment recorded')}}}
@@ -1755,9 +1813,9 @@ function billHTML(b){
   ${b.unitName?`<p>Unit: ${esc(b.unitName)}</p>`:''}${b.period?`<p>Period: ${esc(b.period)}</p>`:''}
   <table><thead><tr><th>#</th><th>Description</th><th style="text-align:right">Qty</th><th style="text-align:right">Rate</th><th style="text-align:right">Amount</th></tr></thead><tbody>${rows}
   ${num(b.extra)?`<tr><td></td><td>Other charges</td><td></td><td></td><td style="text-align:right">${inr(b.extra)}</td></tr>`:''}
-  ${num(b.gst)?(()=>{const t=r2(num(b.total)-num(b.subtotal)),pg=(party.gst||'').trim().toUpperCase(),inter=validGSTIN(pg)&&validGSTIN(p.gst)&&pg.slice(0,2)!==p.gst.trim().slice(0,2);
-    return `<tr><td></td><td>Taxable value</td><td></td><td></td><td style="text-align:right">${inr(b.subtotal)}</td></tr>`+(inter?`<tr><td></td><td>IGST @ ${b.gst}%</td><td></td><td></td><td style="text-align:right">${inr(t)}</td></tr>`:
-    `<tr><td></td><td>CGST @ ${num(b.gst)/2}%</td><td></td><td></td><td style="text-align:right">${inr(r2(t/2))}</td></tr><tr><td></td><td>SGST @ ${num(b.gst)/2}%</td><td></td><td></td><td style="text-align:right">${inr(r2(t-r2(t/2)))}</td></tr>`)})():''}
+  ${num(b.gst)?(()=>{const x=billTax(b),t=x.tax,pg=(party.gst||'').trim().toUpperCase(),inter=validGSTIN(pg)&&validGSTIN(p.gst)&&pg.slice(0,2)!==p.gst.trim().slice(0,2);
+    return `<tr><td></td><td>Taxable value</td><td></td><td></td><td style="text-align:right">${inr(r2(x.sub-x.ex))}</td></tr>${x.ex?`<tr><td></td><td>Items with no GST</td><td></td><td></td><td style="text-align:right">${inr(x.ex)}</td></tr>`:''}`+(inter?`<tr><td></td><td>IGST @ ${b.gst}%</td><td></td><td></td><td style="text-align:right">${inr(t)}</td></tr>`:
+    `<tr><td></td><td>CGST @ ${num(b.gst)/2}%</td><td></td><td></td><td style="text-align:right">${inr(x.cgst)}</td></tr><tr><td></td><td>SGST @ ${num(b.gst)/2}%</td><td></td><td></td><td style="text-align:right">${inr(x.sgst)}</td></tr>`)+(x.round?`<tr><td></td><td>Round off</td><td></td><td></td><td style="text-align:right">${inr(x.round)}</td></tr>`:'')})():''}
   <tr class="tot"><td></td><td>Total</td><td></td><td></td><td style="text-align:right">${inr(b.total)}</td></tr></tbody></table>
   ${p.bank?`<p><small>Bank details</small><br>${esc(p.bank)}</p>`:''}<p style="margin-top:60px;text-align:right">Authorised signatory</p></body></html>`;
 }
@@ -1845,13 +1903,13 @@ function csvFor(k){
   if(k==='txns')return [['Date','In/Out','Category','Unit','From/To','Mode','Amount','Note'],...cashEntries().filter(t=>M(t.date)).sort(byDate).map(t=>[t.date,t.dir,t.category,unitName(t.unitId),t.party,t.mode,t.amount,t.note])];
   if(k==='orders')return [['Date','Unit','Item','Vendor','Qty','Unit','Rate','Amount','Paid now','Mode'],...orderRows().filter(r=>M(r.date)).sort(byDate).map(r=>[r.date,r.unitName,r.item,r.supplierName||'Local',r.qty,r.uom,r.rate,r.amount,r.paid?'Yes':'No',r.paid?r.mode:''])];
   if(k==='moves')return [['Date','Unit','Item','Qty','Unit','Rate','Value','Vehicle','Driver','Status','Received by'],...S.moves.filter(m=>M(m.date)).sort(byDate).flatMap(m=>(m.lines||[]).map(l=>[m.date,m.unitName,l.name,l.qty,l.unit,l.rate,r2(num(l.qty)*num(l.rate)),m.vehicle,m.driverName,m.status,m.receivedBy]))];
-  if(k==='bills')return [['Bill no','Date','Institution','Unit','Period','Total','Received','Pending','Due date'],...S.bills.filter(b=>b.kind==='sale'&&M(b.date)).sort(byDate).map(b=>[b.no,b.date,b.partyName,b.unitName,b.period,b.total,paidOn(b.id),billBal(b),b.dueDate])];
+  if(k==='bills')return [['Bill no','Date','Institution','Unit','Programme / supply','Period','Amount','CGST','SGST','Total','Received','Pending','Credited','Due date'],...(UI.billFilter==='sum'?sumBills().G.flatMap(g=>g.L):S.bills.filter(b=>b.kind==='sale'&&M(bDay(b))).sort(byDate)).map(b=>{const x=billTax(b);return [b.no,b.date,b.partyName,b.unitName,billDesc(b),b.period,x.sub,x.cgst,x.sgst,b.total,paidOn(b.id),billBal(b),isCr(b)?'Yes':'No',b.dueDate]})];
   if(k==='purchases')return [['Supplier','Bill no','Date','Total','Paid','Due','Pay by'],...S.bills.filter(b=>b.kind==='purchase'&&M(b.date)).sort(byDate).map(b=>[b.partyName,b.no,b.date,b.total,paidOn(b.id),billBal(b),b.dueDate])];
-  if(k==='dues')return [['TO COLLECT'],['Bill no','Date','Institution','Unit','Total','Received','Pending','Days'],...S.bills.filter(b=>b.kind==='sale'&&billBal(b)>0).map(b=>[b.no,b.date,b.partyName,b.unitName,b.total,paidOn(b.id),billBal(b),daysSince(b.date)]),[],['TO PAY: SUPPLIERS'],['Supplier','Stock bills due','Daily orders due','Total due'],...sorted('suppliers').map(s=>{const d=supDue(s);return [s.name,d.billDue,d.ordDue,d.total]}).filter(r=>r[3]),[],['TO PAY: SALARY '+month],['Name','Unit','Balance'],...activeEmps().map(e=>[e.name,unitName(e.unitId),salaryRow(e,month).bal]).filter(r=>r[2]>0)];
+  if(k==='dues')return [['TO COLLECT'],['Bill no','Date','Institution','Unit','Total','Received','Pending','Days'],...S.bills.filter(b=>b.kind==='sale'&&billBal(b)>0).map(b=>[b.no,b.date,b.partyName,b.unitName,b.total,paidOn(b.id),billBal(b),daysSince(bDay(b))]),[],['TO PAY: SUPPLIERS'],['Supplier','Stock bills due','Daily orders due','Total due'],...sorted('suppliers').map(s=>{const d=supDue(s);return [s.name,d.billDue,d.ordDue,d.total]}).filter(r=>r[3]),[],['TO PAY: SALARY '+month],['Name','Unit','Balance'],...activeEmps().map(e=>[e.name,unitName(e.unitId),salaryRow(e,month).bal]).filter(r=>r[2]>0)];
   if(k==='stock')return [['Item','Unit','Received','Sent to units','In store','Rate','Value'],...sorted('items').map(i=>{const s=storeStock(i.id);return [i.name,i.unit,s.i,s.o,s.h,i.rate,r2(s.h*num(i.rate))]})];
   if(k==='salary')return [['Name','Unit','Role','Pay type','Rate','Present','Half','Leave','Weekly off','Absent','Paid days','Earned','Advance','Paid','Balance','Days'],...activeEmps(UI.unit).map(e=>{const r=salaryRow(e,month);return [e.name,unitName(e.unitId),e.role,e.payType,e.wage,r.P,r.H,r.L,r.W,r.A,r.units,r.earned,r.adv,r.paid,r.bal,dayStr(month,e.id)]})];
   const CE=cashEntries().filter(t=>M(t.date));
-  return [['Month',month],['Billed',sum(S.bills.filter(b=>b.kind==='sale'&&M(b.date)),'total')],['Received',sum(CE.filter(t=>t.dir==='in'),'amount')],['Paid out',sum(CE.filter(t=>t.dir==='out'),'amount')],[],['Unit','Daily orders','Stock sent value'],...sorted('units').map(u=>[u.name,sum(orderRows().filter(r=>r.unitId===u.id&&M(r.date)),'amount'),sum(S.moves.filter(m=>m.unitId===u.id&&M(m.date)),m=>sum(m.lines||[],l=>num(l.qty)*num(l.rate)))])];
+  return [['Month',month],['Billed',sum(S.bills.filter(b=>b.kind==='sale'&&M(bDay(b))),'total')],['Received',sum(CE.filter(t=>t.dir==='in'),'amount')],['Paid out',sum(CE.filter(t=>t.dir==='out'),'amount')],[],['Unit','Daily orders','Stock sent value'],...sorted('units').map(u=>[u.name,sum(orderRows().filter(r=>r.unitId===u.id&&M(r.date)),'amount'),sum(S.moves.filter(m=>m.unitId===u.id&&M(m.date)),m=>sum(m.lines||[],l=>num(l.qty)*num(l.rate)))])];
 }
 async function save(filename,data){try{await dl.save({filename,data})}catch(e){if(e&&e.code!=='declined')toast('Could not save the file: '+(e.message||e.code),true)}}
 
@@ -1865,6 +1923,12 @@ document.addEventListener('click',async e=>{
     case 'close':closeModal();break;
     case 'txDir':UI.txDir=v;render();break;
     case 'billFilter':UI.billFilter=v;render();break;
+    case 'billCrF':UI.billCr=v;render();break;
+    case 'billPDF':billSumPDF();break;
+    case 'billCr':{const b=byId('bills',id),on=v==='1';if(!b||!!b.credited===on)break;
+      // the tap shows at once; the list redraws when it is saved
+      a.parentElement.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===a));const sheet=!!a.closest('#mBody');
+      guard(async()=>{try{await setCredited(b,on)}catch(e){render();throw e}if(sheet){const n=byId('bills',id);if(n)openModal('Institution bill',billDetail(n),mountBill(n))}},`Bill ${b.no||''} marked ${on?'credited':'not credited'}`);break}
     case 'master':UI.master=v;render();break;
     case 'aiOpen':aiOpenP();if(matchMedia('(pointer:fine)').matches)setTimeout(()=>{const i=$('#aiInput');i&&i.focus()},50);break;
     case 'aiTalk':aiOpenP();aiMicTap();break;
@@ -2298,13 +2362,14 @@ function aiContext(){
   L.push('\nSUPPLIERS id|name|supplies|total_due');S.suppliers.forEach(s=>L.push(line(s.id,s.name,s.type,supDue(s).total)));
   L.push('\nRAW_MATERIALS id|name|unit|usual_rate|in_store');S.items.forEach(i=>L.push(line(i.id,i.name,i.unit,i.rate,storeStock(i.id).h)));
   L.push('\nEMPLOYEES id|name|role|unit_id|pay_type|wage|active');S.employees.forEach(e=>L.push(line(e.id,e.name,e.role,e.unitId,e.payType,e.wage,e.active)));
-  L.push('\nOPEN_INSTITUTION_BILLS id|bill_no|date|institution|unit|total|received|pending|days_old');
-  S.bills.filter(b=>b.kind==='sale'&&billBal(b)>0).forEach(b=>L.push(line(b.id,b.no,b.date,b.partyName,b.unitName,b.total,paidOn(b.id),billBal(b),daysSince(b.date))));
+  L.push('\nOPEN_INSTITUTION_BILLS (not credited yet) id|bill_no|date|institution|unit|total|received|pending|days_old|programme|programme_dates');
+  S.bills.filter(b=>b.kind==='sale'&&billBal(b)>0).forEach(b=>L.push(line(b.id,b.no,b.date,b.partyName,b.unitName,b.total,paidOn(b.id),billBal(b),daysSince(bDay(b)),billDesc(b),billDays(b))));
+  {const C=S.bills.filter(b=>b.kind==='sale'&&b.credited).sort((a,b)=>(b.creditedOn||'').localeCompare(a.creditedOn||'')).slice(0,60);if(C.length){L.push('\nCREDITED_BILLS bill_no|institution|total|credited_on|programme');C.forEach(b=>L.push(line(b.no,b.partyName,b.total,b.creditedOn,billDesc(b))))}}
   L.push('\nOPEN_SUPPLIER_STOCK_BILLS id|supplier|bill_no|date|total|paid|due');
   S.bills.filter(b=>b.kind==='purchase'&&billBal(b)>0).forEach(b=>L.push(line(b.id,b.partyName,b.no,b.date,b.total,paidOn(b.id),billBal(b))));
   L.push(`\nSUPPLIER_DUES ${duesFrom()?`(counting from ${duesFrom()}) `:''}name|stock_bills_due|daily_orders_unpaid|old_balance|paid_on_account|total`);S.suppliers.forEach(s=>{const d=supDue(s);if(d.total||d.open)L.push(line(s.name,d.billDue,r2(d.ord-d.open),d.open,d.acct,d.total))});
   const ce=cashEntries().filter(t=>inMonth(t.date));
-  L.push(`\nMONTH ${month} TOTALS billed=${sum(S.bills.filter(b=>b.kind==='sale'&&inMonth(b.date)),'total')} received=${sum(ce.filter(t=>t.dir==='in'),'amount')} paid_out=${sum(ce.filter(t=>t.dir==='out'),'amount')}`);
+  L.push(`\nMONTH ${month} TOTALS billed=${sum(S.bills.filter(b=>b.kind==='sale'&&inMonth(bDay(b))),'total')} received=${sum(ce.filter(t=>t.dir==='in'),'amount')} paid_out=${sum(ce.filter(t=>t.dir==='out'),'amount')}`);
   L.push('UNIT_COST unit|daily_orders|orders_unpaid|stock_sent_value|salary_earned');
   S.units.forEach(u=>{const R=orderRows().filter(r=>r.unitId===u.id&&inMonth(r.date));L.push(line(u.name,sum(R,'amount'),sum(R.filter(r=>!r.paid),'amount'),r2(sum(S.moves.filter(m=>m.unitId===u.id&&inMonth(m.date)),m=>sum(m.lines||[],l=>num(l.qty)*num(l.rate)))),sum(activeEmps(u.id).map(e=>salaryRow(e,month)),'earned')))});
   L.push('SALARY name|paid_days|present|absent|half|earned|advance|paid|balance');
@@ -2318,7 +2383,7 @@ function aiContext(){
   L.push('\nCASH_BOOK_THIS_MONTH date|in/out|category|party|unit|mode|amount|tds|note');
   ce.sort(byDate).slice(0,120).forEach(t=>L.push(line(t.date,t.dir,t.category,t.party,unitName(t.unitId),t.mode,t.amount,t.tds||'',t.note)));
   L.push('\nINSTITUTION_BILLS_THIS_MONTH bill_no|date|institution|unit|period|total|pending');
-  S.bills.filter(b=>b.kind==='sale'&&inMonth(b.date)).forEach(b=>L.push(line(b.no,b.date,b.partyName,b.unitName,b.period,b.total,billBal(b))));
+  S.bills.filter(b=>b.kind==='sale'&&inMonth(bDay(b))).forEach(b=>L.push(line(b.no,b.date,b.partyName,b.unitName,b.period,b.total,billBal(b))));
   L.push('\nSTOCK_SENT_TO_UNITS_THIS_MONTH date|unit|items');
   S.moves.filter(m=>inMonth(m.date)).slice(0,60).forEach(m=>L.push(line(m.date,m.unitName,(m.lines||[]).map(l=>l.name+' '+l.qty+l.unit).join(', '))));
   try{L.push(...bankAI())}catch(_){}
@@ -2349,6 +2414,7 @@ Action shapes (use exactly these "type" values and keys; omit unknown optional k
 {"type":"expense","date","category":"${OUT_CATS.filter(c=>!['Salary','Staff advance','Supplier payment'].includes(c)).join('|')}","amount","mode","unit_id","party","note"}
 {"type":"income","date","category":"Canteen sales|Advance from institution|Govt grant / subsidy|Other income","amount","mode","party","note"}
 {"type":"payment_received","bill_id","date","amount","tds","mode","note"}  — money received from an institution against one of its bills; tds = amount deducted as TDS (0 if none).
+{"type":"bill_credited","bill_nos":["<bill no>"],"institution_id":"<optional>","credited":true,"date":"<optional: day the money came>"}  — marks institution bills as credited (Yes) or, with false, not credited (No). Use it when the person says bills are credited, received or settled without giving an amount.
 {"type":"pay_supplier","supplier_id","bill_id":"<purchase bill id or empty>","date","amount","mode","note"}  — paying a supplier; without bill_id it settles their unpaid daily orders.
 {"type":"institution_bill","bill_no","date","institution_id","unit_id","from","to","due_date","gst":0,"lines":[{"desc":"Meals supplied","qty":5580,"rate":42}],"note"}
 {"type":"receive_stock","supplier_id","bill_no","date","due_date","lines":[{"item_id","qty","rate"}],"extra":0,"paid_now":0,"mode":"Cash"}  — raw materials received into the main store.
@@ -2363,7 +2429,7 @@ Where things go in this app (use these tab names when you tell the person where 
 - Cash book (tab "txns"): cash spends and receipts, and bank/UPI money newer than the last loaded statement. Categories out: ${OUT_CATS.join(', ')}; in: ${IN_CATS.join(', ')}.
 - Daily orders (tab "orders"): what each unit buys day to day (milk, curd, chicken, eggs, vegetables, small local buys), paid now or owed to the vendor.
 - Store & stock (tab "stock"): raw materials received into the main store on a supplier bill, and stock sent from the store to units.
-- Institution bills (tab "bills"): bills we raise to institutions, and the money they pay against them (with TDS).
+- Institution bills (tab "bills"): bills we raise to institutions, a Summary with Credited Yes or No on every bill, and the money they pay against them (with TDS).
 - Dues (tab "dues"): "To collect" is what institutions owe us, "To pay" is what we owe suppliers and staff; tapping a vendor shows its supply by unit and date. Payments to suppliers are recorded here (or with pay_supplier).
 - Attendance & pay (tab "staff"): attendance, salary paid, staff advances.
 - GST & filing (tab "gst"): GST on purchase bills and on our bills, TDS. Files (tab "files"): scanned papers. Reports (tab "reports"): profit & loss, balance sheet, party ledgers, day book, ageing. Setup (tab "masters"): units, institutions, suppliers, raw materials, employees.
@@ -2512,6 +2578,8 @@ function aiDescribe(a){const P=[],need=[];
     case 'income':return {title:`Money received · ${a.category||'Other income'} · ${fmtD(a.date)}`,amount:num(a.amount),lines:[[a.party,a.mode,a.note].filter(Boolean).join(' · ')],need:num(a.amount)>0?need:['No amount']};
     case 'payment_received':{const b=byId('bills',a.bill_id);if(!b||b.kind!=='sale')need.push('Bill not found');
       return {title:`Payment received · bill ${b?b.no:'?'} · ${fmtD(a.date)}`,amount:num(a.amount),lines:[`${b?b.partyName:''}${num(a.tds)?' · TDS '+inr(a.tds):''} · ${a.mode||'Bank transfer'}${a.note?' · '+a.note:''}`,b?`Pending now ${inr(billBal(b))} → after ${inr(billBal(b)-num(a.amount)-num(a.tds))}${billBal(b)-num(a.amount)-num(a.tds)<0?' (more than is pending — check the amount)':''}`:''],need}}
+    case 'bill_credited':{const on=a.credited!==false,N=[...new Set([].concat(a.bill_nos||[]).map(String))],B=N.map(n=>billByNo(n,a.institution_id));if(!N.length)need.push('Which bill number');N.forEach((n,i)=>{if(!B[i])need.push(`Bill ${n} not found`)});const L=B.filter(Boolean);
+      return {title:`Mark ${L.length===1?'bill '+L[0].no:L.length+' bills'} ${on?'credited':'not credited'}`,amount:sum(L,'total'),lines:L.map(b=>`${b.no} · ${billDesc(b)||b.partyName} · ${inr(b.total)}${on&&isCr(b)?' (already credited)':''}`),need}}
     case 'pay_supplier':{const s=req('suppliers',a.supplier_id,'Supplier');const b=a.bill_id&&byId('bills',a.bill_id);if(a.bill_id&&!b)need.push('Supplier bill not found');
       return {title:`Pay supplier · ${s} · ${fmtD(a.date)}`,amount:num(a.amount),lines:[(b?'Against bill '+(b.no||''):'Against unpaid daily orders')+' · '+(a.mode||'Cash')+(a.note?' · '+a.note:'')],need}}
     case 'institution_bill':{const i=req('institutions',a.institution_id,'Institution');if(a.unit_id&&!byId('units',a.unit_id))need.push('Unit not found');if(!a.bill_no)need.push('Bill number missing');
@@ -2552,6 +2620,7 @@ async function aiApply(a){
     case 'expense':return put('txns',null,{dir:'out',category:OUT_CATS.includes(a.category)?a.category:'Other expense',amount:n(a.amount),date:d,mode,unitId:a.unit_id||'',party:a.party||'',note:a.note||''});
     case 'income':return put('txns',null,{dir:'in',category:IN_CATS.includes(a.category)?a.category:'Other income',amount:n(a.amount),date:d,mode,party:a.party||'',note:a.note||''});
     case 'payment_received':{const b=byId('bills',a.bill_id);return put('txns',null,{dir:'in',category:'Bill payment',party:b.partyName,supplierId:'',unitId:b.unitId||'',amount:n(a.amount),tds:n(a.tds),date:d,mode:a.mode||'Bank transfer',note:a.note||('Bill '+(b.no||'')),billId:b.id});}
+    case 'bill_credited':{const B=a.bill_nos.map(n=>billByNo(n,a.institution_id));for(const b of new Set(B))await setCredited(b,a.credited!==false,a.date);return B[0].id}
     case 'pay_supplier':{const s=byId('suppliers',a.supplier_id),b=a.bill_id&&byId('bills',a.bill_id);
       return put('txns',null,{dir:'out',category:'Supplier payment',supplierId:s.id,party:s.name,amount:n(a.amount),date:d,mode,note:a.note||(b?'Bill '+(b.no||''):'Daily orders'),...(b?{billId:b.id}:{})});}
     case 'institution_bill':{const inst=byId('institutions',a.institution_id),lines=(a.lines||[]).map(l=>({desc:l.desc||'Meals supplied',qty:n(l.qty),rate:n(l.rate),amt:r2(n(l.qty)*n(l.rate))})),sub=r2(sum(lines,'amt'));
@@ -3089,7 +3158,7 @@ function acctBal(aid,d){const x=bk().lines.filter(l=>l.acct===aid);if(!x.length)
   if(v==null)v=x[0].b-x[0].in+x[0].out;return r2(v)}
 function lastRate(it){let best=null;for(const b of S.bills){if(b.kind!=='purchase')continue;for(const l of (b.lines||[]))if(l.itemId===it.id&&num(l.rate)>0&&(!best||(b.date||'')>best.d))best={d:b.date||'',r:num(l.rate)}}return best?best.r:num(it.rate)}
 // payments (and TDS) against a bill up to a date
-const paidTill=(id,d)=>sum(S.txns.filter(t=>t.billId===id&&(t.date||'')<=d),t=>num(t.amount)+num(t.tds));
+const paidTill=(id,d)=>{const b=byId('bills',id);return sum(S.txns.filter(t=>t.billId===id&&(t.date||'')<=d),t=>num(t.amount)+num(t.tds))+(b&&b.credited&&(b.creditedOn||bDay(b))<=d?crLeft(b):0)};
 /* Statement of affairs: what the business owns and owes on a date, and how that net worth is explained */
 function bsData(r){
   const d=asOfD(r),L=bk().lines.filter(l=>l.d<=d),st=bset(),to=st?st.to:'';
@@ -3107,7 +3176,7 @@ function bsData(r){
   const fdNet=r2(-(net('fd_out')+net('fd_in'))),td=st&&st.td&&num(st.td.balance)>0&&(!st.td.asOn||st.td.asOn<=d)?num(st.td.balance):0;
   const fd=fdNet>0?fdNet:td;if(fd)A.push(['Fixed deposits',fd,fdNet>0?'Placed − closed, from the bank statement':`Term deposit on the statement${st.td.asOn?' as on '+fmtD(st.td.asOn):''}`]);
   const dep=r2(-net('deposit_out'));if(dep)A.push(['EMD, security deposits & DDs',dep,'Paid from the bank; refunds come back under returns']);
-  const sales=S.bills.filter(b=>b.kind==='sale'&&(b.date||'')<=d);
+  const sales=S.bills.filter(b=>b.kind==='sale'&&bDay(b)<=d);
   const recv=r2(sum(sales,b=>Math.max(0,num(b.total)-paidTill(b.id,d))));
   if(recv)A.push(['Institutions still to pay us',recv,`${sales.filter(b=>num(b.total)-paidTill(b.id,d)>0.5).length} institution bills`]);
   const stock=r2(sum(S.items,i=>Math.max(0,storeStock(i.id).h)*lastRate(i)));
@@ -3152,7 +3221,7 @@ function ledEntries(key){
     S.txns.filter(x=>x.dir==='out'&&(x.supplierId===id||(x.billId&&(byId('bills',x.billId)||{}).partyId===id))).forEach(x=>E.push({d:x.date||'',p:`Paid · ${x.mode||''}${x.note?' · '+x.note:''}`,up:0,dn:num(x.amount)}));
   }else{
     const bids=new Set(S.bills.filter(b=>b.kind==='sale'&&b.partyId===id).map(b=>b.id)),inst=byId('institutions',id);
-    S.bills.filter(b=>bids.has(b.id)).forEach(b=>E.push({d:b.date||'',p:'Bill'+(b.no?' '+b.no:'')+(b.unitName?' · '+b.unitName:''),up:num(b.total),dn:0}));
+    S.bills.filter(b=>bids.has(b.id)).forEach(b=>{E.push({d:bDay(b),p:'Bill'+(b.no?' '+b.no:'')+(b.unitName?' · '+b.unitName:''),up:num(b.total),dn:0});if(crLeft(b))E.push({d:b.creditedOn||bDay(b),p:'Credited · bill '+(b.no||''),up:0,dn:crLeft(b)})});
     S.txns.filter(x=>bids.has(x.billId)||(x.dir==='in'&&!x.billId&&inst&&normN(x.party)===normN(inst.name))).forEach(x=>{
       const bn=x.billId?' · bill '+((byId('bills',x.billId)||{}).no||''):'';
       if(x.category==='TDS deducted'){E.push({d:x.date||'',p:'TDS deducted by them'+bn,up:0,dn:num(x.amount)});return}
@@ -3176,7 +3245,7 @@ const AGE_H=['0–30 days','31–60 days','61–90 days','Over 90 days'];
 const ageIx=d=>{const n=daysSince(d);return n<=30?0:n<=60?1:n<=90?2:3};
 function ageing(){
   const R={},P={},V=[];
-  S.bills.filter(b=>b.kind==='sale').forEach(b=>{const v=billBal(b);if(v<=0)return;const k=b.partyName||'—';(R[k]=R[k]||[0,0,0,0])[ageIx(b.date)]+=v});
+  S.bills.filter(b=>b.kind==='sale').forEach(b=>{const v=billBal(b);if(v<=0)return;const k=b.partyName||'—';(R[k]=R[k]||[0,0,0,0])[ageIx(bDay(b))]+=v});
   for(const s of S.suppliers){
     const items=[...S.bills.filter(b=>b.kind==='purchase'&&b.partyId===s.id&&billBal(b)>0&&liveDue(b.date)).map(b=>({d:b.date,v:billBal(b),ord:false})),...orderRows().filter(o=>o.supplierId===s.id&&!o.paid&&o.amount>0&&liveDue(o.date)).map(o=>({d:o.date,v:o.amount,ord:true})),...(oldDue(s)>0?[{d:duesFrom(),v:oldDue(s),ord:true}]:[])].sort((a,b)=>a.d<b.d?-1:1);
     let acct=sumT(t=>t.dir==='out'&&t.supplierId===s.id&&!t.billId&&liveDue(t.date));
@@ -3671,7 +3740,7 @@ function goodsRows(){const R=[],push=(s,n,x)=>{const c=typeC(s);R.push({k:s?'s:'
   for(const b of S.bills)if(b.kind==='purchase'&&b.unitId&&num(b.total))push(byId('suppliers',b.partyId),b.partyName,{u:b.unitId,d:b.date,a:num(b.total),act:'openBill',id:b.id,ref:(b.lines||[]).map(l=>`${l.name} ${num(l.qty)}`).join(', '),src:'bill '+(b.no||'')});
   return R.filter(x=>x.d)}
 function unitCalc(cut){
-  const I=instRows().filter(cut),O=sentRows().filter(cut),Gd=goodsRows().filter(cut),B=S.bills.filter(b=>b.kind==='sale'&&b.date&&cut({d:b.date})),U=new Map(),none=[],shared=[],T=x=>r2(sum(x,'a'));
+  const I=instRows().filter(cut),O=sentRows().filter(cut),Gd=goodsRows().filter(cut),B=S.bills.filter(b=>b.kind==='sale'&&bDay(b)&&cut({d:bDay(b)})),U=new Map(),none=[],shared=[],T=x=>r2(sum(x,'a'));
   const get=(id,n,inst)=>{let u=U.get(id);if(!u)U.set(id,u={id,n,inst,in:[],out:[],dep:[],bills:[]});return u};
   S.units.forEach(u=>get(u.id,u.name,u.instId));
   I.forEach(x=>(U.get(x.u)||get('i:'+x.k,x.n,x.k)).in.push(x));
@@ -3696,7 +3765,7 @@ function unitPanel(){const w=unitView();if(!w||!w.L.length)return '';const max=M
    ${w.L.map(u=>`<button class="row has-av un-r" data-act="unitOpen" data-id="${esc(u.id)}">${avatar(u.n)}<div class="un"><div class="t">${esc(u.n)}</div>${u.billed?bar('Billed',u.billed,'bl'):''}${u.got?bar('Received',u.got,'in'):''}${u.spent||u.id[1]!==':'?bar('Spent',u.spent,'out'):''}${u.dept?`<div class="s">Deposit with them ${inr0(u.dept)}</div>`:''}</div></button>`).join('')}
    ${w.shared.length?`<button class="row has-av" data-act="unitOpen" data-id="*">${unIc(USH_)}<div><div class="t">Shared by all units</div><div class="s">${esc(topNames(w.shared))}</div></div><div class="amt">${inr0(w.sharedT)}</div></button>`:''}
    ${w.noneT>=.5?`<button class="row has-av" data-act="unitOpen" data-id="-">${unIc(UQ_,1)}<div><div class="t">Not marked to a unit yet</div><div class="s">${esc(topNames(w.none))}. Tap to mark them.</div></div><div class="amt">${inr0(w.noneT)}</div></button>`:''}</div>
-   <p class="hint ir-n">${w.noneT>=.5?`Most payments don’t say which unit they were for, so each unit really cost more than shown. `:''}${w.billed?'':`No bills to institutions are entered for ${w.v.name}, so only what you received is shown. `}Milk and stock are counted where they were delivered.</p></section>`}
+   <p class="hint ir-n">${w.noneT>=.5?`Most payments don’t say which unit they were for, so each unit really cost more than shown. `:''}${w.billed?'Billed counts only the bills entered in this app. ':`No bills to institutions are entered for ${w.v.name}, so only what you received is shown. `}Milk and stock are counted where they were delivered.</p></section>`}
 const unShow=()=>{const q=$('#unP');if(!q)return;const W={},key=b=>b.closest('.row').dataset.id+b.parentElement.parentElement.className;q.querySelectorAll('.un-b i').forEach(i=>W[key(i)]=i.offsetWidth);q.outerHTML=unitPanel();
   if(!imOff())document.querySelectorAll('#unP .un-b i').forEach(i=>{const w=i.offsetWidth;if(w)im(i,[{transform:`scaleX(${((W[key(i)]||0)/w).toFixed(4)})`},{transform:'none'}],720)})};
 /* one place to open these sheets */
@@ -3708,7 +3777,7 @@ const unName=(w,id)=>id==='-'?'Not marked to a unit':id==='*'?'Shared by all uni
 function openUnit(id){const w=unitView();if(!w)return;UI.sheet=()=>openUnit(id);
   if(id==='-'||id==='*')return openUnmarked(w,id);
   const u=w.L.find(x=>x.id===id)||{id,n:unitName(id),in:[],out:[],dep:[],bills:[],got:0,spent:0,dept:0,billed:0},C=mGroups(u.out,'c'),W=sortBy(mGroups(u.out,'k'),g=>({a:g.a,n:g.n,d:g.last.d})),M={},mm=(d,k,a)=>{const m=d.slice(0,7);(M[m]=M[m]||{m,b:0,i:0,o:0})[k]+=a};
-  u.in.forEach(x=>mm(x.d,'i',x.a));u.out.forEach(x=>mm(x.d,'o',x.a));u.bills.forEach(b=>mm(b.date,'b',num(b.total)));const ms=Object.values(M).sort((a,b)=>b.m.localeCompare(a.m)),bl=u.bills.length,due=sum(u.bills,b=>Math.max(0,billBal(b)));
+  u.in.forEach(x=>mm(x.d,'i',x.a));u.out.forEach(x=>mm(x.d,'o',x.a));u.bills.forEach(b=>mm(bDay(b),'b',num(b.total)));const ms=Object.values(M).sort((a,b)=>b.m.localeCompare(a.m)),bl=u.bills.length,due=sum(u.bills,b=>Math.max(0,billBal(b)));
   const cnt=g=>plur(g.c,g.last.goods?'delivery':'payment',g.last.goods?'deliveries':'payments');
   unSheet('gu'+id,u.n,`${unYears(w.v)}
    <div class="tiles" style="margin-bottom:12px">${tile('Billed',bl?inr0(u.billed):'None yet',bl?plur(bl,'bill'):'no bills entered')}${tile('Received',inr0(u.got),u.in.length?`last on ${dayY(u.in[u.in.length-1].d)}`:w.v.name,'in')}${tile('Spent',inr0(u.spent),'marked to this unit','out')}${due?tile('Still to collect',inr0(due),'on the bills entered'):''}${u.dept?tile('Deposit with them',inr0(u.dept),'comes back to you'):''}</div>
@@ -3716,7 +3785,7 @@ function openUnit(id){const w=unitView();if(!w)return;UI.sheet=()=>openUnit(id);
    ${w.noneT>=.5?`<p class="hint" style="margin-top:8px">${inr0(w.noneT)} of your spending isn’t marked to any unit yet. <button class="ir-x" type="button" data-act="unitOpen" data-id="-">Mark it</button></p>`:''}
    ${W.length?H3('Who got it',1)+(W.length>1?sortSel():'')+`<div class="panel"><div class="list">${W.slice(0,40).map(g=>`<button class="row has-av" data-act="unitList" data-id="${esc(id)}" data-v="${esc(g.k)}" data-by="k">${avatar(g.n)}<div><div class="t">${esc(g.n)}</div><div class="s">${cnt(g)}, last\u00a0${dayM(g.last.d)}</div></div><div class="amt">${inr0(g.a)}</div></button>`).join('')}</div></div>`:''}
    ${ms.length?H3('Month by month',1)+`<div class="tbl-wrap"><table><thead><tr><th>Month</th>${bl?'<th class="r">Billed</th>':''}<th class="r">Received</th><th class="r">Spent</th></tr></thead><tbody>${ms.map(x=>`<tr><td>${mName(x.m,'short')}</td>${bl?`<td class="r num">${x.b?inr0(x.b):''}</td>`:''}<td class="r num">${x.i?inr0(x.i):''}</td><td class="r num">${x.o?inr0(x.o):''}</td></tr>`).join('')}</tbody><tfoot><tr><td>Total</td>${bl?`<td class="r num">${inr0(u.billed)}</td>`:''}<td class="r num">${inr0(u.got)}</td><td class="r num">${inr0(u.spent)}</td></tr></tfoot></table></div>`:''}
-   ${H3('Bills you raised',1)}<div class="panel">${bl?`<div class="list">${[...u.bills].sort((a,b)=>b.date.localeCompare(a.date)).map(b=>`<button class="row" data-act="openBill" data-id="${b.id}"><div><div class="t">${esc(b.no||'Bill')}</div><div class="s">${dayY(b.date)}${b.period?', '+esc(b.period):''}, ${esc(billState(b)[0].toLowerCase())}</div></div><div class="amt">${inr0(num(b.total))}</div></button>`).join('')}</div>`:emptyBox('No bills entered yet','Add the bills you raised to see billed against received.')}</div>
+   ${H3('Bills you raised',1)}<div class="panel">${bl?`<div class="list">${[...u.bills].sort((a,b)=>bDay(b).localeCompare(bDay(a))||noCmp(b,a)).map(b=>`<button class="row" data-act="openBill" data-id="${b.id}"><div><div class="t">${esc(b.no||'Bill')}</div><div class="s">${b.date?dayY(b.date):'No bill date'}${b.period?', '+esc(b.period):''}, ${esc(billState(b)[0].toLowerCase())}</div></div><div class="amt">${inr0(num(b.total))}</div></button>`).join('')}</div>`:emptyBox('No bills entered yet','Add the bills you raised to see billed against received.')}</div>
    <div class="actions" style="margin-top:12px"><button class="btn" type="button" data-act="newSale" data-i="${esc(u.inst||'')}" data-u="${byId('units',id)?esc(id):''}">New bill</button>${u.in.length&&u.inst?`<button class="btn" type="button" data-act="instOpen" data-id="${esc(u.in[0].k)}" data-m="">Every payment received</button>`:''}${dl?`<button class="btn" type="button" data-act="unitPDF" data-id="${esc(id)}">PDF</button>`:''}</div>`,el=>unPick(el,()=>openUnit(id)))}
 /* the payments and deliveries behind one line of a unit */
 function openUnitList(id,by,key){const w=unitView(),u=w&&w.L.find(x=>x.id===id),L=u?u.out.filter(x=>x[by]===key):[];if(!L.length)return openUnit(id);UI.sheet=()=>openUnitList(id,by,key);
@@ -3817,12 +3886,12 @@ const gd=d=>{const x=new Date(d+'T00:00');return pad(x.getDate())+'-'+x.toLocale
 /* -- outward supplies (sales) from institution bills -- */
 function gSales(p){const me=myGSTIN().slice(0,2)||'33';
   return S.bills.filter(b=>b.kind==='sale'&&b.date>=p.from&&b.date<=p.to).sort((a,b)=>(a.date+a.no).localeCompare(b.date+b.no)).map(b=>{
-    const inst=byId('institutions',b.partyId)||{},gstin=(inst.gst||'').trim().toUpperCase(),rate=num(b.gst),taxable=r2(num(b.subtotal)||num(b.total)),tax=r2(num(b.total)-taxable);
+    const inst=byId('institutions',b.partyId)||{},gstin=(inst.gst||'').trim().toUpperCase(),rate=num(b.gst),x=billTax(b),taxable=r2(x.sub-x.ex),tax=x.tax;
     const pos=validGSTIN(gstin)?gstin.slice(0,2):me,inter=pos!==me;
-    return {b,inst,gstin,b2b:validGSTIN(gstin),rate,taxable,tax,igst:inter?tax:0,cgst:inter?0:r2(tax/2),sgst:inter?0:r2(tax-r2(tax/2)),pos:STATES[pos]||pos,total:num(b.total)}})}
+    return {b,inst,gstin,b2b:validGSTIN(gstin),rate,taxable,tax,igst:inter?tax:0,cgst:inter?0:x.cgst,sgst:inter?0:x.sgst,ex:x.ex,pos:STATES[pos]||pos,total:num(b.total)}})}
 function gPurch(p){return S.gstpurch.filter(x=>x.date>=p.from&&x.date<=p.to).sort((a,b)=>a.date.localeCompare(b.date))}
 function gSummary(p){const s=gSales(p),c=gcfg(),pu=gPurch(p);
-  const taxed=s.filter(x=>x.rate>0),nil=s.filter(x=>!x.rate);
+  const taxed=s.filter(x=>x.rate>0),nil=[...s.filter(x=>!x.rate),...taxed.filter(x=>x.ex).map(x=>({...x,taxable:x.ex}))];
   const out={taxable:sum(taxed,'taxable'),igst:sum(taxed,'igst'),cgst:sum(taxed,'cgst'),sgst:sum(taxed,'sgst')};
   const itcOK=c.rate>=18;const elig=pu.filter(x=>x.eligible!==false);
   const itc={igst:itcOK?sum(elig,'igst'):0,cgst:itcOK?sum(elig,'cgst'):0,sgst:itcOK?sum(elig,'sgst'):0};
@@ -3841,6 +3910,7 @@ function vGST(){
     <div class="tiles">${tile('Sales (taxable value)',inr0(d.out.taxable),`${d.taxed.length} bills · ${esc(p.label)}`)}${tile('GST on sales',inr0(d.out.cgst+d.out.sgst+d.out.igst),`CGST ${inr0(d.out.cgst)} · SGST ${inr0(d.out.sgst)}${d.out.igst?' · IGST '+inr0(d.out.igst):''}`,'out')}
      ${tile('Input tax credit',inr0(d.itc.cgst+d.itc.sgst+d.itc.igst),d.itcOK?`${d.pu.length} purchase invoices`:'Not available at '+c.rate+'%')}${tile('GST to pay',inr0(d.pay.cgst+d.pay.sgst+d.pay.igst),'before TDS credit on the portal','out')}</div>
     ${d.gap.length&&!d.s.length?`<div class="panel"><h3>Bills missing for this period</h3><div style="padding:12px 14px"><p class="hint">Your bank shows money from institutions in ${esc(p.label)}, but no institution bills are entered in the app for it. GST is worked out from bills, so add them under Institution bills first.</p>${repTable(['Institution','Received in bank'],d.gap.map(x=>[esc(x[0]),inr(x[1])]),null,[0,1])}<div class="actions" style="margin-top:8px"><button class="btn sm" data-act="tab" data-v="bills">Go to Institution bills</button></div></div></div>`:''}
+    ${(()=>{const n=S.bills.filter(b=>b.kind==='sale'&&!b.date);return n.length?`<div class="panel"><h3>Bills with no bill date</h3><div style="padding:10px 14px"><p class="hint">${n.length} institution bill${n.length===1?'':'s'} worth ${inr0(sum(n,'total'))} ha${n.length===1?'s':'ve'} no bill date, so ${n.length===1?'it is':'they are'} not in any return. Add the date on each bill.</p><div class="actions" style="margin-top:8px"><button class="btn sm" data-act="tab" data-v="bills">Go to Institution bills</button></div></div></div>`:''})()}
     ${d.noGst.length?`<div class="panel"><h3>Institutions without a GSTIN</h3><div style="padding:10px 14px"><p class="hint">These bills go to B2C in GSTR-1. If the institution has a GSTIN (government departments registered for GST TDS usually do), add it in Setup → Institutions.</p>${[...new Set(d.noGst.map(x=>x.inst.name||x.b.partyName))].map(n=>`<span class="pill warn" style="margin:2px">${esc(n)}</span>`).join('')}</div></div>`:''}
     <div class="panel"><h3>GSTR-1 · outward supplies <small>${esc(p.label)} · due ${fmtD(dueGSTR1(p))}</small></h3>
      ${d.s.length?repTable(['Bill no.','Date','Institution','GSTIN','Rate','Taxable','CGST','SGST','IGST','Total'],d.s.map(x=>[esc(x.b.no),fmtD(x.b.date),esc(x.b.partyName),x.gstin?esc(x.gstin):'<span class="muted">B2C</span>',x.rate+'%',inr(x.taxable),inr(x.cgst),inr(x.sgst),x.igst?inr(x.igst):'',inr(x.total)]),
@@ -3931,7 +4001,7 @@ async function gExport(k){const p=gPeriod(),d=gSummary(p),c=gcfg(),tag=p.key;
     ...b2b.map(x=>[x.gstin,x.b.partyName,x.b.no,D(x),v(x.total),x.pos,'N','','Regular B2B','',x.rate,v(x.taxable),''])]));
   const cs={};b2c.forEach(x=>{const k2=x.pos+'|'+x.rate;cs[k2]=cs[k2]||{pos:x.pos,rate:x.rate,t:0};cs[k2].t+=x.taxable});
   await save(`GSTR1 ${tag} b2cs.csv`,toCSV([['Type','Place Of Supply','Rate','Applicable % of Tax Rate','Taxable Value','Cess Amount','E-Commerce GSTIN'],...Object.values(cs).map(x=>['OE',x.pos,x.rate,'',v(x.t),'',''])]));
-  const hsn=(rows)=>{const by={};rows.forEach(x=>{const k2=x.rate;by[k2]=by[k2]||{rate:x.rate,val:0,t:0,i:0,cg:0,sg:0};const h=by[k2];h.val+=x.total;h.t+=x.taxable;h.i+=x.igst;h.cg+=x.cgst;h.sg+=x.sgst});
+  const hsn=(rows)=>{const by={};rows.forEach(x=>{const k2=x.rate;by[k2]=by[k2]||{rate:x.rate,val:0,t:0,i:0,cg:0,sg:0};const h=by[k2];h.val+=x.total-x.ex;h.t+=x.taxable;h.i+=x.igst;h.cg+=x.cgst;h.sg+=x.sgst});
     return [['HSN','Description','UQC','Total Quantity','Total Value','Rate','Taxable Value','Integrated Tax Amount','Central Tax Amount','State/UT Tax Amount','Cess Amount'],...Object.values(by).map(h=>[c.sac,(SACS.find(s=>s[0]===c.sac)||['',''])[1],'NA',0,v(h.val),h.rate,v(h.t),v(h.i),v(h.cg),v(h.sg),''])]};
   await save(`GSTR1 ${tag} hsn(b2b).csv`,toCSV(hsn(b2b)));
   if(b2c.length)await save(`GSTR1 ${tag} hsn(b2c).csv`,toCSV(hsn(b2c)));
